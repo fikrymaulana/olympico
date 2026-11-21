@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { SignOutButton } from '@/components/auth/sign-out-button';
@@ -35,13 +36,21 @@ export default async function AccountPage() {
           ) : (
             <ul className="mt-3 flex flex-col gap-3">
               {children.map((child) => (
-                <li key={child.userId} className="rounded-field border-2 border-ink px-4 py-3">
-                  <p className="text-lg font-medium">
-                    {child.firstName} {child.lastName}
-                  </p>
-                  <p className="text-base text-ink-soft">
-                    {gradeName(child.grade)} · {child.email}
-                  </p>
+                <li key={child.userId} className="flex flex-col gap-3 rounded-field border-2 border-ink px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-lg font-medium">
+                      {child.firstName} {child.lastName}
+                    </p>
+                    <p className="text-base text-ink-soft">
+                      {gradeName(child.grade)} · {child.email}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/account/children/${child.userId}`}
+                    className="piece-press inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-base font-medium"
+                  >
+                    See {child.firstName}&apos;s progress
+                  </Link>
                 </li>
               ))}
             </ul>

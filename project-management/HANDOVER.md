@@ -4,9 +4,17 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-402 learning-state engine (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-501 parent view of child progress (Claude Code, Opus 5.5, same session)
 
-- T-401 committed `b8ea61e`. T-402 on `task/T-402-learning-state`, **uncommitted**.
+- T-402 committed `e4b7fff`. T-501 on `task/T-501-parent-dashboard`, **uncommitted**.
+- `src/lib/family/progress.ts` `getChildProgress` (+3 tests incl. privacy); page `src/app/account/children/[childId]/page.tsx`; link per child on `/account`; `src/app/not-found.tsx`.
+- Browser on dev DB: empty state, 404 privacy, 320px. Filled-in view tests only (no practice data by owner choice). Fonts fell back during this dev run (KI-066).
+
+---
+
+## Earlier: 2026-11-21, T-402 learning-state engine (Claude Code, Opus 5.5, same session)
+
+- T-401 committed `b8ea61e`. T-402 committed `e4b7fff` on `task/T-402-learning-state`.
 - `src/lib/learning/algorithms.ts` (qualityFor, nextReview, nextAdaptive, masteryFrom; 11 tests), `src/lib/learning/state.ts` (recordOutcome, weak/due/recent queries, adaptive level; 5 tests). `submitAnswer` records outcomes in its transaction; adaptive sessions append the next item after each answer.
 - Practice options: "Questions I got wrong" (weak) and "Adapt to me" (adaptive, not for random mix).
 - Still not browser-tested; migration 0004 not on the dev DB (owner choice).

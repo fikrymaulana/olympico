@@ -31,6 +31,13 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
+## 3j. T-501 parent view of child progress (2026-11-21, branch `task/T-501-parent-dashboard`)
+
+- T-402 committed as `e4b7fff` on `task/T-402-learning-state`.
+- `/account/children/[childId]`: last 7 days and all-time counts, questions due for review, adaptive level with the reason it last changed, per-topic attempts and provisional mastery (hidden below 5 answers, with a plain-language explanation and limits), recent sessions. Only parents of the child's family can open it (404 otherwise). Styled app-wide 404 page.
+- No schema change.
+- Checks: tsc 0, vitest 91/91 (12 files), lint 0 errors, build pass. Browser: empty state, privacy and 320px verified on the dev DB; filled-in view verified by tests only (gate 005).
+
 ## 3i. T-402 learning-state engine (2026-11-21, branch `task/T-402-learning-state`)
 
 - T-401 committed as `b8ea61e` on `task/T-401-practice-engine`.

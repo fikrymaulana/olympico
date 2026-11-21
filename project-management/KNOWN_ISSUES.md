@@ -84,4 +84,7 @@ Do not delete resolved items; mark them.
 | KI-071 | MEDIUM | OPEN | Only 2 sample questions per subject and grade (1 per topic), so practice sessions are 1 to 4 questions long. More sample or approved content is needed for meaningful 5 to 30 question sessions. |
 | KI-072 | LOW | OPEN | `practice_sessions.question_count` stores the requested length; the actual number of items can be lower when fewer questions exist. Reports must count items, not this column. |
 | KI-073 | LOW | PARTLY RESOLVED 2026-11-21 (T-402: adaptive, weak, spaced repetition, mastery done) | Still open: year mode (needs dated, rights-cleared papers) and time spent per question. |
-| KI-074 | LOW | OPEN | Mastery is calculated and stored but not shown anywhere yet (parent dashboard is a later task). |
+| KI-074 | LOW | RESOLVED 2026-11-21 (T-501 shows mastery to parents with its limits) | Mastery is calculated and stored but not shown anywhere yet. |
+| KI-075 | LOW | OPEN | The filled-in parent progress view has not been checked in a browser (no practice data in the dev DB by owner choice); covered by tests. |
+| KI-076 | LOW | OPEN | On a 404 inside a route, the browser tab keeps that route's title (for example "Child progress · JISMO"). |
+| KI-077 | LOW | OPEN | Students cannot see their own progress or mastery yet; only parents can. |

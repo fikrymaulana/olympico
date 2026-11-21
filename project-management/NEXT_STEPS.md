@@ -4,15 +4,15 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. **Approve committing** T-402 on `task/T-402-learning-state`.
-2. **Migration 0004 on the development database** (KI-070): needed for random-mix practice there and for any browser test of practice (gates 004 R-35 FAIL).
-3. **Fast-forward `main`** to include T-302, T-401 and T-402, if you want `main` current.
+1. **Approve committing** T-501 on `task/T-501-parent-dashboard`.
+2. **Migration 0004 on the development database** (KI-070): needed for random-mix practice there and for browser-testing practice (gate 004) and the filled-in progress view (gate 005).
+3. **Fast-forward `main`** to include T-302 through T-501, if you want `main` current.
 4. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
-5. **Next task options:** T-501 parent dashboard (shows the progress and mastery now being recorded), T-403 more sample content (KI-071), or T-303 consent withdrawal.
+5. **Next task options:** T-403 more sample content (sessions are 1 to 4 questions today), T-303 consent withdrawal (legal review flag stays), mock exams (original-paper and custom, admin-only creation per ADR 0010), or self-hosting fonts (KI-066).
 
 ## Branch state
 
-`main` = `1e361c6` (fast-forwarded 2026-11-21, owner-approved). `task/T-302-child-invitations` (`cfc5117`) branches from it, then `task/T-401-practice-engine` (`b8ea61e`) and `task/T-402-learning-state`, each from the previous. Older task branches and `refs/original/` backups are kept until you say otherwise.
+`main` = `1e361c6` (fast-forwarded 2026-11-21, owner-approved). `task/T-302-child-invitations` (`cfc5117`) branches from it, then `task/T-401-practice-engine` (`b8ea61e`), `task/T-402-learning-state` (`e4b7fff`) and `task/T-501-parent-dashboard`, each from the previous. Older task branches and `refs/original/` backups are kept until you say otherwise.
 
 ## Answered on 2026-11-21
 

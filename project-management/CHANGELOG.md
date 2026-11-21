@@ -2,9 +2,17 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-501 parent view of child progress (Claude Code, Opus 5.5)
+
+Branch `task/T-501-parent-dashboard` (from `e4b7fff`). Uncommitted pending approval.
+
+- New `src/lib/family/progress.ts` + `progress.test.ts` (3 tests); `src/app/account/children/[childId]/page.tsx`; "See … progress" links on `/account`; `src/app/not-found.tsx`.
+- Docs: `anti-slop/gate-005-2026-11-21.md`, CURRENT_STATUS 3j, KNOWN_ISSUES (KI-074 resolved; KI-075 to KI-077), TASKS, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 91/91; lint 0 errors; build pass; browser: empty state, privacy, 320px.
+
 ## 2026-11-21: T-402 learning-state engine (Claude Code, Opus 5.5)
 
-Branch `task/T-402-learning-state` (from `b8ea61e`). Uncommitted pending approval.
+Branch `task/T-402-learning-state` (from `b8ea61e`). Committed as `e4b7fff`.
 
 - New `src/lib/learning/{algorithms,state}.ts` with tests; `src/lib/practice/logic.ts` `selectAdaptiveNext` with tests; `src/lib/practice/service.ts` weak and adaptive modes and outcome recording.
 - UI: setup options (weak, adaptive), level-change message, no-review-yet message.
