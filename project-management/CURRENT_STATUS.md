@@ -272,3 +272,9 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - The exam question picker, exam rules form and question editor warn before unsaved changes are lost: the browser's "Leave site?" prompt on reload or close, and a confirm on in-app links. Only a successful save clears the warning.
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 142/142 (18 files); `npm run lint` 0 errors; `npm run build` pass. Browser check with a stubbed confirm on all three forms; gate 012 PASS.
 - Not covered: the browser Back button inside the app.
+
+## 3u. T-307 daily session cookie refresh (2026-11-21, on `develop`, committed)
+
+- `src/middleware.ts` re-seals the session cookie at most once a day on page requests, so an active user is no longer signed out 30 days after signing in. The database still decides when a session ends.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 147/147 (19 files); `npm run lint` 0 errors; `npm run build` pass. Probed on the dev server with locally sealed test cookies (fake token, no database access): old cookie refreshed, fresh, garbage and missing cookies left alone.
+- Not tested: the production build behind Caddy (`secure` cookies need HTTPS; same settings as iron-session).

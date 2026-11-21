@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-307 daily session cookie refresh (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- New `src/lib/auth/cookie.ts` (cookie name, lifetime, `refreshedCookieValue`) + `cookie.test.ts` (5 tests); new `src/middleware.ts` (page GET requests only).
+- `src/lib/auth/session.ts` uses the shared cookie constants and records `issuedAt` at sign-in.
+- Docs: SECURITY_AND_PRIVACY sessions row, CURRENT_STATUS 3u, TASKS (T-307), KNOWN_ISSUES (KI-091 resolved), NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 147/147 (19 files); lint 0 errors; build pass (middleware 29.9 kB). Dev server: a 2-day-old sealed cookie gets a new `Set-Cookie` (Max-Age 2591940, HttpOnly, SameSite=Lax); fresh, garbage and missing cookies get none; the test admin stays signed in across pages.
+
 ## 2026-11-21: T-604 unsaved-changes warning (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

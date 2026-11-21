@@ -4,9 +4,10 @@
  * The cookie holds only a random session token, sealed with iron-session
  * using SESSION_SECRET (fails closed if missing or weak, KI-020). The
  * database keeps only the token's hash (KI-052). Cookie: httpOnly,
- * SameSite=Lax, Secure in production. The cookie lives up to 30 days; the
- * database decides when the session really ends (7 days without activity,
- * or 30 with "Remember me", US-1.1.2).
+ * SameSite=Lax, Secure in production. The cookie lives 30 days and
+ * src/middleware.ts renews it daily while the person is active; the database
+ * decides when the session really ends (7 days without activity, or 30 with
+ * "Keep me signed in", US-1.1.2).
  *
  * CSRF: state changes go through Server Actions, which Next.js only accepts
  * when the Origin header matches the host; SameSite=Lax adds a second layer.
@@ -22,7 +23,6 @@ import {
   createSession,
   getSessionUser,
   revokeSession,
-  REMEMBER_TTL_DAYS,
   type AuthContext,
   type RequestMeta,
   type SessionUser,
@@ -30,13 +30,12 @@ import {
 
 export { hashPassword, verifyPassword } from './password';
 
-// `remember` is sealed with the token, so the browser cannot switch it on.
-type CookieData = { token?: string; remember?: boolean };
+import { COOKIE_TTL_SECONDS, SESSION_COOKIE_NAME, type CookieData } from './cookie';
 
 export const getSessionOptions = (): SessionOptions => ({
   password: getSessionSecret(),
-  cookieName: 'jismo_session',
-  ttl: REMEMBER_TTL_DAYS * 24 * 60 * 60,
+  cookieName: SESSION_COOKIE_NAME,
+  ttl: COOKIE_TTL_SECONDS,
   cookieOptions: {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -74,6 +73,7 @@ export async function startSession(userId: string, options: { remember?: boolean
   const session = await getCookieSession();
   session.token = token;
   session.remember = remember;
+  session.issuedAt = Date.now(); // middleware re-seals the cookie daily from here (KI-091)
   await session.save();
 }
 

@@ -4,7 +4,14 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-604 unsaved-changes warning (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-307 daily session cookie refresh (Claude Code, Opus 5.5, same session)
+
+- T-604 committed as `0f6b1a2`. T-307 committed on `develop`.
+- First middleware in the app: `src/middleware.ts`. Cookie rules live in `src/lib/auth/cookie.ts` (edge-safe; keep Node-only imports out of it).
+
+---
+
+## Earlier: 2026-11-21, T-604 unsaved-changes warning (Claude Code, Opus 5.5, same session)
 
 - T-603 committed as `d8b91a6`. T-604 committed on `develop`.
 - `useUnsavedGuard(dirty)` in `src/components/admin/use-unsaved-guard.ts`; forms mark themselves changed with `onChange` and clear only on a successful save.

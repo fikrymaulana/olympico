@@ -48,6 +48,7 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 | T-306 | Session ends after 7 idle days; "Keep me signed in" for 30 days (US-1.1.2, KI-060) | DONE | 2026-11-21 on `develop`, committed. 3 new tests. No migration. Gate 011 PASS. |
 | T-603 | Admin password reset from the command line (KI-084) | DONE | 2026-11-21 on `develop`, committed. 2 tests. No UI, so no Delivery Gate. |
 | T-604 | Warn before losing unsaved changes in admin forms (KI-090) | DONE | 2026-11-21 on `develop`, committed. 4 jsdom tests. Gate 012 PASS. |
+| T-307 | Refresh the session cookie daily for active users (KI-091) | DONE | 2026-11-21 on `develop`, committed. 5 tests. No UI, so no Delivery Gate. |
 | T-303 | Parental consent withdrawal (ADR 0009 lifecycle) | TODO | Needs owner approval; legal review flag stays |
 | T-401 | Practice engine: subject, topic and random modes; lengths; Easy/Medium/Hard; feedback modes; hints, explanations, tutorials; summary; expiry | DONE (not browser-tested) | 2026-11-21, committed `b8ea61e` on `task/T-401-practice-engine`. Migration 0004 not applied to dev DB (owner choice). Gate 004 R-35 FAIL. |
 | T-402 | Learning-state engine: adaptive difficulty, spaced repetition, weak-question mode, mastery updates (ADR 0008 rules) | DONE (not browser-tested) | 2026-11-21, committed `e4b7fff` on `task/T-402-learning-state`. No migration. |
