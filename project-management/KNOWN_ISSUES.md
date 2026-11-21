@@ -83,4 +83,5 @@ Do not delete resolved items; mark them.
 | KI-070 | HIGH | OPEN | Migration 0004 is not applied to the development database (owner chose tests only). Random-mode practice fails there with a generic error until it is applied. Practice UI has no browser click-through (gate 004 R-35 FAIL). |
 | KI-071 | MEDIUM | OPEN | Only 2 sample questions per subject and grade (1 per topic), so practice sessions are 1 to 4 questions long. More sample or approved content is needed for meaningful 5 to 30 question sessions. |
 | KI-072 | LOW | OPEN | `practice_sessions.question_count` stores the requested length; the actual number of items can be lower when fewer questions exist. Reports must count items, not this column. |
-| KI-073 | LOW | OPEN | Not in T-401: adaptive difficulty mode, weak-question mode, year mode, spaced-repetition and mastery updates (planned T-402); time spent per question is not recorded yet. |
+| KI-073 | LOW | PARTLY RESOLVED 2026-11-21 (T-402: adaptive, weak, spaced repetition, mastery done) | Still open: year mode (needs dated, rights-cleared papers) and time spent per question. |
+| KI-074 | LOW | OPEN | Mastery is calculated and stored but not shown anywhere yet (parent dashboard is a later task). |

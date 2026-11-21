@@ -6,7 +6,7 @@ import { answerAction, hintAction, tutorialStepAction } from '@/app/student/prac
 import type { PracticeView } from '@/lib/practice/service';
 
 type Current = NonNullable<PracticeView['current']>;
-type Feedback = { isCorrect: boolean; yourAnswer: string; correctAnswer: string; explanation: string | null; steps: string[] };
+type Feedback = { isCorrect: boolean; yourAnswer: string; correctAnswer: string; explanation: string | null; steps: string[]; levelChange: null | 'up' | 'down' };
 
 function Icon({ kind }: { kind: 'check' | 'cross' }) {
   return (
@@ -167,6 +167,11 @@ export function QuestionRunner({ view, current }: { view: PracticeView; current:
                   <p className="text-base">You answered {feedback.yourAnswer}. The answer is <span className="font-medium">{feedback.correctAnswer}</span>.</p>
                 )}
                 {feedback.explanation && <p className="text-lg leading-relaxed">{feedback.explanation}</p>}
+                {feedback.levelChange && (
+                  <p className="rounded-field border-2 border-ink bg-sun px-4 py-2 text-base font-medium">
+                    {feedback.levelChange === 'up' ? 'Three in a row! The next questions will be a bit harder.' : 'The next questions will be a bit easier. Keep going!'}
+                  </p>
+                )}
                 {feedback.steps.length > 0 && (
                   <div className="rounded-field border-2 border-ink px-4 py-3">
                     <p className="font-medium">Step by step</p>

@@ -63,3 +63,22 @@ export function selectQuestions<T extends { id: string; difficulty: Difficulty |
     .slice(0, count)
     .map((entry) => entry.question);
 }
+
+/**
+ * Next question in adaptive mode (docs/LEARNING_ALGORITHMS.md section 1):
+ * nearest to the current level first; among equals prefer questions due for
+ * review, then ones not seen recently, then random.
+ */
+export function selectAdaptiveNext<T extends { id: string; difficulty: Difficulty | null }>(
+  pool: T[],
+  level: Difficulty,
+  options: { exclude: Set<string>; due: Set<string>; seenRecently: Set<string> },
+  random: () => number = Math.random,
+): T | null {
+  const distance = (q: T) => (q.difficulty ? Math.abs(LEVEL_INDEX[q.difficulty] - LEVEL_INDEX[level]) : 1.5);
+  const ranked = pool
+    .filter((q) => !options.exclude.has(q.id))
+    .map((q) => ({ q, d: distance(q), due: options.due.has(q.id) ? 0 : 1, seen: options.seenRecently.has(q.id) ? 1 : 0, r: random() }))
+    .sort((a, b) => a.d - b.d || a.due - b.due || a.seen - b.seen || a.r - b.r);
+  return ranked[0]?.q ?? null;
+}

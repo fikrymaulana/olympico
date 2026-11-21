@@ -4,9 +4,18 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-401 practice engine (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-402 learning-state engine (Claude Code, Opus 5.5, same session)
 
-- T-302 committed `cfc5117`. T-401 on `task/T-401-practice-engine`, **uncommitted**.
+- T-401 committed `b8ea61e`. T-402 on `task/T-402-learning-state`, **uncommitted**.
+- `src/lib/learning/algorithms.ts` (qualityFor, nextReview, nextAdaptive, masteryFrom; 11 tests), `src/lib/learning/state.ts` (recordOutcome, weak/due/recent queries, adaptive level; 5 tests). `submitAnswer` records outcomes in its transaction; adaptive sessions append the next item after each answer.
+- Practice options: "Questions I got wrong" (weak) and "Adapt to me" (adaptive, not for random mix).
+- Still not browser-tested; migration 0004 not on the dev DB (owner choice).
+
+---
+
+## Earlier: 2026-11-21, T-401 practice engine (Claude Code, Opus 5.5, same session)
+
+- T-302 committed `cfc5117`. T-401 committed `b8ea61e` on `task/T-401-practice-engine`.
 - `src/lib/practice/logic.ts` (grading, selection; 6 tests) and `service.ts` (options, start, view, hint, answer, tutorial progress, summary, expiry, rights filter; 10 tests). Pages under `src/app/student/practice/`, components in `src/components/practice/`.
 - Migration 0004 generated (with hand-added CHECK) but **not applied** to the dev DB by owner choice: random mode fails there; no browser test; gate 004 R-35 FAIL.
 - Scope notes: adaptive/weak/year modes and learning-state updates are T-402.

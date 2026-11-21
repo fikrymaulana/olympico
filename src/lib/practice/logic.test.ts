@@ -53,3 +53,25 @@ describe('selectQuestions', () => {
     expect(new Set(chosen).size).toBe(4);
   });
 });
+
+import { selectAdaptiveNext } from './logic';
+
+describe('selectAdaptiveNext', () => {
+  const pool = [
+    { id: 'e1', difficulty: 'easy' as const },
+    { id: 'm1', difficulty: 'medium' as const },
+    { id: 'm2', difficulty: 'medium' as const },
+    { id: 'h1', difficulty: 'hard' as const },
+  ];
+  const none = { exclude: new Set<string>(), due: new Set<string>(), seenRecently: new Set<string>() };
+
+  it('picks the current level, preferring due and unseen questions', () => {
+    expect(selectAdaptiveNext(pool, 'medium', { ...none, due: new Set(['m2']) })?.id).toBe('m2');
+    expect(selectAdaptiveNext(pool, 'medium', { ...none, seenRecently: new Set(['m1']) })?.id).toBe('m2');
+  });
+
+  it('falls back to the nearest level and skips questions already in the session', () => {
+    expect(selectAdaptiveNext(pool, 'hard', { ...none, exclude: new Set(['h1']) })?.id).toMatch(/^m/);
+    expect(selectAdaptiveNext(pool, 'easy', { ...none, exclude: new Set(['e1', 'm1', 'm2', 'h1']) })).toBeNull();
+  });
+});

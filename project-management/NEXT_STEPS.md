@@ -4,15 +4,15 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. **Approve committing** T-401 on `task/T-401-practice-engine`.
-2. **Migration 0004 on the development database** (KI-070): until applied, random-mode practice fails there and the practice UI cannot be browser-tested (gate 004).
-3. **Fast-forward `main`** to include T-302 and T-401 (same safe `--ff-only` as before), if you want `main` current.
+1. **Approve committing** T-402 on `task/T-402-learning-state`.
+2. **Migration 0004 on the development database** (KI-070): needed for random-mix practice there and for any browser test of practice (gates 004 R-35 FAIL).
+3. **Fast-forward `main`** to include T-302, T-401 and T-402, if you want `main` current.
 4. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
-5. **Choose the next task:** T-402 learning-state engine (adaptive, spaced repetition, weak questions, mastery), T-403 more sample content, or T-303 consent withdrawal.
+5. **Next task options:** T-501 parent dashboard (shows the progress and mastery now being recorded), T-403 more sample content (KI-071), or T-303 consent withdrawal.
 
 ## Branch state
 
-`main` = `1e361c6` (fast-forwarded 2026-11-21, owner-approved). `task/T-302-child-invitations` (`cfc5117`) branches from it, and `task/T-401-practice-engine` from that. Older task branches and `refs/original/` backups are kept until you say otherwise.
+`main` = `1e361c6` (fast-forwarded 2026-11-21, owner-approved). `task/T-302-child-invitations` (`cfc5117`) branches from it, then `task/T-401-practice-engine` (`b8ea61e`) and `task/T-402-learning-state`, each from the previous. Older task branches and `refs/original/` backups are kept until you say otherwise.
 
 ## Answered on 2026-11-21
 

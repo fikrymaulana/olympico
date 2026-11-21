@@ -2,7 +2,7 @@
 
 Status: **provisional** (ADR 0008, owner decision 2026-11-21). These are simple, explainable starting rules. They are not scientifically validated and must not be presented to parents or students as if they were. All numbers below are defaults in `src/lib/learning/config.ts` and can be changed there.
 
-Implementation status (2026-11-21): **documented and configured only**. The algorithms are implemented with the practice engine (a later task); the tables they write to already exist.
+Implementation status (2026-11-21, T-402): **implemented** in `src/lib/learning/algorithms.ts` (pure rules, 11 tests) and `src/lib/learning/state.ts` (database updates, 5 tests), called on every practice answer. Adaptive mode is offered for a whole subject or one topic, not for a random mix (levels are per subject). "Correct after a wrong attempt" (quality 3) is not used yet because practice gives one attempt per question. Not browser-tested (see `anti-slop/gate-004-2026-11-21.md`).
 
 ---
 

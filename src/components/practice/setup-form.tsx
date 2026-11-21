@@ -56,6 +56,7 @@ export function PracticeSetupForm({ options, initialSubject }: { options: Practi
 
   const subjectInfo = options.subjects.find((s) => s.code === subject);
   const available = useMemo(() => {
+    if (mode === 'weak') return Number.POSITIVE_INFINITY; // the server knows how many are due
     if (mode === 'random') return options.subjects.reduce((sum, s) => sum + s.questionCount, 0);
     if (mode === 'topic') return subjectInfo?.topics.find((t) => t.id === topicId)?.questionCount ?? 0;
     return subjectInfo?.questionCount ?? 0;
@@ -71,13 +72,14 @@ export function PracticeSetupForm({ options, initialSubject }: { options: Practi
           legend="What do you want to practise?"
           name="mode"
           value={mode}
-          onChange={(value) => { setMode(value); setTopicId(''); }}
+          onChange={(value) => { setMode(value); setTopicId(''); if (value === 'random' && difficulty === 'adaptive') setDifficulty('medium'); }}
           error={state.fields?.mode}
           columns={3}
           options={[
             { value: 'subject', label: 'A whole subject' },
             { value: 'topic', label: 'One topic' },
             ...(options.subjects.length > 1 ? [{ value: 'random', label: 'A random mix', detail: 'From all your subjects' }] : []),
+            { value: 'weak', label: 'Questions I got wrong', detail: 'And ones due for review' },
           ]}
         />
       </Section>
@@ -118,10 +120,20 @@ export function PracticeSetupForm({ options, initialSubject }: { options: Practi
         )}
       </Section>
 
-      <Section>
-        <ChoiceGroup legend="How hard?" name="difficulty" value={difficulty} onChange={setDifficulty} error={state.fields?.difficulty} columns={3}
-          options={[{ value: 'easy', label: 'Easy' }, { value: 'medium', label: 'Medium' }, { value: 'hard', label: 'Hard' }]} />
-      </Section>
+      {mode === 'weak' ? (
+        <input type="hidden" name="difficulty" value="medium" />
+      ) : (
+        <Section>
+          <ChoiceGroup legend="How hard?" name="difficulty" value={difficulty} onChange={setDifficulty} error={state.fields?.difficulty}
+            columns={mode === 'random' ? 3 : 4}
+            options={[
+              { value: 'easy', label: 'Easy' },
+              { value: 'medium', label: 'Medium' },
+              { value: 'hard', label: 'Hard' },
+              ...(mode === 'random' ? [] : [{ value: 'adaptive', label: 'Adapt to me', detail: 'Changes as you go' }]),
+            ]} />
+        </Section>
+      )}
 
       <Section>
         <ChoiceGroup legend="When do you want to see the answers?" name="feedback" value={feedback} onChange={setFeedback} error={state.fields?.feedback}

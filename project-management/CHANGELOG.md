@@ -2,9 +2,18 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-402 learning-state engine (Claude Code, Opus 5.5)
+
+Branch `task/T-402-learning-state` (from `b8ea61e`). Uncommitted pending approval.
+
+- New `src/lib/learning/{algorithms,state}.ts` with tests; `src/lib/practice/logic.ts` `selectAdaptiveNext` with tests; `src/lib/practice/service.ts` weak and adaptive modes and outcome recording.
+- UI: setup options (weak, adaptive), level-change message, no-review-yet message.
+- Docs: LEARNING_ALGORITHMS implementation status, gate 004 addendum, CURRENT_STATUS 3i, KNOWN_ISSUES (KI-073 partly resolved, KI-074), TASKS, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 88/88; lint 0 errors; build pass; no browser test.
+
 ## 2026-11-21: T-401 practice engine (Claude Code, Opus 5.5)
 
-Branch `task/T-401-practice-engine` (from `cfc5117`). Uncommitted pending approval.
+Branch `task/T-401-practice-engine` (from `cfc5117`). Committed as `b8ea61e`.
 
 - Schema: `practice_sessions.subject_id` nullable for random mode + CHECK; migration `0004_random_mode_subject.sql` (CHECK hand-added). Not applied to the dev DB (owner choice).
 - Logic and services: `src/lib/practice/{logic,service}.ts` with 16 tests.

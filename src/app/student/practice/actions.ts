@@ -25,6 +25,7 @@ export async function startPracticeAction(_prev: FormState, formData: FormData):
     const result = await startPractice(getAuthContext(), user, input);
     if (result.ok) sessionId = result.sessionId;
     else if (result.code === 'VALIDATION_FAILED') return { status: 'error', message: 'Please choose an option for each highlighted question.', fields: result.fields, values: input as Record<string, string> };
+    else if (result.code === 'NO_WEAK_QUESTIONS') return { status: 'error', message: 'Nothing to review yet. Practise first, and any questions you get wrong will show up here.', values: input as Record<string, string> };
     else if (result.code === 'NO_QUESTIONS') return { status: 'error', message: 'There are no questions for that choice yet. Try another subject or topic.', values: input as Record<string, string> };
     else return { status: 'error', message: 'That subject or topic is not available for your grade.', values: input as Record<string, string> };
   } catch (error) {

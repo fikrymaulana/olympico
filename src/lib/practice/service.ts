@@ -32,7 +32,8 @@ import {
 } from '@/lib/db/schema';
 import type { AuthContext, SessionUser } from '@/lib/auth/service';
 import { PRACTICE_CONFIG } from '@/lib/learning/config';
-import { gradeResponse, selectQuestions, type Difficulty, type QuestionType, type StudentResponse } from './logic';
+import { gradeResponse, selectAdaptiveNext, selectQuestions, type Difficulty, type QuestionType, type StudentResponse } from './logic';
+import { getAdaptiveLevel, getDueQuestionIds, getRecentlySeenQuestionIds, getWeakQuestionIds, recordOutcome } from '@/lib/learning/state';
 
 const LOCALE = 'en';
 const now = (ctx: AuthContext) => (ctx.now ? ctx.now() : new Date());
@@ -119,13 +120,28 @@ export async function getPracticeOptions(ctx: AuthContext, userId: string): Prom
 
 // ==================== Start ====================
 
+type PoolQuestion = { id: string; difficulty: Difficulty | null; version: number };
+
+/** Student-visible questions for the given subjects and grade, optionally one topic. */
+async function candidatePool(db: Database, subjectIds: string[], gradeLevelId: string, topicId: string | null): Promise<PoolQuestion[]> {
+  if (subjectIds.length === 0) return [];
+  const conditions = [inArray(questions.subjectId, subjectIds), eq(questions.gradeLevelId, gradeLevelId), studentVisible()];
+  if (topicId) {
+    conditions.push(sql`exists (select 1 from ${questionTopics} qt where qt.question_id = ${questions.id} and qt.topic_id = ${topicId})`);
+  }
+  return db
+    .select({ id: questions.id, difficulty: questions.difficulty, version: questions.currentVersion })
+    .from(questions)
+    .where(and(...conditions));
+}
+
 export const startSchema = z
   .object({
-    mode: z.enum(['subject', 'topic', 'random'], { errorMap: () => ({ message: 'Choose what to practise.' }) }),
+    mode: z.enum(['subject', 'topic', 'random', 'weak'], { errorMap: () => ({ message: 'Choose what to practise.' }) }),
     subjectCode: z.enum(['MA', 'SC']).optional(),
     topicId: z.string().uuid().optional(),
     length: z.coerce.number().refine((n) => (PRACTICE_CONFIG.lengths as readonly number[]).includes(n), 'Choose 5, 10, 20 or 30 questions.'),
-    difficulty: z.enum(['easy', 'medium', 'hard'], { errorMap: () => ({ message: 'Choose a level.' }) }),
+    difficulty: z.enum(['easy', 'medium', 'hard', 'adaptive'], { errorMap: () => ({ message: 'Choose a level.' }) }),
     feedback: z.enum(['immediate', 'end_of_session'], { errorMap: () => ({ message: 'Choose when to see answers.' }) }),
     hints: z.enum(['on', 'off']).default('on'),
   })
@@ -139,13 +155,15 @@ function modeIssues(raw: unknown): Partial<Record<string, string>> {
   const issues: Partial<Record<string, string>> = {};
   if (value.mode !== 'random' && !value.subjectCode) issues.subjectCode = 'Choose a subject.';
   if (value.mode === 'topic' && !value.topicId) issues.topicId = 'Choose a topic.';
+  // Adaptive levels are kept per subject, so a mix of subjects cannot be adaptive.
+  if (value.mode === 'random' && value.difficulty === 'adaptive') issues.difficulty = 'Adaptive works with one subject or topic. Pick a level for a random mix.';
   return issues;
 }
 
 export type StartResult =
   | { ok: true; sessionId: string; questionCount: number; requested: number }
   | { ok: false; code: 'VALIDATION_FAILED'; fields: Partial<Record<string, string>> }
-  | { ok: false; code: 'NOT_A_STUDENT' | 'NO_QUESTIONS' | 'NOT_AVAILABLE' };
+  | { ok: false; code: 'NOT_A_STUDENT' | 'NO_QUESTIONS' | 'NO_WEAK_QUESTIONS' | 'NOT_AVAILABLE' };
 
 export async function startPractice(ctx: AuthContext, user: SessionUser, rawInput: unknown): Promise<StartResult> {
   if (user.role !== 'student') return { ok: false, code: 'NOT_A_STUDENT' };
@@ -166,20 +184,33 @@ export async function startPractice(ctx: AuthContext, user: SessionUser, rawInpu
   const subjectIds = input.mode === 'random' ? available.map((s) => s.id) : [chosenSubject!.id];
   if (subjectIds.length === 0) return { ok: false, code: 'NOT_AVAILABLE' };
 
-  const conditions = [inArray(questions.subjectId, subjectIds), eq(questions.gradeLevelId, student.gradeLevelId), studentVisible()];
   if (input.mode === 'topic') {
     const topic = await ctx.db.query.topics.findFirst({ where: eq(topics.id, input.topicId!) });
     if (!topic || topic.subjectId !== chosenSubject!.id || topic.gradeLevelId !== student.gradeLevelId) {
       return { ok: false, code: 'NOT_AVAILABLE' };
     }
-    conditions.push(sql`exists (select 1 from ${questionTopics} qt where qt.question_id = ${questions.id} and qt.topic_id = ${input.topicId})`);
   }
 
-  const candidates = await ctx.db
-    .select({ id: questions.id, difficulty: questions.difficulty, version: questions.currentVersion })
-    .from(questions)
-    .where(and(...conditions));
-  const chosen = selectQuestions(candidates, input.difficulty as Difficulty, input.length);
+  const candidates = await candidatePool(ctx.db, subjectIds, student.gradeLevelId, input.mode === 'topic' ? input.topicId! : null);
+  let chosen: PoolQuestion[];
+  if (input.mode === 'weak') {
+    // Weak or due questions, most overdue first (docs/LEARNING_ALGORITHMS.md section 2).
+    const weakOrder = await getWeakQuestionIds(ctx.db, user.id, now(ctx));
+    const byId = new Map(candidates.map((q) => [q.id, q]));
+    chosen = weakOrder.map((id) => byId.get(id)).filter((q): q is PoolQuestion => Boolean(q)).slice(0, input.length);
+    if (chosen.length === 0) return { ok: false, code: 'NO_WEAK_QUESTIONS' };
+  } else if (input.difficulty === 'adaptive') {
+    // Adaptive: only the first question now; each next one is chosen after the previous answer.
+    const level = await getAdaptiveLevel(ctx.db, user.id, chosenSubject!.id, student.gradeLevelId);
+    const first = selectAdaptiveNext(candidates, level, {
+      exclude: new Set(),
+      due: await getDueQuestionIds(ctx.db, user.id, now(ctx)),
+      seenRecently: await getRecentlySeenQuestionIds(ctx.db, user.id, now(ctx)),
+    });
+    chosen = first ? [first] : [];
+  } else {
+    chosen = selectQuestions(candidates, input.difficulty as Difficulty, input.length);
+  }
   if (chosen.length === 0) return { ok: false, code: 'NO_QUESTIONS' };
 
   const startedAt = now(ctx);
@@ -212,7 +243,8 @@ export async function startPractice(ctx: AuthContext, user: SessionUser, rawInpu
     );
     return session.id;
   });
-  return { ok: true, sessionId, questionCount: chosen.length, requested: input.length };
+  const planned = input.difficulty === 'adaptive' && input.mode !== 'weak' ? Math.min(input.length, candidates.length) : chosen.length;
+  return { ok: true, sessionId, questionCount: planned, requested: input.length };
 }
 
 // ==================== Content loading ====================
@@ -329,13 +361,17 @@ export async function getPracticeView(ctx: AuthContext, userId: string, sessionI
     sessionId: session.id,
     status: session.status,
     feedbackMode: session.feedbackMode,
-    total: items.length,
+    total: isAdaptive(session)
+      ? Math.max(items.length, Math.min(session.questionCount, (await candidatePool(ctx.db, session.subjectId ? [session.subjectId] : [], session.gradeLevelId, session.topicId)).length))
+      : items.length,
     requested: session.questionCount,
     answered: answered.length,
     correctSoFar: session.feedbackMode === 'immediate' || session.status !== 'in_progress' ? session.correctCount : null,
     current,
   };
 }
+
+const isAdaptive = (session: { difficultyMode: string; mode: string }) => session.difficultyMode === 'adaptive' && session.mode !== 'weak';
 
 // ==================== Hints, answers, tutorials ====================
 
@@ -360,7 +396,7 @@ export async function revealHint(ctx: AuthContext, userId: string, sessionId: st
 
 export type AnswerResult =
   | { ok: true; finished: boolean; feedback: null }
-  | { ok: true; finished: boolean; feedback: { isCorrect: boolean; yourAnswer: string; correctAnswer: string; explanation: string | null; steps: string[] } }
+  | { ok: true; finished: boolean; feedback: { isCorrect: boolean; yourAnswer: string; correctAnswer: string; explanation: string | null; steps: string[]; levelChange: null | 'up' | 'down' } }
   | { ok: false; code: 'NOT_FOUND' | 'ALREADY_ANSWERED' | 'EMPTY_ANSWER' };
 
 const responseSchema = z.object({
@@ -381,6 +417,7 @@ export async function submitAnswer(
   const content = (await loadQuestions(ctx.db, [open.item.questionId])).get(open.item.questionId)!;
   const isCorrect = gradeResponse(content.type, content.key, response);
   const at = now(ctx);
+  let levelChange: null | 'up' | 'down' = null;
 
   const finished = await ctx.db.transaction(async (tx) => {
     const updated = await tx.update(practiceSessionItems)
@@ -388,6 +425,43 @@ export async function submitAnswer(
       .where(and(eq(practiceSessionItems.id, open.item.id), isNull(practiceSessionItems.answeredAt)))
       .returning({ id: practiceSessionItems.id });
     if (updated.length === 0) return null; // answered concurrently
+
+    // Learning state: spaced repetition, adaptive level, mastery (T-402).
+    const question = await tx.query.questions.findFirst({ where: eq(questions.id, open.item.questionId) });
+    const adaptive = isAdaptive(open.session);
+    const learning = await recordOutcome(tx as unknown as Database, {
+      userId,
+      questionId: open.item.questionId,
+      subjectId: question!.subjectId,
+      gradeLevelId: open.session.gradeLevelId,
+      isCorrect,
+      usedHelp: open.item.hintsUsed > 0,
+      adaptive,
+      at,
+    });
+    levelChange = learning.levelChange;
+
+    // Adaptive mode: choose the next question now, at the (possibly new) level.
+    if (adaptive && open.session.subjectId) {
+      const items = await tx.select({ questionId: practiceSessionItems.questionId, answeredAt: practiceSessionItems.answeredAt })
+        .from(practiceSessionItems).where(eq(practiceSessionItems.sessionId, open.session.id));
+      const pool = await candidatePool(tx as unknown as Database, [open.session.subjectId], open.session.gradeLevelId, open.session.topicId);
+      const target = Math.min(open.session.questionCount, pool.length);
+      if (items.length < target && items.every((i) => i.answeredAt)) {
+        const next = selectAdaptiveNext(pool, learning.level ?? 'medium', {
+          exclude: new Set(items.map((i) => i.questionId)),
+          due: await getDueQuestionIds(tx as unknown as Database, userId, at),
+          seenRecently: await getRecentlySeenQuestionIds(tx as unknown as Database, userId, at),
+        });
+        if (next) {
+          await tx.insert(practiceSessionItems).values({
+            sessionId: open.session.id, position: items.length + 1, questionId: next.id,
+            questionVersion: next.version, difficultyAtSelection: next.difficulty,
+          });
+        }
+      }
+    }
+
     const remaining = await tx.select({ id: practiceSessionItems.id }).from(practiceSessionItems)
       .where(and(eq(practiceSessionItems.sessionId, open.session.id), isNull(practiceSessionItems.answeredAt)));
     await tx.update(practiceSessions).set({
@@ -409,6 +483,7 @@ export async function submitAnswer(
       correctAnswer: correctAnswerOf(content),
       explanation: content.explanation,
       steps: content.steps,
+      levelChange,
     },
   };
 }

@@ -31,6 +31,13 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
+## 3i. T-402 learning-state engine (2026-11-21, branch `task/T-402-learning-state`)
+
+- T-401 committed as `b8ea61e` on `task/T-401-practice-engine`.
+- Spaced repetition (SM-2-inspired), adaptive difficulty (rule-based), mastery (provisional) per ADR 0008, recorded on every practice answer inside the answer transaction. New practice options: weak-question mode and adaptive difficulty (subject or topic only).
+- No schema change; no migration.
+- Checks: tsc 0, vitest 88/88 (11 files), lint 0 errors, build pass. Not browser-tested (KI-070).
+
 ## 3h. T-401 practice engine (2026-11-21, branch `task/T-401-practice-engine`)
 
 - T-302 committed as `cfc5117` on `task/T-302-child-invitations`; `main` not moved (still `1e361c6`).
