@@ -4,18 +4,17 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. **Approve committing** the T-103/T-106/T-107 changes on branch `task/T-103-compile-baseline` (and merging it into `main`).
+1. **Approve committing** T-104 and T-110 on branch `task/T-104-T-110-config-and-tokens`.
+2. **Merging:** `main` still holds only the first commit. Task branches stack: `task/T-103-compile-baseline` then `task/T-104-T-110-config-and-tokens`. Decide when to merge into `main`.
+3. Optional: add `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` to your local `.env` and drop `REDIS_URL` (KI-049, KI-050).
 
 ## Recommended next task (needs approval)
 
-**T-104 + T-110: secure config, then apply the approved design tokens.**
+**T-201 to T-205: reconcile the spec and redesign the PostgreSQL schema.** Every real page (sign-up, family invitations, practice, exams) depends on it.
 
-- T-104: fail closed when `SESSION_SECRET` is missing; align `.env.example` with the variable names the code reads (`DATABASE_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`).
-- T-110: replace the placeholder Tailwind palette, fonts (Fredoka, Lexend via `next/font`), shadows and `globals.css` with the "Cut-Paper Workbook" tokens; restyle the existing placeholder home page only. Ends with an Anti-Slop Delivery Gate report (DURING mode).
+Scope: update the spec body to the confirmed baseline; resolve the 15 design-review findings; add content rights and approval, JISMO-fit question types, hints and tutorials, an extensible locale model, payment-ready entitlements, practice/exam configuration, subject-grade availability (Science P2 to P6), child-only-by-invite; fix the non-unique `*_unique_idx` indexes (KI-048). Output: updated docs plus a schema that generates a reviewed first migration. Applying it needs a local PostgreSQL (Docker is not installed here), so that step may need your machine setup.
 
-Why: both are small, and every page built afterwards depends on the tokens being right. T-104 removes a real security hole before any auth code is written.
-
-After that: T-201 to T-205 (spec and schema reconciliation), T-109 dummy seed content, then the first real pages.
+After that: T-109 dummy seed content, then parent sign-up and child invitation pages.
 
 ## Answered on 2026-11-21
 

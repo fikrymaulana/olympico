@@ -22,7 +22,7 @@ Do not delete resolved items; mark them.
 | KI-014 | LOW | RESOLVED 2026-11-21 (T-103/T-106) | `vitest.config.ts` plugin type mismatch (two Vite versions); `test/setup.ts` assigns read-only `NODE_ENV`; `redis/index.ts` passes unknown option `retryDelayOnFailover`. |
 | KI-015 | MEDIUM | RESOLVED 2026-11-21 (T-103/T-106) | Lifecycle scripts were skipped at install, so native `bcrypt` and `argon2` are not built. Both are dependencies; only one hashing library should be chosen. |
 | KI-016 | MEDIUM | OPEN | `Dockerfile` deps stage runs `npm ci --only=production`, then builds with it; the build needs devDependencies (TypeScript, Tailwind). It also copies `public/`, which does not exist. |
-| KI-017 | MEDIUM | OPEN | Env var mismatch: code reads `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` and `DATABASE_URL`; `.env.example` defines `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` and no `DATABASE_URL`. |
+| KI-017 | MEDIUM | RESOLVED 2026-11-21 (T-104) | Env var mismatch: code reads `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` and `DATABASE_URL`; `.env.example` defines `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` and no `DATABASE_URL`. |
 | KI-018 | LOW | OPEN | `minio/minio:latest` image is unpinned. MinIO's community distribution terms have changed over time; confirm the image source and license before relying on it (UNVERIFIED, check current upstream status). |
 | KI-019 | LOW | OPEN | `package-lock.json` and `node_modules/` were created by the 2026-11-21 recovery install with Node 24, while Dockerfiles use Node 20. |
 
@@ -30,7 +30,7 @@ Do not delete resolved items; mark them.
 
 | ID | Severity | Status | Issue |
 |---|---|---|---|
-| KI-020 | HIGH | OPEN | `sessionOptions.password` falls back to a hard-coded string when `SESSION_SECRET` is unset. Should fail closed. |
+| KI-020 | HIGH | RESOLVED 2026-11-21 (T-104) | `sessionOptions.password` falls back to a hard-coded string when `SESSION_SECRET` is unset. Should fail closed. |
 | KI-021 | MEDIUM | OPEN | CSRF token is generated but never enforced; `csrf` package unused. |
 | KI-022 | MEDIUM | OPEN | `README.md` "Security Features" lists rate limiting, Zod validation, CSP as features. None are implemented. CSP exists only as a commented block in `Caddyfile`. |
 | KI-023 | LOW | OPEN | `questions.source_file_path` stores the original PDF path in a table that student-facing queries may read. Must never be exposed to students. |
@@ -60,3 +60,4 @@ Do not delete resolved items; mark them.
 | KI-047 | LOW | OPEN | Seed script never inserts topics. |
 | KI-048 | MEDIUM | OPEN | Indexes named `*_unique_idx` (`user_mastery_unique_idx`, `spaced_repetition_unique_idx`, `difficulty_adjustments_unique_idx`) are plain `index()`, so duplicates are allowed. The names suggest `uniqueIndex()` was intended. Kept as-is in T-103 (no behavior change); decide in T-203. |
 | KI-049 | LOW | OPEN | Local `.env` still contains `REDIS_URL` (unused since ADR 0004). User-owned file; remove at will. |
+| KI-050 | MEDIUM | OPEN | Local `.env` lacks `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` (now documented in `.env.example`). Outside Docker, the storage health check will report unhealthy until they are added. User-owned file, not edited. |

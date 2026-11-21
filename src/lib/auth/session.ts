@@ -11,6 +11,7 @@ import { db } from '../db';
 import { sessions, users } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import { randomBytes } from 'crypto';
+import { getSessionSecret } from './config';
 
 // Session interface
 export interface SessionData {
@@ -34,9 +35,10 @@ const defaultSession: SessionData = {
   csrfToken: '',
 };
 
-// Session configuration
-export const sessionOptions: SessionOptions = {
-  password: process.env.SESSION_SECRET || 'complex_password_at_least_32_characters_long',
+// Session configuration. Built per call so a missing secret fails at use,
+// not at import (keeps `next build` working without runtime secrets).
+export const getSessionOptions = (): SessionOptions => ({
+  password: getSessionSecret(),
   cookieName: 'jismo_session',
   cookieOptions: {
     httpOnly: true,
@@ -45,12 +47,12 @@ export const sessionOptions: SessionOptions = {
     maxAge: 60 * 60 * 24 * 7, // 1 week
     path: '/',
   },
-};
+});
 
 // Get current session
 export async function getSession(): Promise<IronSession<SessionData>> {
   const cookieStore = await cookies();
-  return getIronSession<SessionData>(cookieStore, sessionOptions);
+  return getIronSession<SessionData>(cookieStore, getSessionOptions());
 }
 
 // Create session for user

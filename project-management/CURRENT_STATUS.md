@@ -31,6 +31,18 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
+## 3b. Baseline after T-104/T-110 (2026-11-21, branch `task/T-104-T-110-config-and-tokens`)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **PASS**, 0 errors |
+| `npx vitest run` | **PASS**, 3 files, 12 tests |
+| `npx next lint` | **PASS**, 0 errors, 20 `no-console` warnings |
+| `npx next build` | **PASS**; `/` static, `/api/health` dynamic |
+| Browser click-through (dev server) | Done; see `anti-slop/gate-001-2026-11-21.md` |
+
+UI now: one page (`/`) in the approved design, with a working sample question. Still no auth, no database-backed features.
+
 ## 3a. Baseline after T-103/T-106/T-107 (2026-11-21, branch `task/T-103-compile-baseline`)
 
 | Check | Result |

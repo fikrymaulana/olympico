@@ -6,7 +6,9 @@ Last reviewed: 2026-11-21.
 
 ---
 
-## 1. Honest status: no approved visual direction exists
+## 1. Status before 2026-11-21 (historical): no approved visual direction existed
+
+> Superseded: the direction in section 3 was approved on 2026-11-21 and applied to the code in T-110 (tokens in `tailwind.config.ts`, base styles in `src/app/globals.css`, fonts in `src/app/layout.tsx`). The table below records what the scaffold had before.
 
 The recovery on 2026-11-21 found **no recorded JISMO visual design decisions**: no brand guide, logo, references, or design rationale in either codebase. What exists is what the previous agent put in config:
 
@@ -132,6 +134,7 @@ Short, warm, specific. "Nice! 45 is right." / "Not quite. Want a hint?" No excla
 **Use log:**
 - 2026-11-21: skill loaded for the recovery session. No UI built or audited; no Delivery Gate run.
 - 2026-11-21: direction proposal (section 3) written with the skill's rules applied; palette contrast computed with a WCAG formula script. No UI built; no Delivery Gate run.
+- 2026-11-21: T-110 tokens and preview home page built in DURING mode with `antislop` + `antislop-ui`; Delivery Gate PASS with evidence in `anti-slop/gate-001-2026-11-21.md`.
 - 2026-11-21: owner approved the direction. UI built from now on is no longer "draft without direction"; it still needs a Delivery Gate per delivery.
 
 ## 6. Decision log (visual)
@@ -144,4 +147,6 @@ Record each visual decision with a one-line reason (R-31). Empty until direction
 | 2026-11-21 | Palette: Paper, Ink, Pool Blue (Maths), Plum (Science), Sunshine highlight, Tangerine accent | Subject coding, one accent, contrast checked to WCAG AA | Owner approved |
 | 2026-11-21 | Type: Fredoka display, Lexend body, tabular numerals | Friendly headings; readable body and unambiguous digits for maths | Owner approved |
 | 2026-11-21 | Motif: 2px ink outline + 4px hard offset shadow, press-down | Elevation and "pressable" cue in one gesture | Owner approved |
+| 2026-11-21 | Static pieces get outline only; the hard shadow is reserved for pressable pieces | The shadow means "press me"; putting it on static cards would mislead | Agent, while building T-110 |
+| 2026-11-21 | Headline accent is a Sunshine highlighter stroke | One deliberate accent on pages with no primary action; reads as a marker on paper | Agent, while building T-110 |
 | 2026-11-21 | Light theme only (for now) | Printed-paper identity; daytime study | Owner approved with the direction; dark mode can be requested later |

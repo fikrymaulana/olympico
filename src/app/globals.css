@@ -2,64 +2,109 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light theme only, by design decision (DESIGN.md section 3, "Light/dark"). */
 :root {
-  --foreground: #18181b;
-  --background: #fafafa;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground: #fafafa;
-    --background: #18181b;
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  /* R-39: every enabled control shows a pointer; disabled ones do not. */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* R-32: one strong, visible focus ring that works on paper, white and tangerine. */
+  :focus-visible {
+    outline: 3px solid theme('colors.ink.DEFAULT');
+    outline-offset: 3px;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
+@layer components {
+  /* A static paper piece: outline only. No shadow, because the hard shadow
+     means "you can press this" and a static card cannot be pressed. */
+  .piece {
+    @apply rounded-card border-2 border-ink bg-white;
+  }
+
+  /* A pressable piece: hard shadow lifts on hover, presses flat on click. */
+  .piece-press {
+    @apply rounded-btn border-2 border-ink bg-white shadow-piece;
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out;
+  }
+
+  .piece-press:hover:not(:disabled) {
+    @apply shadow-piece-lift;
+    transform: translate(-2px, -2px);
+  }
+
+  .piece-press:active:not(:disabled) {
+    box-shadow: 0 0 0 0 theme('colors.ink.DEFAULT');
+    transform: translate(4px, 4px);
+  }
+
+  /* Disabled: flat and dashed, so the state does not rely on colour alone. */
+  .piece-press:disabled {
+    @apply border-dashed shadow-none;
+  }
+
+  /* Workbook divider tab that sticks out of the top of a piece. */
+  .subject-tab {
+    @apply inline-block rounded-t-btn border-2 border-b-0 border-ink px-3 pb-1 pt-1 font-display text-sm text-white;
+  }
+
+  /* Highlighter stroke: the page's one deliberate accent. */
+  .highlight {
+    background-image: linear-gradient(
+      transparent 55%,
+      theme('colors.sun') 55%,
+      theme('colors.sun') 92%,
+      transparent 92%
+    );
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
 }
 
-/* Custom utilities for accessibility */
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  
-  /* Focus styles for accessibility */
-  .focus-ring {
-    @apply outline-none ring-2 ring-primary-500 ring-offset-2;
-  }
-  
-  /* Screen reader only */
   .sr-only {
-    @apply absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap border-0;
+    @apply absolute -m-px h-px w-px overflow-hidden whitespace-nowrap border-0 p-0;
     clip: rect(0, 0, 0, 0);
   }
 }
 
-/* Custom components */
-@layer components {
-  .btn {
-    @apply px-4 py-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
-  
-  .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
-  }
-  
-  .btn-secondary {
-    @apply btn bg-neutral-100 text-neutral-900 hover:bg-neutral-200 focus:ring-neutral-500;
-  }
-  
-  .btn-outline {
-    @apply btn border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 focus:ring-neutral-500;
-  }
-  
-  .input {
-    @apply w-full px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
-  }
-  
-  .card {
-    @apply bg-white rounded-lg shadow-soft border border-neutral-100;
+
+  .piece-press:hover:not(:disabled),
+  .piece-press:active:not(:disabled) {
+    transform: none;
   }
 }

@@ -2,9 +2,21 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-104 config hardening, T-110 design tokens (Claude Code, Opus 5.5)
+
+Branch `task/T-104-T-110-config-and-tokens`. Uncommitted pending approval.
+
+- New `src/lib/auth/config.ts` + `config.test.ts` (4 tests); `src/lib/auth/session.ts` uses `getSessionOptions()`; no hard-coded secret fallback.
+- `.env.example`: `DATABASE_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY` documented; `docker-compose.dev.yml` requires `SESSION_SECRET` and `CSRF_SECRET`.
+- `tailwind.config.ts`, `src/app/globals.css`, `src/app/layout.tsx`: placeholder palette/fonts/shadows replaced with approved Cut-Paper Workbook tokens; dark-mode flip removed (light only by decision).
+- `src/app/page.tsx` rebuilt; new `src/components/sample-question.tsx`. Removed links to non-existent `/login` and `/register`.
+- New `anti-slop/gate-001-2026-11-21.md` (Delivery Gate PASS with evidence); `DESIGN.md` decision log and use log updated.
+- New `.claude/launch.json` for the desktop preview.
+- Verification: tsc 0 errors; vitest 12/12; lint 0 errors (20 warnings); build pass; browser click-through at desktop, 375px and 320px, console clean.
+
 ## 2026-11-21: T-103, T-106, T-107 compile baseline (Claude Code, Opus 5.5)
 
-Branch `task/T-103-compile-baseline`. Code changes uncommitted pending approval.
+Branch `task/T-103-compile-baseline`. Committed as `38f2267`.
 
 - `src/lib/db/schema/{academic,adaptive,admin,ai,analytics,exams,questions,quiz}.ts`: `table.index()`/`table.primaryKey()` to `index()`/`primaryKey()` from `drizzle-orm/pg-core` (same index names and columns).
 - `src/lib/db/seed.ts`: grade data `as const` for the enum type.

@@ -1,15 +1,26 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Fredoka, Lexend } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({
+// Fredoka: friendly rounded display face. Lexend: built for reading fluency,
+// with clear numerals for maths. next/font self-hosts both at build time.
+const fredoka = Fredoka({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['500', '600'],
+  variable: '--font-fredoka',
+  display: 'swap',
+});
+
+const lexend = Lexend({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-lexend',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'JISMO Learning Platform',
-  description: 'Mathematics and Science learning using JISMO past-paper questions',
+  title: 'JISMO: Maths and Science practice',
+  description: 'Practice for JISMO Mathematics (Primary 1 to 6) and Science (Primary 2 to 6).',
 };
 
 export default function RootLayout({
@@ -18,10 +29,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} font-sans antialiased`}>
-        {children}
-      </body>
+    <html lang="en" className={`${fredoka.variable} ${lexend.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

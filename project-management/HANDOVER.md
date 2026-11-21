@@ -4,9 +4,21 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-103 + T-106 + T-107 (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-104 + T-110 (Claude Code, Opus 5.5, same session)
 
-- Branch `task/T-103-compile-baseline` (from `main`). Commit `d061476` holds the decision docs; the code changes below are **uncommitted**, awaiting owner approval.
+- `38f2267` committed T-103/T-106/T-107 on `task/T-103-compile-baseline`. New branch `task/T-104-T-110-config-and-tokens` from it; its changes are **uncommitted**.
+- T-104: `src/lib/auth/config.ts` `getSessionSecret()` throws if `SESSION_SECRET` is missing or under 32 chars; `session.ts` uses `getSessionOptions()` (built per call so `next build` needs no secret). `.env.example` now lists `DATABASE_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`. Dev compose requires the secrets.
+- T-110: Cut-Paper Workbook tokens in `tailwind.config.ts`, base/components in `globals.css` (`.piece`, `.piece-press`, `.subject-tab`, `.highlight`, focus ring, pointer cursors, reduced motion), Fredoka + Lexend in `layout.tsx`. Home page rebuilt; new client component `src/components/sample-question.tsx` (made-up question). Dead Login/Register links removed.
+- Anti-Slop DURING: Delivery Gate PASS, evidence in `anti-slop/gate-001-2026-11-21.md`.
+- Added `.claude/launch.json` (dev server config for the Claude desktop preview); harmless for other agents.
+- Checks: tsc 0, vitest 12/12, lint 0 errors, build pass.
+- Next: T-201 to T-205 schema work (see `NEXT_STEPS.md`).
+
+---
+
+## Earlier: 2026-11-21, T-103 + T-106 + T-107 (Claude Code, Opus 5.5, same session)
+
+- Branch `task/T-103-compile-baseline` (from `main`). Commit `d061476` holds the decision docs; the code changes below were committed as `38f2267`.
 - Typecheck, unit tests (8/8), lint (0 errors) and build now pass. Results in `CURRENT_STATUS.md` section 3a.
 - Changes: drizzle 0.31 `index()`/`primaryKey()` syntax in 8 schema files; `drizzle-zod@0.5.1` added; `vite@^5.4.0` dev dep to dedupe Vite for Vitest; minio typings fixed (`CopyConditions` import, `ListedObject` type); ESLint plugin registered; test setup guards browser-only mocks; seed grade data `as const`.
 - argon2id: new `src/lib/auth/password.ts` (OWASP params 19 MiB, t=2, p=1) with tests; `session.ts` re-exports it; bcrypt removed.
