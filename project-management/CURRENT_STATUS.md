@@ -1,0 +1,85 @@
+# Current Status
+
+**Last verified:** 2026-11-21 by Claude Code (Opus 5.5), recovery session.
+**Method:** direct inspection of files, read-only SQLite inspection (on a copy), and the commands listed below. Nothing in this file is copied from earlier documentation without being checked.
+
+---
+
+## 1. Summary
+
+| Area | State |
+|---|---|
+| Importer (`../jismo-paper-importer`) | **Working.** 534/534 tests pass. Git clean on `main` at `e74d016` (2026-09-12). |
+| Importer data (`data/jismo.db`, `output/`) | Present. **Not in git** (gitignored). No backup known. |
+| New app (`olympico`) | **Scaffold only.** Does not build. No git repository. No migrations. No UI beyond a placeholder home page. |
+| PostgreSQL | Never created from this repo. No `drizzle/` migrations folder. Docker is not installed on this machine. |
+| Handover docs | Created in this session (see CHANGELOG). |
+
+## 2. olympico: verified facts
+
+- **Not a git repository.** `git status` returns "not a git repository". All work exists only on disk. Every file is dated 2026-11-21 between 11:39 and 12:46, which suggests the previous agent generated the whole scaffold in a single session on that day.
+- **Implemented code** (all under `src/`):
+  - `app/page.tsx`: static placeholder with links to `/login` and `/register`. **Both routes do not exist** (404).
+  - `app/layout.tsx`, `app/globals.css`: root layout, Inter font, Tailwind.
+  - `app/api/health/route.ts`: health endpoint checking Postgres, Redis, MinIO.
+  - `lib/auth/session.ts`: iron-session helpers, bcrypt hashing. No routes use them.
+  - `lib/db/index.ts`: Drizzle + postgres-js client. Throws at import if `DATABASE_URL` is unset.
+  - `lib/db/schema/*.ts`: 10 files, 51 tables, 27 enums (Drizzle). Never migrated.
+  - `lib/db/seed.ts`: inserts subjects and grade levels only. Topic data is built but **never inserted**.
+  - `lib/redis/index.ts`, `lib/storage/minio.ts`: client wrappers.
+  - `lib/db/index.test.ts`: the only test file (4 tests).
+- **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
+- **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
+
+## 3. Baseline check results (2026-11-21)
+
+Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
+
+| Check | Command | Result |
+|---|---|---|
+| Install | `npm install --ignore-scripts --no-audit --no-fund` | OK, 668 packages. Created `node_modules/` and `package-lock.json` (neither existed before). Lifecycle scripts skipped, so native `bcrypt`/`argon2` binaries were **not built**. |
+| Typecheck | `npx tsc --noEmit` | **FAIL, 72 errors.** 64 are `TS2339 Property 'index'/'primaryKey' does not exist` in schema files (table-extras syntax does not match drizzle-orm 0.31.4). Others: missing module `drizzle-zod` (users.ts), minio type errors (3), `seed.ts`, `redis/index.ts`, `test/setup.ts`, `vitest.config.ts`. |
+| Unit tests | `npx vitest run` | **FAIL: 3 failed, 1 passed (4 total).** Cause: `Failed to resolve import "drizzle-zod"`. |
+| Lint | `npx next lint` | **FAIL.** Every file: `Definition for rule '@typescript-eslint/no-unused-vars' was not found` (plugin not installed). Plus `no-console` warnings. |
+| Build | `npx next build` | **FAIL.** `Module not found: Can't resolve 'drizzle-zod'`. |
+| Migrations | `ls drizzle/` | Folder does not exist. No migrations have ever been generated. |
+| DB status | `docker ps` | Docker not installed. Migration status against a live DB could not be checked. |
+| E2E | not run | `e2e/` folder does not exist. |
+
+## 4. Importer: verified facts
+
+- Python package `jismo_importer` with PDF reading, boundary detection, cropping, text extraction/cleaning, answer import, Question Pack export, AI enrichment (Kilo gateway), review store, feedback and corrections, SQLite `database.py`, a quiz domain (`quiz/models.py`, `selector.py`, `service.py`), and a Streamlit admin/review UI plus a student quiz UI (`app.py`, `quiz_ui.py`).
+- 27 commits, 2026-09-04 to 2026-09-12. Working tree clean. One extra Kilo worktree (`.kilo/worktrees/marsh-azalea`) at the same commit, clean.
+- Tests: `.venv/bin/python -m pytest -q -p no:cacheprovider` gives **534 passed, 5 warnings in 86.46s** (Python 3.14.9 in `.venv`).
+
+### SQLite data (`data/jismo.db`, 225,280 bytes, sha256 `4e1d242b...b0bdd6`)
+
+| Table | Rows |
+|---|---|
+| papers | 1 (`jismo-spring-2026-math-p2`) |
+| sections | 2 |
+| questions | 42 (all `answer_status = unknown`) |
+| question_assets | 39 |
+| ai_enrichments | 0 |
+| answer_records | 0 |
+| reviews | 1 |
+| question_feedback | 0 |
+| question_corrections | 0 |
+| audit_events | 1 |
+
+### Question Pack files (`output/question-pack/`)
+
+- `questions.json`: 42 questions, `schema_version` 1.0.
+- `ai-enrichment.json`: 42 entries. **These are not in SQLite** (ai_enrichments has 0 rows).
+- `review.json`: 5 entries. SQLite `reviews` has 1. The two stores diverge; which is authoritative is **UNVERIFIED**.
+
+## 5. Source content
+
+`olympico/JISMO/` holds 70 files (69 PDF, 1 DOCX), 241 MB: Mathematics MA1 to MA6 (39 files) and Science P2 to P6 (31 files). There is no Science P1 folder. Only **one** paper (Spring 2026 Math P2, the importer's test fixture) has been imported. Publication rights for any of these papers are **unknown** (see `docs/CONTENT_RIGHTS.md`).
+
+## 6. What cannot be verified
+
+- Whether the scaffold ever built or passed tests for the previous agent (no logs, no git history).
+- Whether the previous agent intended more files that were never written (README lists `components/`, `types/`, `e2e/`, route groups; none exist).
+- Docker Compose stack behavior (Docker not installed here).
+- Which of `review.json` / SQLite `reviews` is the intended source of truth.

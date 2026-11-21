@@ -1,0 +1,54 @@
+# JISMO Learning Platform - Development Docker Compose Override
+# Use this file for local development: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  # PostgreSQL Database (Development)
+  postgres:
+    ports:
+      - "5432:5432"
+
+  # Redis (Development)
+  redis:
+    ports:
+      - "6379:6379"
+
+  # MinIO (Development)
+  minio:
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  # Next.js Application (Development)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jismo}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-jismo}
+      REDIS_URL: redis://redis:6379
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: 9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-jismo-admin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_USE_SSL: "false"
+      SESSION_SECRET: ${SESSION_SECRET}
+      CSRF_SECRET: ${CSRF_SECRET}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@jismo.id}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+    ports:
+      - "3000:3000"
+
+  # Caddy (skip in development for hot reload)
+  caddy:
+    profiles:
+      - production

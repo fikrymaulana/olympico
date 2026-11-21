@@ -1,0 +1,127 @@
+/**
+ * Family Management Schema
+ * 
+ * Handles family creation, parent-child relationships,
+ * invitations, and parental consent workflows.
+ */
+
+import { pgTable, pgEnum, uuid, text, timestamp, boolean, integer } from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
+import { users } from './users';
+
+// Family member role enum
+export const familyMemberRoleEnum = pgEnum('family_member_role', ['parent', 'child']);
+
+// Invitation status enum
+export const invitationStatusEnum = pgEnum('invitation_status', ['pending', 'accepted', 'rejected', 'expired']);
+
+// Consent status enum
+export const consentStatusEnum = pgEnum('consent_status', ['pending', 'granted', 'revoked']);
+
+// ==================== Families Table ====================
+export const families = pgTable('families', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: text('name').notNull(),
+  createdBy: uuid('created_by').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ==================== Family Memberships Table ====================
+export const familyMemberships = pgTable('family_memberships', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  familyId: uuid('family_id').notNull().references(() => families.id, { onDelete: 'cascade' }),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  role: familyMemberRoleEnum('role').notNull(),
+  joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
+  isActive: boolean('is_active').notNull().default(true),
+});
+
+// ==================== Child Invitations Table ====================
+export const childInvitations = pgTable('child_invitations', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  familyId: uuid('family_id').notNull().references(() => families.id, { onDelete: 'cascade' }),
+  invitedBy: uuid('invited_by').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  childEmail: text('child_email').notNull(),
+  childFirstName: text('child_first_name').notNull(),
+  childLastName: text('child_last_name').notNull(),
+  status: invitationStatusEnum('status').notNull().default('pending'),
+  token: text('token').notNull().unique(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  respondedAt: timestamp('responded_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ==================== Parental Consent Table ====================
+export const parentalConsent = pgTable('parental_consent', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  childId: uuid('child_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  parentId: uuid('parent_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  familyId: uuid('family_id').notNull().references(() => families.id, { onDelete: 'cascade' }),
+  consentType: text('consent_type').notNull(), // 'data_collection', 'learning_analytics', etc.
+  status: consentStatusEnum('status').notNull().default('pending'),
+  grantedAt: timestamp('granted_at', { withTimezone: true }),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  ipAddress: text('ip_address'),
+  userAgent: text('user_agent'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ==================== Relations ====================
+export const familiesRelations = relations(families, ({ one, many }) => ({
+  createdByUser: one(users, {
+    fields: [families.createdBy],
+    references: [users.id],
+  }),
+  memberships: many(familyMemberships),
+  invitations: many(childInvitations),
+  consents: many(parentalConsent),
+}));
+
+export const familyMembershipsRelations = relations(familyMemberships, ({ one }) => ({
+  family: one(families, {
+    fields: [familyMemberships.familyId],
+    references: [families.id],
+  }),
+  user: one(users, {
+    fields: [familyMemberships.userId],
+    references: [users.id],
+  }),
+}));
+
+export const childInvitationsRelations = relations(childInvitations, ({ one }) => ({
+  family: one(families, {
+    fields: [childInvitations.familyId],
+    references: [families.id],
+  }),
+  invitedByUser: one(users, {
+    fields: [childInvitations.invitedBy],
+    references: [users.id],
+  }),
+}));
+
+export const parentalConsentRelations = relations(parentalConsent, ({ one }) => ({
+  child: one(users, {
+    fields: [parentalConsent.childId],
+    references: [users.id],
+  }),
+  parent: one(users, {
+    fields: [parentalConsent.parentId],
+    references: [users.id],
+  }),
+  family: one(families, {
+    fields: [parentalConsent.familyId],
+    references: [families.id],
+  }),
+}));
+
+// Types
+export type Family = typeof families.$inferSelect;
+export type NewFamily = typeof families.$inferInsert;
+export type FamilyMembership = typeof familyMemberships.$inferSelect;
+export type NewFamilyMembership = typeof familyMemberships.$inferInsert;
+export type ChildInvitation = typeof childInvitations.$inferSelect;
+export type NewChildInvitation = typeof childInvitations.$inferInsert;
+export type ParentalConsent = typeof parentalConsent.$inferSelect;
+export type NewParentalConsent = typeof parentalConsent.$inferInsert;

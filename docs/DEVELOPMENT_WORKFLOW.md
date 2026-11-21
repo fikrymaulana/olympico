@@ -1,0 +1,72 @@
+# Development Workflow
+
+Last reviewed: 2026-11-21.
+
+## Session loop
+
+1. Start: follow the incoming checklist in `AGENTS.md`.
+2. Get user approval for one task from `project-management/TASKS.md`.
+3. Work in small steps. Run the baseline after each meaningful change.
+4. Finish: follow the outgoing checklist in `AGENTS.md`.
+
+## Baseline commands (olympico)
+
+Run from the repo root. Record the real output summary in `project-management/CURRENT_STATUS.md`.
+
+```bash
+npm install
+```
+
+```bash
+npx tsc --noEmit
+```
+
+```bash
+npx vitest run
+```
+
+```bash
+npx next lint
+```
+
+```bash
+npx next build
+```
+
+Note: the 2026-11-21 recovery used `npm install --ignore-scripts`, so native `bcrypt`/`argon2` were not compiled. Run a normal `npm install` before anything that hashes passwords.
+
+## Baseline commands (importer)
+
+From `/Users/fikry/Devbox/jismo-paper-importer`:
+
+```bash
+.venv/bin/python -m pytest -q -p no:cacheprovider
+```
+
+Expected on 2026-11-21: 534 passed.
+
+## Database
+
+- Generate migrations with `npm run db:generate`; read the SQL before applying.
+- `npm run db:migrate` applies migrations. Use it only on a local or disposable database unless the user approves.
+- `npm run db:push` is for throwaway local databases only. Never against a database holding data.
+- Check migration state without applying: inspect `drizzle/meta/_journal.json` and the `__drizzle_migrations` table (read-only `SELECT`).
+- SQLite (importer): never open `data/jismo.db` for writing from olympico work. Inspect a copy.
+
+## Local services
+
+`docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d` starts Postgres, Redis, MinIO and the app. Docker was not installed on the recovery machine, so this is **unverified**.
+
+## Environment variables
+
+Copy `.env.example` to `.env`. Known mismatches are in `KNOWN_ISSUES.md` (KI-017). Never print `.env` values; list keys only.
+
+## Git (once initialized)
+
+- Branch per task: `task/T-xxx-short-name`.
+- Commit messages: imperative, reference the task ID.
+- Commit, push, and deploy only with user approval.
+
+## UI work
+
+Read `DESIGN.md`, use the Anti-Slop skill, and attach the Delivery Gate report.

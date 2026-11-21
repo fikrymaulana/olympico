@@ -1,0 +1,132 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "HIGH",
+      "id": 1,
+      "title": "Missing Consent Form Version Tracking",
+      "location": "Section 1.2.4, Section 6.4",
+      "problem": "The spec states consent records include consentFormVersion but the actual schema in families.ts does NOT include this field in the parentalConsent table."
+    },
+    {
+      "severity": "HIGH",
+      "id": 2,
+      "title": "Incomplete Adaptive Algorithm Specification",
+      "location": "US-1.4.3, US-1.6.2",
+      "problem": "The spec claims adaptive algorithm parameters are documented and deterministic but provides no actual algorithm specification for difficulty adjustments or question selection."
+    },
+    {
+      "severity": "HIGH",
+      "id": 3,
+      "title": "SM-2 Algorithm Parameters Not Fully Documented",
+      "location": "US-1.6.2",
+      "problem": "The spec references SM-2 algorithm but doesn't specify quality rating scale, correctness mapping, ease factor floor, or interval formula modifications."
+    },
+    {
+      "severity": "HIGH",
+      "id": 4,
+      "title": "Question Types Mismatch Between Spec and Schema",
+      "location": "US-1.3.1, Section 2.3",
+      "problem": "Spec lists 7 question types (single choice, multiple select, true/false, numeric, fill-blank, matching, visual) but schema only defines 3 (multiple_choice, short_answer, essay)."
+    },
+    {
+      "severity": "MEDIUM",
+      "id": 5,
+      "title": "Unspecified Child Age Verification",
+      "location": "Section 6.2, US-1.2.3",
+      "problem": "Platform targets children under 13 but has no mechanism to collect or verify date of birth."
+    },
+    {
+      "severity": "MEDIUM",
+      "id": 6,
+      "title": "Mastery Score Calculation Not Defined",
+      "location": "US-1.6.1",
+      "problem": "Spec states mastery score is calculated from accuracy, time spent, and difficulty but provides no formula or weights."
+    },
+    {
+      "severity": "MEDIUM",
+      "id": 7,
+      "title": "Timer Sync Behavior on Disconnect Not Specified",
+      "location": "US-1.5.3",
+      "problem": "Spec says client disconnection does not lose time but doesn't specify reconnection behavior or handling of extended disconnects."
+    },
+    {
+      "severity": "MEDIUM",
+      "id": 8,
+      "title": "Consent Revocation Flow Incomplete",
+      "location": "US-1.2.4, Section 6.5",
+      "problem": "Spec says consent can be revoked but doesn't specify who can revoke, confirmation requirements, or data deletion workflow."
+    },
+    {
+      "severity": "MEDIUM",
+      "id": 9,
+      "title": "Answer Key Protection Not Verified Against Alternative Endpoints",
+      "location": "Section 5.4",
+      "problem": "Spec documents REST API protection but doesn't address server actions, RSC props, or WebSocket events that could leak answer keys."
+    },
+    {
+      "severity": "MEDIUM",
+      "id": 10,
+      "title": "Family Invite Code Not in Schema",
+      "location": "US-1.2.1",
+      "problem": "US-1.2.1 states family has unique invite code but families table schema has no inviteCode field."
+    },
+    {
+      "severity": "MEDIUM",
+      "id": 11,
+      "title": "Difficulty Distribution for Random Practice Undefined",
+      "location": "US-1.4.1",
+      "problem": "Spec says questions are selected with appropriate difficulty distribution but doesn't define what appropriate means."
+    },
+    {
+      "severity": "MEDIUM",
+      "id": 12,
+      "title": "Practice Session Expiration Not Defined",
+      "location": "Section 2.4",
+      "problem": "API spec shows expiresAt field but doesn't specify when sessions expire or what happens to in-progress data."
+    },
+    {
+      "severity": "NIT",
+      "id": 13,
+      "title": "Inconsistent Error Code Naming Convention",
+      "location": "Appendix A",
+      "problem": "Error codes lack a documented naming convention pattern."
+    },
+    {
+      "severity": "NIT",
+      "id": 14,
+      "title": "Missing Content Security Policy for MinIO Assets",
+      "location": "Section 5.5",
+      "problem": "CSP may need MinIO domain if assets are served from different origin."
+    },
+    {
+      "severity": "NIT",
+      "id": 15,
+      "title": "Typo in Section 6.1",
+      "location": "Section 6.1",
+      "problem": "References COPRA but should be COPPA (Children's Online Privacy Protection Act)."
+    }
+  ],
+  "reviewDoc": "/Users/fikry/Devbox/olympico/.agents/tasks/design-review.md",
+  "summary": {
+    "highCount": 4,
+    "mediumCount": 8,
+    "nitCount": 3,
+    "verifiedAssumptions": [
+      "Database schema exists and matches spec intent",
+      "Question bank architecture is properly relational",
+      "Spaced repetition parameters are in schema",
+      "Three-role RBAC is implemented",
+      "Parental consent tracking schema exists",
+      "Exam timer infrastructure in schema",
+      "Mastery tracking schema supports spec requirements"
+    ],
+    "unverifiedAssumptions": [
+      "Family has unique invite code - WRONG, not in schema",
+      "Consent record includes consentFormVersion - WRONG, not in schema",
+      "Question types include 7 variants - WRONG, schema only has 3",
+      "Algorithm parameters are documented - UNVERIFIED, no specification exists",
+      "Mastery score calculation formula - UNVERIFIED, not specified"
+    ]
+  }
+}

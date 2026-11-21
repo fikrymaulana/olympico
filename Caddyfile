@@ -1,0 +1,57 @@
+# JISMO Learning Platform - Caddy Reverse Proxy Configuration
+
+{
+    email admin@jismo.id
+    acme_ca https://acme-v02.api.letsencrypt.org/directory
+}
+
+# Production configuration (replace with actual domain)
+# jismo.id {
+#     encode gzip
+#     
+#     # Security headers
+#     header {
+#         # Strict Transport Security
+#         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+#         
+#         # Content Security Policy
+#         Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+#         
+#         # Prevent clickjacking
+#         X-Frame-Options "DENY"
+#         
+#         # Prevent MIME-type sniffing
+#         X-Content-Type-Options "nosniff"
+#         
+#         # XSS Protection
+#         X-XSS-Protection "1; mode=block"
+#         
+#         # Referrer Policy
+#         Referrer-Policy "strict-origin-when-cross-origin"
+#         
+#         # Permissions Policy
+#         Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+#     }
+#     
+#     reverse_proxy app:3000
+# }
+
+# Development configuration
+:80 {
+    encode gzip
+    
+    # Basic security headers for development
+    header {
+        X-Frame-Options "DENY"
+        X-Content-Type-Options "nosniff"
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+    
+    reverse_proxy app:3000
+}
+
+# MinIO Console (optional, for development)
+:9001 {
+    reverse_proxy minio:9001
+}

@@ -1,0 +1,29 @@
+# API Specification
+
+Last reviewed: 2026-11-21.
+
+## Status
+
+| Endpoint | Implemented | Verified |
+|---|---|---|
+| `GET /api/health` | Yes (`src/app/api/health/route.ts`) | No. The app does not build. |
+| Everything else | No | n/a |
+
+## Planned API
+
+The detailed planned endpoints are in `docs/PRODUCT_SPECIFICATION.md` section 2 (Authentication, Family, Question Bank, Practice, Mock Exam, Analytics, Admin). That section was written before the confirmed requirements of 2026-11-21 and has known gaps:
+
+- No endpoints for year-based or subject-only practice, quiz length choice (5/10/20/30), feedback timing, hints and tutorials, exam pause rules, or exam review modes.
+- No content-rights or publication-approval endpoints for admins.
+- Practice mode values in section 2.4 (`random`, `topic`, `adaptive`, `weak`) differ from the schema enum (`topic_practice`, `random_practice`, `adaptive_practice`, `review_mode`).
+
+Reconcile these in task T-201 before implementing.
+
+## Rules that apply to every endpoint (from confirmed requirements)
+
+- Answer keys and explanations are never sent to a student before the response is submitted (or before the session ends, when feedback is end-of-session). This covers REST, server actions, RSC props, and error messages.
+- No endpoint returns an original PDF, a PDF path, or a presigned URL to a PDF for student or parent roles.
+- Questions are returned to students only when published, rights-cleared, and admin-approved.
+- Child accounts are created only by accepting an invitation; there is no student self-registration endpoint.
+- Every state-changing request is authenticated, authorized by role and family membership, and CSRF-protected.
+- Responses use the error format in `PRODUCT_SPECIFICATION.md` Appendix A.

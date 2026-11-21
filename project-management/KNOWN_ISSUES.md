@@ -1,0 +1,60 @@
+# Known Issues
+
+Status values: OPEN, RESOLVED (with date). Severity: CRITICAL, HIGH, MEDIUM, LOW.
+Do not delete resolved items; mark them.
+
+## Repository and data safety
+
+| ID | Severity | Status | Issue |
+|---|---|---|---|
+| KI-001 | CRITICAL | OPEN | `olympico` is not under version control. Any accidental overwrite is unrecoverable. Needs `git init` and a first commit (requires user approval). Note `.gitignore` excludes `*.db`, `*.sqlite*`, `.env`; confirm `JISMO/` (241 MB of PDFs) should also be excluded before the first commit. |
+| KI-002 | CRITICAL | OPEN | Importer data `jismo-paper-importer/data/jismo.db` and `output/` (Question Pack, 42 AI enrichments, crops) are gitignored and have no known backup. |
+| KI-003 | MEDIUM | OPEN | Importer stores diverge: `ai-enrichment.json` has 42 entries, SQLite `ai_enrichments` has 0; `review.json` has 5 entries, SQLite `reviews` has 1. Source of truth undefined. |
+
+## Build and tooling (olympico)
+
+| ID | Severity | Status | Issue |
+|---|---|---|---|
+| KI-010 | HIGH | OPEN | `drizzle-zod` imported in `src/lib/db/schema/users.ts` but not in `package.json`. Breaks build and tests. |
+| KI-011 | HIGH | OPEN | 64 type errors: schema files use `table.index(...)` / `table.primaryKey(...)` inside the extra-config callback. drizzle-orm 0.31.4 requires `index('name').on(...)` and `primaryKey({ columns: [...] })` imported from `drizzle-orm/pg-core`. |
+| KI-012 | MEDIUM | OPEN | `src/lib/storage/minio.ts`: imports non-existent `PresignedUrlOptions`; `new minioClient.CopyConditions()` is invalid (CopyConditions is a module export); `listFiles` type mismatch. |
+| KI-013 | MEDIUM | OPEN | ESLint config references `@typescript-eslint/no-unused-vars` but the plugin is not installed; lint fails on every file. |
+| KI-014 | LOW | OPEN | `vitest.config.ts` plugin type mismatch (two Vite versions); `test/setup.ts` assigns read-only `NODE_ENV`; `redis/index.ts` passes unknown option `retryDelayOnFailover`. |
+| KI-015 | MEDIUM | OPEN | Lifecycle scripts were skipped at install, so native `bcrypt` and `argon2` are not built. Both are dependencies; only one hashing library should be chosen. |
+| KI-016 | MEDIUM | OPEN | `Dockerfile` deps stage runs `npm ci --only=production`, then builds with it; the build needs devDependencies (TypeScript, Tailwind). It also copies `public/`, which does not exist. |
+| KI-017 | MEDIUM | OPEN | Env var mismatch: code reads `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` and `DATABASE_URL`; `.env.example` defines `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` and no `DATABASE_URL`. |
+| KI-018 | LOW | OPEN | `minio/minio:latest` image is unpinned. MinIO's community distribution terms have changed over time; confirm the image source and license before relying on it (UNVERIFIED, check current upstream status). |
+| KI-019 | LOW | OPEN | `package-lock.json` and `node_modules/` were created by the 2026-11-21 recovery install with Node 24, while Dockerfiles use Node 20. |
+
+## Security (olympico)
+
+| ID | Severity | Status | Issue |
+|---|---|---|---|
+| KI-020 | HIGH | OPEN | `sessionOptions.password` falls back to a hard-coded string when `SESSION_SECRET` is unset. Should fail closed. |
+| KI-021 | MEDIUM | OPEN | CSRF token is generated but never enforced; `csrf` package unused. |
+| KI-022 | MEDIUM | OPEN | `README.md` "Security Features" lists rate limiting, Zod validation, CSP as features. None are implemented. CSP exists only as a commented block in `Caddyfile`. |
+| KI-023 | LOW | OPEN | `questions.source_file_path` stores the original PDF path in a table that student-facing queries may read. Must never be exposed to students. |
+
+## Spec and schema mismatches (from `.agents/tasks/design-review.md`, still unresolved)
+
+| ID | Severity | Status | Issue |
+|---|---|---|---|
+| KI-030 | HIGH | OPEN | `parental_consent` lacks `consent_form_version`. |
+| KI-031 | HIGH | OPEN | Adaptive difficulty and SM-2 parameters unspecified. |
+| KI-032 | HIGH | OPEN | Spec lists 7 question types; schema has 3 (`multiple_choice`, `short_answer`, `essay`). JISMO papers are mostly A to D multiple choice, some with picture choices. |
+| KI-033 | MEDIUM | OPEN | Spec says "family invite code"; schema has per-invitation tokens only. |
+| KI-034 | MEDIUM | OPEN | No date of birth / age model, mastery formula, timer reconnection policy, consent revocation flow, session expiry policy. |
+| KI-035 | LOW | OPEN | Spec section 6.1 says "COPRA"; should be COPPA. |
+
+## Gaps against the confirmed requirements (2026-11-21)
+
+| ID | Severity | Status | Issue |
+|---|---|---|---|
+| KI-040 | HIGH | OPEN | No content-rights or publication-approval fields on questions or papers. |
+| KI-041 | HIGH | OPEN | Nothing prevents a `student` user from being created outside the invitation flow. |
+| KI-042 | MEDIUM | OPEN | Difficulty enum has 4 values (`easy`, `medium`, `hard`, `challenge`); requirement is Easy, Medium, Hard plus adaptive. |
+| KI-043 | MEDIUM | OPEN | No hint or step-by-step tutorial fields in the question bank (only `explanation`). The importer's enrichment has `hint`, `tutorial`, `key_idea`, `common_mistake`. |
+| KI-044 | MEDIUM | OPEN | Practice modes enum lacks year and weak-question modes; no config for feedback timing, quiz length (5/10/20/30), exam pause rules, exam review modes. |
+| KI-045 | MEDIUM | OPEN | Multilingual model is hard-coded `*Id` (Indonesian) columns; requirement is English first with extensible multilingual support. Existing spec says "no extensibility framework", which conflicts. |
+| KI-046 | MEDIUM | OPEN | No payment-ready entitlement/plan model; existing spec excludes payments entirely. |
+| KI-047 | LOW | OPEN | Seed script never inserts topics. |
