@@ -2,10 +2,19 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-403 more sample content (Claude Code, Opus 5.5)
+
+On `develop`. Uncommitted pending approval.
+
+- `src/lib/db/seeds/sample-content.ts`: 33 more original sample questions (55 total), 9 new sample topics.
+- Tests: `seeds.test.ts`, `practice/service.test.ts`, `learning/state.test.ts`, `family/progress.test.ts` updated for 5 questions per subject and grade.
+- Docs: CURRENT_STATUS 3k, KNOWN_ISSUES (KI-071 partly resolved), TASKS, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 91/91 (three runs); lint 0 errors; build pass. Not seeded into the dev DB.
+
 ## 2026-11-21: develop branch and branch clean-up (Claude Code, Opus 5.5)
 
 - Created `develop` at `498bd86`. Deleted the 9 `task/*` branches (all fully merged into `develop`). `main` unchanged at `1e361c6`; `refs/original/` backups kept.
-- Docs: DEVELOPMENT_WORKFLOW (branch model), NEXT_STEPS, HANDOVER. Uncommitted.
+- Docs: DEVELOPMENT_WORKFLOW (branch model), NEXT_STEPS, HANDOVER. Committed as `c73cb81`.
 
 ## 2026-11-21: T-501 parent view of child progress (Claude Code, Opus 5.5)
 

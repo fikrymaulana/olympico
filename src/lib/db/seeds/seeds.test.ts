@@ -33,11 +33,11 @@ describe('sample question data (no database)', () => {
     }
   });
 
-  it('covers Maths P1 to P6 and Science P2 to P6, two questions each', () => {
+  it('covers Maths P1 to P6 and Science P2 to P6, five questions each', () => {
     const count = (subject: string, grade: string) =>
       SAMPLE_QUESTIONS.filter((q) => q.subject === subject && q.grade === grade).length;
-    for (const grade of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']) expect(count('MA', grade), `MA ${grade}`).toBe(2);
-    for (const grade of ['P2', 'P3', 'P4', 'P5', 'P6']) expect(count('SC', grade), `SC ${grade}`).toBe(2);
+    for (const grade of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']) expect(count('MA', grade), `MA ${grade}`).toBe(5);
+    for (const grade of ['P2', 'P3', 'P4', 'P5', 'P6']) expect(count('SC', grade), `SC ${grade}`).toBe(5);
     expect(count('SC', 'P1')).toBe(0);
   });
 

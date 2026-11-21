@@ -89,7 +89,8 @@ describe('parent view of child progress', () => {
     expect(progress.allTime).toEqual({ questionsAnswered: 2, correct: 0 });
     expect(progress.reviewDue).toBe(2);
     expect(progress.recentSessions).toEqual([
-      expect.objectContaining({ subject: 'Mathematics', mode: 'Whole subject', difficulty: 'Adaptive', status: 'completed', answered: 2, total: 2, correct: 0 }),
+      // Adaptive picks each next question after an answer, so a third is waiting.
+      expect.objectContaining({ subject: 'Mathematics', mode: 'Whole subject', difficulty: 'Adaptive', status: 'in_progress', answered: 2, total: 3, correct: 0 }),
     ]);
     expect(progress.levels).toEqual([
       { subject: 'Mathematics', level: 'easy', lastChange: expect.objectContaining({ from: 'medium', to: 'easy', reason: '2 wrong in a row' }) },

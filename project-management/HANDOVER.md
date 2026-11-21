@@ -4,10 +4,18 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, branch clean-up (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-403 more sample content (Claude Code, Opus 5.5, same session)
+
+- Working directly on `develop` (owner request). Branch clean-up committed as `c73cb81`.
+- `src/lib/db/seeds/sample-content.ts`: 33 new original questions (55 total, 5 per subject and grade), 9 new topics. Tests updated for the bigger bank. **Uncommitted.**
+- Not seeded into the dev DB yet (ask first).
+
+---
+
+## Earlier: 2026-11-21, branch clean-up (Claude Code, Opus 5.5, same session)
 
 - T-501 committed `498bd86`. New integration branch `develop` at `498bd86`; all 9 task branches deleted after confirming they were merged. `main` stays at `1e361c6`. `refs/original/` backups kept.
-- Work from `develop` from now on (see `docs/DEVELOPMENT_WORKFLOW.md` "Git"). Doc updates for this are uncommitted.
+- Work from `develop` from now on (see `docs/DEVELOPMENT_WORKFLOW.md` "Git"). Committed as `c73cb81`.
 - Migration 0004 is still not applied to the dev DB; commands for the owner are in this session's chat and in `docs/LOCAL_DATABASE.md`.
 
 ---

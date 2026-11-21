@@ -46,7 +46,7 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 | T-401 | Practice engine: subject, topic and random modes; lengths; Easy/Medium/Hard; feedback modes; hints, explanations, tutorials; summary; expiry | DONE (not browser-tested) | 2026-11-21, committed `b8ea61e` on `task/T-401-practice-engine`. Migration 0004 not applied to dev DB (owner choice). Gate 004 R-35 FAIL. |
 | T-402 | Learning-state engine: adaptive difficulty, spaced repetition, weak-question mode, mastery updates (ADR 0008 rules) | DONE (not browser-tested) | 2026-11-21, committed `e4b7fff` on `task/T-402-learning-state`. No migration. |
 | T-501 | Parent dashboard: each child's practice activity and per-topic mastery, with plain-language limitations | DONE | 2026-11-21, branch `task/T-501-parent-dashboard`. Gate 005 PASS (filled-in view tests only). |
-| T-403 | More sample content so sessions can reach 5 to 30 questions | TODO | KI-071 |
+| T-403 | More sample content so sessions can reach 5 to 30 questions | DONE (partly) | 2026-11-21 on `develop`: 55 questions, 5 per subject and grade. Longer sessions need more content. Not yet seeded into the dev DB. |
 | T-114 | Merge the stacked task branches into `main` (fast-forward) | DONE | 2026-11-21, owner-approved: `main` = `1e361c6`. Task branches kept. |
 
 Later phases: tasks to be broken down when the phase is approved (see MASTER_PLAN.md).

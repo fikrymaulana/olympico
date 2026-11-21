@@ -31,6 +31,13 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
+## 3k. T-403 more sample content (2026-11-21, on `develop`)
+
+- Branch model: work happens on `develop` (owner request); `main` unchanged at `1e361c6`.
+- Sample bank grown from 22 to 55 original questions: 5 per subject and grade (Maths P1 to P6, Science P2 to P6), mixing Easy, Medium and Hard, each with a hint, explanation and 3 tutorial steps. 9 new sample topics (33 in total). Still made up for development, `is_sample = true`, none from JISMO papers.
+- Tests updated from 2 to 5 questions per grade and subject. Checks: tsc 0, vitest 91/91 (three runs, no flakes), lint 0 errors, build pass.
+- **Not yet seeded into the development database** (seeding writes data there; waiting for owner approval).
+
 ## 3j. T-501 parent view of child progress (2026-11-21, branch `task/T-501-parent-dashboard`)
 
 - T-402 committed as `e4b7fff` on `task/T-402-learning-state`.

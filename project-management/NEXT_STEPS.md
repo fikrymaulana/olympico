@@ -4,10 +4,12 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-2. **Migration 0004 on the development database** (KI-070): needed for random-mix practice there and for browser-testing practice (gate 004) and the filled-in progress view (gate 005).
-3. **Fast-forward `main`** to `develop`, if you want `main` current.
-4. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
-5. **Next task options:** T-403 more sample content (sessions are 1 to 4 questions today), T-303 consent withdrawal (legal review flag stays), mock exams (original-paper and custom, admin-only creation per ADR 0010), or self-hosting fonts (KI-066).
+1. **Approve committing** T-403 on `develop`.
+2. **Seed the development database** with the new sample questions (`npm run db:seed`; existing rows are skipped). Needs your go-ahead because it writes data there.
+3. **Migration 0004 on the development database** (KI-070).
+4. **Fast-forward `main`** to `develop`, if you want `main` current.
+5. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
+6. **Next task options:** mock exams (original-paper and custom, admin-only creation per ADR 0010), T-303 consent withdrawal, a student's own progress view (KI-077), or self-hosting fonts (KI-066).
 
 ## Branch state
 

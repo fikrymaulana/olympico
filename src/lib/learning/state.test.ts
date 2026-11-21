@@ -96,11 +96,11 @@ describe('learning state (T-402)', () => {
       .toMatchObject({ ok: false, code: 'VALIDATION_FAILED' });
 
     const started = await startPractice(ctx, student, { ...base, mode: 'subject', subjectCode: 'MA', difficulty: 'adaptive' });
-    expect(started).toMatchObject({ ok: true, questionCount: 2, requested: 5 });
+    expect(started).toMatchObject({ ok: true, questionCount: 5, requested: 5 });
     if (!started.ok) return;
     let items = await testDb.db.select().from(practiceSessionItems).where(eq(practiceSessionItems.sessionId, started.sessionId));
     expect(items).toHaveLength(1);
-    expect((await getPracticeView(ctx, student.id, started.sessionId))!.total).toBe(2);
+    expect((await getPracticeView(ctx, student.id, started.sessionId))!.total).toBe(5);
 
     const first = await answerCurrent(student, started.sessionId, false);
     expect(first.result).toMatchObject({ ok: true, finished: false, feedback: { levelChange: null } });
@@ -108,7 +108,7 @@ describe('learning state (T-402)', () => {
     expect(items).toHaveLength(2);
 
     const second = await answerCurrent(student, started.sessionId, false);
-    expect(second.result).toMatchObject({ ok: true, finished: true, feedback: { levelChange: 'down' } });
+    expect(second.result).toMatchObject({ ok: true, finished: false, feedback: { levelChange: 'down' } });
 
     const [state] = await testDb.db.select().from(difficultyAdjustments).where(eq(difficultyAdjustments.userId, student.id));
     expect(state).toMatchObject({ currentDifficulty: 'easy', streakIncorrect: 0 });

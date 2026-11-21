@@ -49,7 +49,7 @@ describe('practice sessions', () => {
 
   it('offers only the subjects and topics available at the child\'s grade', async () => {
     const p3Options = await getPracticeOptions(ctx, p3.id);
-    expect(p3Options?.subjects.map((s) => [s.code, s.questionCount, s.topics.length])).toEqual([['MA', 2, 2], ['SC', 2, 2]]);
+    expect(p3Options?.subjects.map((s) => [s.code, s.questionCount, s.topics.length])).toEqual([['MA', 5, 3], ['SC', 5, 3]]);
     const p1Options = await getPracticeOptions(ctx, p1.id);
     expect(p1Options?.subjects.map((s) => s.code)).toEqual(['MA']);
   });
@@ -63,10 +63,10 @@ describe('practice sessions', () => {
   });
 
   it('starts a session with as many questions as exist, and mixes subjects in random mode', async () => {
-    const subject = await startPractice(ctx, p3, { ...base, mode: 'subject', subjectCode: 'MA' });
-    expect(subject).toMatchObject({ ok: true, questionCount: 2, requested: 5 });
-    const random = await startPractice(ctx, p3, { ...base, mode: 'random' });
-    expect(random).toMatchObject({ ok: true, questionCount: 4 });
+    const subject = await startPractice(ctx, p3, { ...base, mode: 'subject', subjectCode: 'MA', length: 10 });
+    expect(subject).toMatchObject({ ok: true, questionCount: 5, requested: 10 });
+    const random = await startPractice(ctx, p3, { ...base, mode: 'random', length: 10 });
+    expect(random).toMatchObject({ ok: true, questionCount: 10 });
     if (!random.ok) return;
     const session = await testDb.db.query.practiceSessions.findFirst({ where: eq(practiceSessions.id, random.sessionId) });
     expect(session?.subjectId).toBeNull();
@@ -113,14 +113,21 @@ describe('practice sessions', () => {
 
     view = (await getPracticeView(ctx, p3.id, started.sessionId))!;
     expect(await submitAnswer(ctx, p3.id, started.sessionId, view.current!.itemId, {})).toEqual({ ok: false, code: 'EMPTY_ANSWER' });
-    const [key] = await testDb.db.select({ id: practiceSessionItems.questionId }).from(practiceSessionItems).where(eq(practiceSessionItems.id, view.current!.itemId));
-    const answer = await testDb.db.query.answerKeys.findFirst({ where: (k, { eq: e }) => e(k.questionId, key.id) });
-    const response = answer?.correctChoiceLabels ? { choiceLabels: answer.correctChoiceLabels } : { value: answer?.acceptedAnswers?.[0] };
-    const last = await submitAnswer(ctx, p3.id, started.sessionId, view.current!.itemId, response);
-    expect(last).toMatchObject({ ok: true, finished: true, feedback: { isCorrect: true } });
+
+    // Answer the remaining questions correctly; the last one finishes the session.
+    let last: Awaited<ReturnType<typeof submitAnswer>> | null = null;
+    while (view.current) {
+      const [key] = await testDb.db.select({ id: practiceSessionItems.questionId }).from(practiceSessionItems).where(eq(practiceSessionItems.id, view.current.itemId));
+      const answer = await testDb.db.query.answerKeys.findFirst({ where: (k, { eq: e }) => e(k.questionId, key.id) });
+      const response = answer?.correctChoiceLabels ? { choiceLabels: answer.correctChoiceLabels } : { value: answer?.acceptedAnswers?.[0] };
+      last = await submitAnswer(ctx, p3.id, started.sessionId, view.current.itemId, response);
+      expect(last).toMatchObject({ ok: true, feedback: { isCorrect: true } });
+      view = (await getPracticeView(ctx, p3.id, started.sessionId))!;
+    }
+    expect(last).toMatchObject({ finished: true });
 
     const done = await getPracticeView(ctx, p3.id, started.sessionId);
-    expect(done).toMatchObject({ status: 'completed', answered: 2, correctSoFar: 1, current: null });
+    expect(done).toMatchObject({ status: 'completed', answered: 5, correctSoFar: 4, current: null });
   });
 
   it('hides answers until the end in end-of-session mode', async () => {
@@ -136,9 +143,13 @@ describe('practice sessions', () => {
     expect(view.correctSoFar).toBeNull();
     expect(await getPracticeSummary(ctx, p3.id, started.sessionId)).toBeNull();
 
-    await submitAnswer(ctx, p3.id, started.sessionId, view.current!.itemId, { choiceLabels: ['B'] });
+    view = (await getPracticeView(ctx, p3.id, started.sessionId))!;
+    while (view.current) {
+      await submitAnswer(ctx, p3.id, started.sessionId, view.current.itemId, { choiceLabels: ['B'] });
+      view = (await getPracticeView(ctx, p3.id, started.sessionId))!;
+    }
     const summary = await getPracticeSummary(ctx, p3.id, started.sessionId);
-    expect(summary).toMatchObject({ status: 'completed', answered: 2, total: 2 });
+    expect(summary).toMatchObject({ status: 'completed', answered: 5, total: 5 });
     expect(summary!.items.every((i) => i.correctAnswer && i.explanation && i.steps.length >= 2)).toBe(true);
   });
 
@@ -167,9 +178,9 @@ describe('practice sessions', () => {
       { subjectId: ma!.id, gradeLevelId: p3Grade!.id, publicationStatus: 'published', sourcePaperId: paper.id, difficulty: 'medium' },
     ]);
     const options = await getPracticeOptions(ctx, p3.id);
-    expect(options!.subjects.find((s) => s.code === 'MA')!.questionCount).toBe(2);
+    expect(options!.subjects.find((s) => s.code === 'MA')!.questionCount).toBe(5);
     const visible = await testDb.db.select().from(questions)
       .where(and(eq(questions.subjectId, ma!.id), eq(questions.gradeLevelId, p3Grade!.id)));
-    expect(visible.length).toBe(4); // 2 sample + 2 hidden
+    expect(visible.length).toBe(7); // 5 sample + 2 hidden
   });
 });
