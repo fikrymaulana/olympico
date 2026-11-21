@@ -11,7 +11,7 @@
 |---|---|
 | Importer (`../jismo-paper-importer`) | **Working.** 534/534 tests pass. Git clean on `main` at `e74d016` (2026-09-12). |
 | Importer data (`data/jismo.db`, `output/`) | Present. **Not in git** (gitignored). No backup known. |
-| New app (`olympico`) | **Scaffold only.** Does not build. Git initialized 2026-11-21 (`main`, first commit `fccda64`, no remote). No migrations. No UI beyond a placeholder home page. |
+| New app (`olympico`) | **Scaffold only.** Builds, typechecks, lints and tests clean as of 2026-11-21 (T-103), on branch `task/T-103-compile-baseline`. Git initialized 2026-11-21 (`main`, first commit `fccda64`, no remote). No migrations. No UI beyond a placeholder home page. |
 | PostgreSQL | Never created from this repo. No `drizzle/` migrations folder. Docker is not installed on this machine. |
 | Handover docs | Created in this session (see CHANGELOG). |
 
@@ -31,7 +31,20 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
-## 3. Baseline check results (2026-11-21)
+## 3a. Baseline after T-103/T-106/T-107 (2026-11-21, branch `task/T-103-compile-baseline`)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **PASS**, 0 errors |
+| `npx vitest run` | **PASS**, 2 files, 8 tests (4 schema, 4 argon2id) |
+| `npx next lint` | **PASS**, 0 errors, 20 `no-console` warnings |
+| `npx next build` | **PASS**. Routes: `/` static, `/api/health` dynamic. No build-time DB/MinIO connection attempts after `force-dynamic`. |
+| `drizzle-kit generate` into a scratch folder (not the repo) | **PASS**, SQL for 51 tables and 27 enums. Repo still has no `drizzle/` folder; no DB touched. |
+| Docker Compose | Not run (Docker not installed). Both compose files parse as YAML; services now postgres, minio, app, caddy. |
+
+Install note: `argon2` native module was built with `npm rebuild argon2`; `bcrypt` and `ioredis` were uninstalled; `drizzle-zod@0.5.1` and `vite@^5.4.0` (dev) were added.
+
+## 3. Baseline check results at recovery (2026-11-21, before any fix)
 
 Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 

@@ -4,21 +4,18 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. ~~Approve the design direction~~ Approved 2026-11-21 (T-108 done).
-2. **Approve committing** the decision and status doc updates made after the first commit.
+1. **Approve committing** the T-103/T-106/T-107 changes on branch `task/T-103-compile-baseline` (and merging it into `main`).
 
 ## Recommended next task (needs approval)
 
-**T-103 + T-106 + T-107: make the scaffold compile on the decided stack, with no new features.**
+**T-104 + T-110: secure config, then apply the approved design tokens.**
 
-- Fix build blockers (KI-010 to KI-014): `drizzle-zod`, drizzle 0.31 index/primaryKey syntax, minio typing, ESLint plugin, test setup typing.
-- Switch hashing to argon2id and remove bcrypt (ADR 0003).
-- Remove Redis from code, compose files and env (ADR 0004).
-- Re-run typecheck, tests, lint and build, and record real results.
+- T-104: fail closed when `SESSION_SECRET` is missing; align `.env.example` with the variable names the code reads (`DATABASE_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`).
+- T-110: replace the placeholder Tailwind palette, fonts (Fredoka, Lexend via `next/font`), shadows and `globals.css` with the "Cut-Paper Workbook" tokens; restyle the existing placeholder home page only. Ends with an Anti-Slop Delivery Gate report (DURING mode).
 
-Why: every later step (schema redesign, auth, pages with dummy data) needs a codebase that compiles. It changes no behavior the owner can see.
+Why: both are small, and every page built afterwards depends on the tokens being right. T-104 removes a real security hole before any auth code is written.
 
-After that: T-201 to T-205 (reconcile spec and redesign the schema, including subject-grade availability for Science P2 to P6), then T-110 design tokens, T-109 dummy seed content, then the first pages under the approved direction.
+After that: T-201 to T-205 (spec and schema reconciliation), T-109 dummy seed content, then the first real pages.
 
 ## Answered on 2026-11-21
 

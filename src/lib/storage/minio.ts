@@ -5,7 +5,10 @@
  * Implements secure presigned URLs for private file access.
  */
 
-import { Client, BucketItem, PresignedUrlOptions } from 'minio';
+import { Client, CopyConditions, type BucketStream } from 'minio';
+
+// Item type yielded by listObjects (not exported by name from 'minio').
+export type ListedObject = ReturnType<Client['listObjects']> extends BucketStream<infer T> ? T : never;
 
 // MinIO configuration
 const minioClient = new Client({
@@ -121,9 +124,9 @@ export async function listFiles(
   bucket: string,
   prefix?: string,
   recursive: boolean = false
-): Promise<BucketItem[]> {
+): Promise<ListedObject[]> {
   return new Promise((resolve, reject) => {
-    const items: BucketItem[] = [];
+    const items: ListedObject[] = [];
     const stream = minioClient.listObjects(bucket, prefix, recursive);
     
     stream.on('data', (item) => items.push(item));
@@ -139,7 +142,7 @@ export async function copyFile(
   destBucket: string,
   destObject: string
 ): Promise<void> {
-  const conds = new minioClient.CopyConditions();
+  const conds = new CopyConditions();
   await minioClient.copyObject(
     destBucket,
     destObject,

@@ -55,7 +55,7 @@ Expected on 2026-11-21: 534 passed.
 
 ## Local services
 
-`docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d` starts Postgres, Redis, MinIO and the app. Docker was not installed on the recovery machine, so this is **unverified**.
+`docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d` starts Postgres, MinIO and the app. Docker was not installed on the recovery machine, so this is **unverified**.
 
 ## Environment variables
 

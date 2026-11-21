@@ -21,11 +21,11 @@ vi.mock('next/navigation', () => ({
 }));
 
 // Mock environment variables for tests
-process.env.NODE_ENV = 'test';
+// NODE_ENV is typed read-only by @types/node; Vitest also sets it to 'test'.
+(process.env as Record<string, string>).NODE_ENV = 'test';
 process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
 process.env.SESSION_SECRET = 'test_session_secret_at_least_32_characters';
 process.env.CSRF_SECRET = 'test_csrf_secret_at_least_32_characters';
-process.env.REDIS_URL = 'redis://localhost:6379';
 process.env.MINIO_ENDPOINT = 'localhost';
 process.env.MINIO_PORT = '9000';
 process.env.MINIO_ACCESS_KEY = 'test';
@@ -39,17 +39,20 @@ global.ResizeObserver = vi.fn().mockImplementation(() => ({
   disconnect: vi.fn(),
 }));
 
-// Mock window.matchMedia
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: vi.fn().mockImplementation((query) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  })),
-});
+// Browser-only mocks; skipped for tests that opt into the node environment.
+if (typeof window !== 'undefined') {
+  // Mock window.matchMedia
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}

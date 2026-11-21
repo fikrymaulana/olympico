@@ -15,12 +15,12 @@ Do not delete resolved items; mark them.
 
 | ID | Severity | Status | Issue |
 |---|---|---|---|
-| KI-010 | HIGH | OPEN | `drizzle-zod` imported in `src/lib/db/schema/users.ts` but not in `package.json`. Breaks build and tests. |
-| KI-011 | HIGH | OPEN | 64 type errors: schema files use `table.index(...)` / `table.primaryKey(...)` inside the extra-config callback. drizzle-orm 0.31.4 requires `index('name').on(...)` and `primaryKey({ columns: [...] })` imported from `drizzle-orm/pg-core`. |
-| KI-012 | MEDIUM | OPEN | `src/lib/storage/minio.ts`: imports non-existent `PresignedUrlOptions`; `new minioClient.CopyConditions()` is invalid (CopyConditions is a module export); `listFiles` type mismatch. |
-| KI-013 | MEDIUM | OPEN | ESLint config references `@typescript-eslint/no-unused-vars` but the plugin is not installed; lint fails on every file. |
-| KI-014 | LOW | OPEN | `vitest.config.ts` plugin type mismatch (two Vite versions); `test/setup.ts` assigns read-only `NODE_ENV`; `redis/index.ts` passes unknown option `retryDelayOnFailover`. |
-| KI-015 | MEDIUM | OPEN | Lifecycle scripts were skipped at install, so native `bcrypt` and `argon2` are not built. Both are dependencies; only one hashing library should be chosen. |
+| KI-010 | HIGH | RESOLVED 2026-11-21 (T-103/T-106) | `drizzle-zod` imported in `src/lib/db/schema/users.ts` but not in `package.json`. Breaks build and tests. |
+| KI-011 | HIGH | RESOLVED 2026-11-21 (T-103/T-106) | 64 type errors: schema files use `table.index(...)` / `table.primaryKey(...)` inside the extra-config callback. drizzle-orm 0.31.4 requires `index('name').on(...)` and `primaryKey({ columns: [...] })` imported from `drizzle-orm/pg-core`. |
+| KI-012 | MEDIUM | RESOLVED 2026-11-21 (T-103/T-106) | `src/lib/storage/minio.ts`: imports non-existent `PresignedUrlOptions`; `new minioClient.CopyConditions()` is invalid (CopyConditions is a module export); `listFiles` type mismatch. |
+| KI-013 | MEDIUM | RESOLVED 2026-11-21 (T-103/T-106) | ESLint config references `@typescript-eslint/no-unused-vars` but the plugin is not installed; lint fails on every file. |
+| KI-014 | LOW | RESOLVED 2026-11-21 (T-103/T-106) | `vitest.config.ts` plugin type mismatch (two Vite versions); `test/setup.ts` assigns read-only `NODE_ENV`; `redis/index.ts` passes unknown option `retryDelayOnFailover`. |
+| KI-015 | MEDIUM | RESOLVED 2026-11-21 (T-103/T-106) | Lifecycle scripts were skipped at install, so native `bcrypt` and `argon2` are not built. Both are dependencies; only one hashing library should be chosen. |
 | KI-016 | MEDIUM | OPEN | `Dockerfile` deps stage runs `npm ci --only=production`, then builds with it; the build needs devDependencies (TypeScript, Tailwind). It also copies `public/`, which does not exist. |
 | KI-017 | MEDIUM | OPEN | Env var mismatch: code reads `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` and `DATABASE_URL`; `.env.example` defines `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` and no `DATABASE_URL`. |
 | KI-018 | LOW | OPEN | `minio/minio:latest` image is unpinned. MinIO's community distribution terms have changed over time; confirm the image source and license before relying on it (UNVERIFIED, check current upstream status). |
@@ -58,3 +58,5 @@ Do not delete resolved items; mark them.
 | KI-045 | MEDIUM | OPEN | Multilingual model is hard-coded `*Id` (Indonesian) columns; requirement is English first with extensible multilingual support. Existing spec says "no extensibility framework", which conflicts. |
 | KI-046 | MEDIUM | OPEN | No payment-ready entitlement/plan model; existing spec excludes payments entirely. |
 | KI-047 | LOW | OPEN | Seed script never inserts topics. |
+| KI-048 | MEDIUM | OPEN | Indexes named `*_unique_idx` (`user_mastery_unique_idx`, `spaced_repetition_unique_idx`, `difficulty_adjustments_unique_idx`) are plain `index()`, so duplicates are allowed. The names suggest `uniqueIndex()` was intended. Kept as-is in T-103 (no behavior change); decide in T-203. |
+| KI-049 | LOW | OPEN | Local `.env` still contains `REDIS_URL` (unused since ADR 0004). User-owned file; remove at will. |

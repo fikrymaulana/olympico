@@ -25,7 +25,7 @@ This platform provides:
 - **Language**: TypeScript
 - **Database**: PostgreSQL 16 with Drizzle ORM
 - **Object Storage**: MinIO
-- **Cache/Queue**: Redis
+- **Jobs, rate limits, cache**: PostgreSQL (Redis removed, [ADR 0004](docs/DECISIONS/0004-postgresql-instead-of-redis.md))
 - **Reverse Proxy**: Caddy
 - **Container**: Docker Compose
 
@@ -72,7 +72,6 @@ docker compose up -d
 
 This starts:
 - PostgreSQL on port 5432
-- Redis on port 6379
 - MinIO on port 9000 (console on 9001)
 - Next.js app on port 3000
 - Caddy reverse proxy on ports 80/443
@@ -151,7 +150,6 @@ olympico/
 │   │   ├── auth/              # Authentication logic
 │   │   ├── db/                # Database and schema
 │   │   ├── storage/           # MinIO storage client
-│   │   └── redis/             # Redis client
 │   └── types/                  # TypeScript types
 ├── e2e/                        # E2E tests
 ├── docs/                       # Documentation
@@ -171,7 +169,7 @@ olympico/
 
 ## Security Features
 
-- Secure password hashing (bcrypt)
+- Secure password hashing (argon2id, [ADR 0003](docs/DECISIONS/0003-argon2id-password-hashing.md))
 - Session-based authentication with secure cookies
 - CSRF protection
 - Rate limiting

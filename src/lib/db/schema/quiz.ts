@@ -5,7 +5,7 @@
  * Supports both practice mode and timed quiz sessions.
  */
 
-import { pgTable, pgEnum, uuid, text, timestamp, boolean, integer, json, smallint } from 'drizzle-orm/pg-core';
+import { pgTable, index, pgEnum, uuid, text, timestamp, boolean, integer, json, smallint } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { users } from './users';
 import { subjects, gradeLevels } from './academic';
@@ -59,8 +59,8 @@ export const quizSessions = pgTable('quiz_sessions', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  userIdx: table.index('quiz_sessions_user_idx').on(table.userId),
-  statusIdx: table.index('quiz_sessions_status_idx').on(table.status),
+  userIdx: index('quiz_sessions_user_idx').on(table.userId),
+  statusIdx: index('quiz_sessions_status_idx').on(table.status),
 }));
 
 // ==================== Quiz Attempts Table ====================
@@ -93,8 +93,8 @@ export const quizAttempts = pgTable('quiz_attempts', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  sessionIdx: table.index('quiz_attempts_session_idx').on(table.sessionId),
-  uniqueQuestionIdx: table.index('quiz_attempts_unique_question_idx').on(table.sessionId, table.questionId),
+  sessionIdx: index('quiz_attempts_session_idx').on(table.sessionId),
+  uniqueQuestionIdx: index('quiz_attempts_unique_question_idx').on(table.sessionId, table.questionId),
 }));
 
 // ==================== Quiz Responses Table ====================
@@ -148,8 +148,8 @@ export const practiceSessions = pgTable('practice_sessions', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  userIdx: table.index('practice_sessions_user_idx').on(table.userId),
-  statusIdx: table.index('practice_sessions_status_idx').on(table.status),
+  userIdx: index('practice_sessions_user_idx').on(table.userId),
+  statusIdx: index('practice_sessions_status_idx').on(table.status),
 }));
 
 // ==================== Practice Attempts Table ====================
@@ -173,7 +173,7 @@ export const practiceAttempts = pgTable('practice_attempts', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  sessionIdx: table.index('practice_attempts_session_idx').on(table.sessionId),
+  sessionIdx: index('practice_attempts_session_idx').on(table.sessionId),
 }));
 
 // ==================== Relations ====================

@@ -22,23 +22,6 @@ services:
     networks:
       - jismo-network
 
-  # Redis for background jobs and caching
-  redis:
-    image: redis:7-alpine
-    container_name: jismo-redis
-    restart: unless-stopped
-    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    networks:
-      - jismo-network
-
   # MinIO Object Storage
   minio:
     image: minio/minio:latest
@@ -71,14 +54,11 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
       minio:
         condition: service_healthy
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-jismo}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-jismo}
-      REDIS_URL: redis://redis:6379
       MINIO_ENDPOINT: minio
       MINIO_PORT: 9000
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-jismo-admin}
@@ -130,8 +110,6 @@ networks:
 
 volumes:
   postgres_data:
-    driver: local
-  redis_data:
     driver: local
   minio_data:
     driver: local

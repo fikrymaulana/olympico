@@ -5,7 +5,7 @@
  * Mirrors the JISMO exam experience with proper timing and scoring.
  */
 
-import { pgTable, pgEnum, uuid, text, timestamp, boolean, integer, json, smallint } from 'drizzle-orm/pg-core';
+import { pgTable, index, pgEnum, uuid, text, timestamp, boolean, integer, json, smallint } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { users } from './users';
 import { subjects, gradeLevels } from './academic';
@@ -63,8 +63,8 @@ export const examPapers = pgTable('exam_papers', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  subjectGradeIdx: table.index('exam_papers_subject_grade_idx').on(table.subjectId, table.gradeLevelId),
-  statusIdx: table.index('exam_papers_status_idx').on(table.status),
+  subjectGradeIdx: index('exam_papers_subject_grade_idx').on(table.subjectId, table.gradeLevelId),
+  statusIdx: index('exam_papers_status_idx').on(table.status),
 }));
 
 // ==================== Exam Sections Table ====================
@@ -92,7 +92,7 @@ export const examSections = pgTable('exam_sections', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  paperIdx: table.index('exam_sections_paper_idx').on(table.paperId),
+  paperIdx: index('exam_sections_paper_idx').on(table.paperId),
 }));
 
 // ==================== Exam Questions Table ====================
@@ -109,7 +109,7 @@ export const examQuestions = pgTable('exam_questions', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueQuestionIdx: table.index('exam_questions_unique_idx').on(table.sectionId, table.questionId),
+  uniqueQuestionIdx: index('exam_questions_unique_idx').on(table.sectionId, table.questionId),
 }));
 
 // ==================== Exam Sessions Table ====================
@@ -147,9 +147,9 @@ export const examSessions = pgTable('exam_sessions', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  userIdx: table.index('exam_sessions_user_idx').on(table.userId),
-  paperIdx: table.index('exam_sessions_paper_idx').on(table.paperId),
-  statusIdx: table.index('exam_sessions_status_idx').on(table.status),
+  userIdx: index('exam_sessions_user_idx').on(table.userId),
+  paperIdx: index('exam_sessions_paper_idx').on(table.paperId),
+  statusIdx: index('exam_sessions_status_idx').on(table.status),
 }));
 
 // ==================== Exam Attempts Table ====================
@@ -181,8 +181,8 @@ export const examAttempts = pgTable('exam_attempts', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  sessionIdx: table.index('exam_attempts_session_idx').on(table.sessionId),
-  uniqueQuestionIdx: table.index('exam_attempts_unique_idx').on(table.sessionId, table.questionId),
+  sessionIdx: index('exam_attempts_session_idx').on(table.sessionId),
+  uniqueQuestionIdx: index('exam_attempts_unique_idx').on(table.sessionId, table.questionId),
 }));
 
 // ==================== Exam Responses Table ====================
@@ -224,7 +224,7 @@ export const examTimers = pgTable('exam_timers', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  sessionIdx: table.index('exam_timers_session_idx').on(table.sessionId),
+  sessionIdx: index('exam_timers_session_idx').on(table.sessionId),
 }));
 
 // ==================== Relations ====================

@@ -5,7 +5,7 @@
  * for student learning analytics and parent dashboards.
  */
 
-import { pgTable, pgEnum, uuid, text, timestamp, boolean, integer, json, real, date } from 'drizzle-orm/pg-core';
+import { pgTable, index, pgEnum, uuid, text, timestamp, boolean, integer, json, real, date } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { users } from './users';
 import { subjects, gradeLevels, topics } from './academic';
@@ -49,8 +49,8 @@ export const studySessions = pgTable('study_sessions', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  userIdx: table.index('study_sessions_user_idx').on(table.userId),
-  startedAtIdx: table.index('study_sessions_started_at_idx').on(table.startedAt),
+  userIdx: index('study_sessions_user_idx').on(table.userId),
+  startedAtIdx: index('study_sessions_started_at_idx').on(table.startedAt),
 }));
 
 // ==================== Topic Analytics Table ====================
@@ -88,8 +88,8 @@ export const topicAnalytics = pgTable('topic_analytics', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserTopicIdx: table.index('topic_analytics_unique_idx').on(table.userId, table.topicId),
-  userIdx: table.index('topic_analytics_user_idx').on(table.userId),
+  uniqueUserTopicIdx: index('topic_analytics_unique_idx').on(table.userId, table.topicId),
+  userIdx: index('topic_analytics_user_idx').on(table.userId),
 }));
 
 // ==================== Daily Summaries Table ====================
@@ -119,7 +119,7 @@ export const dailySummaries = pgTable('daily_summaries', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserDateIdx: table.index('daily_summaries_unique_idx').on(table.userId, table.date),
+  uniqueUserDateIdx: index('daily_summaries_unique_idx').on(table.userId, table.date),
 }));
 
 // ==================== Weekly Summaries Table ====================
@@ -156,7 +156,7 @@ export const weeklySummaries = pgTable('weekly_summaries', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserWeekIdx: table.index('weekly_summaries_unique_idx').on(table.userId, table.weekStartDate),
+  uniqueUserWeekIdx: index('weekly_summaries_unique_idx').on(table.userId, table.weekStartDate),
 }));
 
 // ==================== User Activity Log Table ====================
@@ -185,9 +185,9 @@ export const userActivityLog = pgTable('user_activity_log', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  userIdx: table.index('user_activity_log_user_idx').on(table.userId),
-  activityTypeIdx: table.index('user_activity_log_activity_type_idx').on(table.activityType),
-  createdAtIdx: table.index('user_activity_log_created_at_idx').on(table.createdAt),
+  userIdx: index('user_activity_log_user_idx').on(table.userId),
+  activityTypeIdx: index('user_activity_log_activity_type_idx').on(table.activityType),
+  createdAtIdx: index('user_activity_log_created_at_idx').on(table.createdAt),
 }));
 
 // ==================== Relations ====================

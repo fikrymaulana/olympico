@@ -5,7 +5,7 @@
  * Supports content moderation and system management.
  */
 
-import { pgTable, pgEnum, uuid, text, timestamp, boolean, integer, json } from 'drizzle-orm/pg-core';
+import { pgTable, index, pgEnum, uuid, text, timestamp, boolean, integer, json } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { users } from './users';
 import { questions, answerKeys } from './questions';
@@ -80,9 +80,9 @@ export const adminActions = pgTable('admin_actions', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  adminIdx: table.index('admin_actions_admin_idx').on(table.adminId),
-  actionTypeIdx: table.index('admin_actions_action_type_idx').on(table.actionType),
-  targetIdx: table.index('admin_actions_target_idx').on(table.targetType, table.targetId),
+  adminIdx: index('admin_actions_admin_idx').on(table.adminId),
+  actionTypeIdx: index('admin_actions_action_type_idx').on(table.actionType),
+  targetIdx: index('admin_actions_target_idx').on(table.targetType, table.targetId),
 }));
 
 // ==================== Audit Logs Table ====================
@@ -111,9 +111,9 @@ export const auditLogs = pgTable('audit_logs', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  actorIdx: table.index('audit_logs_actor_idx').on(table.actorId),
-  resourceIdx: table.index('audit_logs_resource_idx').on(table.resourceType, table.resourceId),
-  createdAtIdx: table.index('audit_logs_created_at_idx').on(table.createdAt),
+  actorIdx: index('audit_logs_actor_idx').on(table.actorId),
+  resourceIdx: index('audit_logs_resource_idx').on(table.resourceType, table.resourceId),
+  createdAtIdx: index('audit_logs_created_at_idx').on(table.createdAt),
 }));
 
 // ==================== Feedback Submissions Table ====================
@@ -150,8 +150,8 @@ export const feedbackSubmissions = pgTable('feedback_submissions', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  statusIdx: table.index('feedback_submissions_status_idx').on(table.status),
-  submittedByIdx: table.index('feedback_submissions_submitted_by_idx').on(table.submittedBy),
+  statusIdx: index('feedback_submissions_status_idx').on(table.status),
+  submittedByIdx: index('feedback_submissions_submitted_by_idx').on(table.submittedBy),
 }));
 
 // ==================== Correction Requests Table ====================
@@ -190,8 +190,8 @@ export const correctionRequests = pgTable('correction_requests', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  statusIdx: table.index('correction_requests_status_idx').on(table.status),
-  questionIdx: table.index('correction_requests_question_idx').on(table.questionId),
+  statusIdx: index('correction_requests_status_idx').on(table.status),
+  questionIdx: index('correction_requests_question_idx').on(table.questionId),
 }));
 
 // ==================== Relations ====================

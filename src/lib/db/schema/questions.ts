@@ -5,7 +5,7 @@
  * Includes versioning, choices, assets, answer keys, and verification workflow.
  */
 
-import { pgTable, pgEnum, uuid, text, timestamp, boolean, integer, json, smallint } from 'drizzle-orm/pg-core';
+import { pgTable, index, pgEnum, uuid, text, timestamp, boolean, integer, json, smallint } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { subjects, gradeLevels } from './academic';
 
@@ -61,7 +61,7 @@ export const questions = pgTable('questions', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueCodeIdx: table.index('questions_unique_code_idx').on(
+  uniqueCodeIdx: index('questions_unique_code_idx').on(
     table.subjectId, table.gradeLevelId, table.paperYear, table.paperSeason, table.paperCode, table.questionNumber
   ),
 }));
@@ -82,7 +82,7 @@ export const questionVersions = pgTable('question_versions', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueVersionIdx: table.index('question_versions_unique_idx').on(table.questionId, table.versionNumber),
+  uniqueVersionIdx: index('question_versions_unique_idx').on(table.questionId, table.versionNumber),
 }));
 
 // ==================== Question Choices Table ====================
@@ -100,7 +100,7 @@ export const questionChoices = pgTable('question_choices', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueChoiceIdx: table.index('question_choices_unique_idx').on(table.questionId, table.label),
+  uniqueChoiceIdx: index('question_choices_unique_idx').on(table.questionId, table.label),
 }));
 
 // ==================== Question Assets Table ====================
@@ -151,7 +151,7 @@ export const answerKeys = pgTable('answer_keys', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  questionIdx: table.index('answer_keys_question_idx').on(table.questionId),
+  questionIdx: index('answer_keys_question_idx').on(table.questionId),
 }));
 
 // ==================== Answer Key Versions Table ====================
@@ -172,7 +172,7 @@ export const answerKeyVersions = pgTable('answer_key_versions', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueVersionIdx: table.index('answer_key_versions_unique_idx').on(table.answerKeyId, table.versionNumber),
+  uniqueVersionIdx: index('answer_key_versions_unique_idx').on(table.answerKeyId, table.versionNumber),
 }));
 
 // ==================== Answer Verification Table ====================
@@ -200,8 +200,8 @@ export const answerVerification = pgTable('answer_verification', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  questionIdx: table.index('answer_verification_question_idx').on(table.questionId),
-  stateIdx: table.index('answer_verification_state_idx').on(table.state),
+  questionIdx: index('answer_verification_question_idx').on(table.questionId),
+  stateIdx: index('answer_verification_state_idx').on(table.state),
 }));
 
 // ==================== Question Topics Table ====================
@@ -216,7 +216,7 @@ export const questionTopics = pgTable('question_topics', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueQtIdx: table.index('question_topics_unique_idx').on(table.questionId, table.topicId),
+  uniqueQtIdx: index('question_topics_unique_idx').on(table.questionId, table.topicId),
 }));
 
 // ==================== Question Eligibility Table ====================
@@ -234,7 +234,7 @@ export const questionEligibility = pgTable('question_eligibility', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueEligIdx: table.index('question_eligibility_unique_idx').on(table.questionId, table.subjectId, table.gradeLevelId),
+  uniqueEligIdx: index('question_eligibility_unique_idx').on(table.questionId, table.subjectId, table.gradeLevelId),
 }));
 
 // ==================== Relations ====================

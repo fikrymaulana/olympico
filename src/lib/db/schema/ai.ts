@@ -5,7 +5,7 @@
  * Supports human review workflow for AI-generated content.
  */
 
-import { pgTable, pgEnum, uuid, text, timestamp, boolean, integer, json, real } from 'drizzle-orm/pg-core';
+import { pgTable, index, pgEnum, uuid, text, timestamp, boolean, integer, json, real } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { users } from './users';
 import { questions, answerKeys } from './questions';
@@ -79,9 +79,9 @@ export const aiEnrichmentRequests = pgTable('ai_enrichment_requests', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  questionIdx: table.index('ai_enrichment_requests_question_idx').on(table.questionId),
-  statusIdx: table.index('ai_enrichment_requests_status_idx').on(table.status),
-  taskTypeIdx: table.index('ai_enrichment_requests_task_type_idx').on(table.taskType),
+  questionIdx: index('ai_enrichment_requests_question_idx').on(table.questionId),
+  statusIdx: index('ai_enrichment_requests_status_idx').on(table.status),
+  taskTypeIdx: index('ai_enrichment_requests_task_type_idx').on(table.taskType),
 }));
 
 // ==================== AI Enrichment Reviews Table ====================
@@ -119,9 +119,9 @@ export const aiEnrichmentReviews = pgTable('ai_enrichment_reviews', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  requestIdx: table.index('ai_enrichment_reviews_request_idx').on(table.requestId),
-  statusIdx: table.index('ai_enrichment_reviews_status_idx').on(table.status),
-  reviewedByIdx: table.index('ai_enrichment_reviews_reviewed_by_idx').on(table.reviewedBy),
+  requestIdx: index('ai_enrichment_reviews_request_idx').on(table.requestId),
+  statusIdx: index('ai_enrichment_reviews_status_idx').on(table.status),
+  reviewedByIdx: index('ai_enrichment_reviews_reviewed_by_idx').on(table.reviewedBy),
 }));
 
 // ==================== AI Configuration Table ====================
@@ -189,8 +189,8 @@ export const aiUsageLog = pgTable('ai_usage_log', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  configIdx: table.index('ai_usage_log_config_idx').on(table.configurationId),
-  createdAtIdx: table.index('ai_usage_log_created_at_idx').on(table.createdAt),
+  configIdx: index('ai_usage_log_config_idx').on(table.configurationId),
+  createdAtIdx: index('ai_usage_log_created_at_idx').on(table.createdAt),
 }));
 
 // ==================== Relations ====================

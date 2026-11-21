@@ -11,7 +11,6 @@ import { db } from '../db';
 import { sessions, users } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import { randomBytes } from 'crypto';
-import bcrypt from 'bcrypt';
 
 // Session interface
 export interface SessionData {
@@ -141,11 +140,5 @@ export function validateCsrfToken(token: string): Promise<boolean> {
   });
 }
 
-// Password hashing utilities
-export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 12);
-}
-
-export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(password, hash);
-}
+// Password hashing utilities (argon2id, ADR 0003)
+export { hashPassword, verifyPassword } from './password';

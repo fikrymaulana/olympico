@@ -1,6 +1,6 @@
 # JISMO Learning Platform - Product Specification
 
-> **Status note (added 2026-11-21, recovery session).** The body of this document was written by a previous agent on 2026-11-21 before the product owner confirmed the baseline below. A spec review (`.agents/tasks/design-review.md`) returned CHANGES_REQUESTED with 15 findings that were never addressed. **Where the body conflicts with the confirmed baseline, the confirmed baseline wins.** Almost nothing in this document is implemented; see `project-management/CURRENT_STATUS.md`. The expansion of "JISMO" given below is UNVERIFIED.
+> **Status note (added 2026-11-21, recovery session).** The body of this document was written by a previous agent on 2026-11-21 before the product owner confirmed the baseline below. A spec review (`.agents/tasks/design-review.md`) returned CHANGES_REQUESTED with 15 findings that were never addressed. **Where the body conflicts with the confirmed baseline, the confirmed baseline wins.** Almost nothing in this document is implemented; see `project-management/CURRENT_STATUS.md`. The expansion of "JISMO" given below is UNVERIFIED. Later decisions supersede parts of the body: Redis is removed in favour of PostgreSQL (ADR 0004) and passwords use argon2id, not bcrypt (ADR 0003); see `docs/DECISIONS/`.
 
 ## Confirmed Requirements Baseline (product owner, 2026-11-21)
 

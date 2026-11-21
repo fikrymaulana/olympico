@@ -5,7 +5,7 @@
  * and difficulty adjustments for optimal learning outcomes.
  */
 
-import { pgTable, pgEnum, uuid, text, timestamp, boolean, integer, json, real } from 'drizzle-orm/pg-core';
+import { pgTable, index, pgEnum, uuid, text, timestamp, boolean, integer, json, real } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { users } from './users';
 import { subjects, gradeLevels, topics } from './academic';
@@ -65,7 +65,7 @@ export const userMastery = pgTable('user_mastery', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserTopicIdx: table.index('user_mastery_unique_idx').on(table.userId, table.topicId),
+  uniqueUserTopicIdx: index('user_mastery_unique_idx').on(table.userId, table.topicId),
 }));
 
 // ==================== Spaced Repetition Schedules Table ====================
@@ -94,8 +94,8 @@ export const spacedRepetitionSchedules = pgTable('spaced_repetition_schedules', 
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserQuestionIdx: table.index('spaced_repetition_unique_idx').on(table.userId, table.questionId),
-  nextReviewIdx: table.index('spaced_repetition_next_review_idx').on(table.nextReviewAt),
+  uniqueUserQuestionIdx: index('spaced_repetition_unique_idx').on(table.userId, table.questionId),
+  nextReviewIdx: index('spaced_repetition_next_review_idx').on(table.nextReviewAt),
 }));
 
 // ==================== Difficulty Adjustments Table ====================
@@ -130,7 +130,7 @@ export const difficultyAdjustments = pgTable('difficulty_adjustments', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserGradeIdx: table.index('difficulty_adjustments_unique_idx').on(table.userId, table.subjectId, table.gradeLevelId),
+  uniqueUserGradeIdx: index('difficulty_adjustments_unique_idx').on(table.userId, table.subjectId, table.gradeLevelId),
 }));
 
 // ==================== Learning Paths Table ====================
@@ -171,8 +171,8 @@ export const learningPaths = pgTable('learning_paths', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  userIdx: table.index('learning_paths_user_idx').on(table.userId),
-  statusIdx: table.index('learning_paths_status_idx').on(table.status),
+  userIdx: index('learning_paths_user_idx').on(table.userId),
+  statusIdx: index('learning_paths_status_idx').on(table.status),
 }));
 
 // ==================== Learning Path Recommendations Table ====================
@@ -209,9 +209,9 @@ export const learningPathRecommendations = pgTable('learning_path_recommendation
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  userIdx: table.index('learning_path_recommendations_user_idx').on(table.userId),
-  typeIdx: table.index('learning_path_recommendations_type_idx').on(table.type),
-  priorityIdx: table.index('learning_path_recommendations_priority_idx').on(table.priority),
+  userIdx: index('learning_path_recommendations_user_idx').on(table.userId),
+  typeIdx: index('learning_path_recommendations_type_idx').on(table.type),
+  priorityIdx: index('learning_path_recommendations_priority_idx').on(table.priority),
 }));
 
 // ==================== Relations ====================

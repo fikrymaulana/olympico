@@ -44,7 +44,7 @@ async function seed() {
       { code: 'P4', name: 'Primary 4', nameId: 'SD Kelas 4', level: 4, ageRange: '9-10 years' },
       { code: 'P5', name: 'Primary 5', nameId: 'SD Kelas 5', level: 5, ageRange: '10-11 years' },
       { code: 'P6', name: 'Primary 6', nameId: 'SD Kelas 6', level: 6, ageRange: '11-12 years' },
-    ];
+    ] as const;
 
     for (const grade of gradeLevelData) {
       await db.insert(gradeLevels).values({

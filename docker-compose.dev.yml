@@ -7,11 +7,6 @@ services:
     ports:
       - "5432:5432"
 
-  # Redis (Development)
-  redis:
-    ports:
-      - "6379:6379"
-
   # MinIO (Development)
   minio:
     ports:
@@ -30,7 +25,6 @@ services:
     environment:
       NODE_ENV: development
       DATABASE_URL: postgresql://${POSTGRES_USER:-jismo}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-jismo}
-      REDIS_URL: redis://redis:6379
       MINIO_ENDPOINT: minio
       MINIO_PORT: 9000
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-jismo-admin}

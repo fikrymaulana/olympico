@@ -14,11 +14,11 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 |---|---|---|---|
 | T-101 | `git init` olympico; confirm `.gitignore` (exclude `JISMO/` PDFs, `.env`, `node_modules`, `.next`); first commit of current state as-is | DONE | 2026-11-21, commit `fccda64`, approved by user. KI-001. |
 | T-102 | Back up `jismo-paper-importer/data/jismo.db` and `output/` to a location outside both repos | CANCELLED | 2026-11-21: user said do not work on the importer (ADR 0001). KI-002 stays open, user-owned. |
-| T-103 | Fix build blockers without behavior change: `drizzle-zod` dependency decision, drizzle 0.31 index/primaryKey syntax, minio typing, ESLint plugin, vitest/test setup typing | TODO | KI-010 to KI-014. |
+| T-103 | Fix build blockers without behavior change: `drizzle-zod` dependency decision, drizzle 0.31 index/primaryKey syntax, minio typing, ESLint plugin, vitest/test setup typing | DONE | 2026-11-21, branch `task/T-103-compile-baseline`. KI-010 to KI-014 resolved. |
 | T-104 | Fail closed on missing `SESSION_SECRET`; align env var names with `.env.example` | TODO | KI-017, KI-020. |
 | T-105 | Fix Dockerfile build stage and missing `public/` | TODO | KI-016. Needs Docker to verify. |
-| T-106 | Switch hashing helpers to argon2id, remove bcrypt | TODO | Decided: ADR 0003. KI-015. |
-| T-107 | Remove Redis (client, health check, compose services, env vars) | TODO | Decided: ADR 0004. |
+| T-106 | Switch hashing helpers to argon2id, remove bcrypt | DONE | 2026-11-21. `src/lib/auth/password.ts` + 4 tests. KI-015 resolved. |
+| T-107 | Remove Redis (client, health check, compose services, env vars) | DONE | 2026-11-21. Local `.env` still has `REDIS_URL` (unused; user's file, not edited). |
 | T-108 | Approve visual direction and record it in `DESIGN.md` | DONE | "Cut-Paper Workbook" approved by owner 2026-11-21. |
 | T-110 | Replace placeholder Tailwind tokens, fonts and `globals.css` with the approved direction (tokens only, no new pages) | TODO | Depends on T-103 (build must compile first). |
 | T-109 | Dummy seed content: original placeholder questions for Maths P1-P6 and Science P2-P6, marked as sample | TODO | ADR 0001, 0005. Not copied from JISMO papers. |

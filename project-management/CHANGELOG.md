@@ -2,13 +2,29 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-103, T-106, T-107 compile baseline (Claude Code, Opus 5.5)
+
+Branch `task/T-103-compile-baseline`. Code changes uncommitted pending approval.
+
+- `src/lib/db/schema/{academic,adaptive,admin,ai,analytics,exams,questions,quiz}.ts`: `table.index()`/`table.primaryKey()` to `index()`/`primaryKey()` from `drizzle-orm/pg-core` (same index names and columns).
+- `src/lib/db/seed.ts`: grade data `as const` for the enum type.
+- `src/lib/storage/minio.ts`: import `CopyConditions` from `minio`; `ListedObject` type for `listFiles`; dropped non-existent `PresignedUrlOptions` import.
+- `src/lib/test/setup.ts`: typed `NODE_ENV` assignment; browser mocks only when `window` exists; removed `REDIS_URL`.
+- `.eslintrc.json`: registered `@typescript-eslint` plugin.
+- `src/lib/auth/password.ts` (new), `password.test.ts` (new), `session.ts`: argon2id hashing (ADR 0003).
+- Removed `src/lib/redis/`, Redis health check, Redis in both compose files and `.env.example` (ADR 0004).
+- `src/app/api/health/route.ts`: `export const dynamic = 'force-dynamic'`.
+- `package.json`/lock: +`drizzle-zod@0.5.1`, +`vite@^5.4.0` (dev), -`bcrypt`, -`@types/bcrypt`, -`ioredis`.
+- Docs: README, SYSTEM_ARCHITECTURE, PRODUCT_SPECIFICATION, DEVELOPMENT_WORKFLOW notes for Redis/argon2; TASKS, KNOWN_ISSUES, CURRENT_STATUS, NEXT_STEPS, HANDOVER updated.
+- Verification: tsc 0 errors; vitest 8/8; lint 0 errors (20 warnings); build pass; drizzle-kit generate dry run (scratch folder) produced 51 tables, 27 enums.
+
 ## 2026-11-21: Owner decisions, git init, design proposal (Claude Code, Opus 5.5)
 
 - `git init` (branch `main`); `JISMO/` added to `.gitignore`; first commit `fccda64` of the recovered state, approved by the owner. Not pushed (no remote).
 - Added ADRs 0001 to 0006 in `docs/DECISIONS/` (importer out of scope with dummy data, content internal-only, argon2id, PostgreSQL instead of Redis, Science P2 to P6, Anti-Slop DURING) and updated the ADR index.
 - `DESIGN.md`: Anti-Slop mode set to DURING; section 3 holds the "Cut-Paper Workbook" direction, approved by the owner later the same day and logged in section 6. Palette contrast computed with a WCAG script. Added T-110 (apply tokens).
 - Updated `TASKS.md` (T-101 done, T-102 cancelled, T-106 to T-109 added), `KNOWN_ISSUES.md` (KI-001 resolved), `NEXT_STEPS.md`, `CURRENT_STATUS.md`, `HANDOVER.md`.
-- No application code changed. These doc changes are **uncommitted**.
+- No application code changed. Committed as `d061476` on `task/T-103-compile-baseline`.
 
 ---
 

@@ -6,8 +6,10 @@
 
 import { NextResponse } from 'next/server';
 import { checkDatabaseConnection } from '@/lib/db';
-import { checkRedisConnection } from '@/lib/redis';
 import { checkMinIOConnection } from '@/lib/storage/minio';
+
+// Health must be checked per request; never prerender or cache it at build time.
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const health = {
@@ -15,7 +17,6 @@ export async function GET() {
     timestamp: new Date().toISOString(),
     services: {
       database: 'unknown',
-      redis: 'unknown',
       storage: 'unknown',
     },
   };
@@ -25,13 +26,6 @@ export async function GET() {
     health.services.database = await checkDatabaseConnection() ? 'healthy' : 'unhealthy';
   } catch {
     health.services.database = 'unhealthy';
-  }
-
-  try {
-    // Check Redis
-    health.services.redis = await checkRedisConnection() ? 'healthy' : 'unhealthy';
-  } catch {
-    health.services.redis = 'unhealthy';
   }
 
   try {

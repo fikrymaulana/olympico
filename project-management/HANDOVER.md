@@ -4,11 +4,24 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, owner decisions (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-103 + T-106 + T-107 (Claude Code, Opus 5.5, same session)
+
+- Branch `task/T-103-compile-baseline` (from `main`). Commit `d061476` holds the decision docs; the code changes below are **uncommitted**, awaiting owner approval.
+- Typecheck, unit tests (8/8), lint (0 errors) and build now pass. Results in `CURRENT_STATUS.md` section 3a.
+- Changes: drizzle 0.31 `index()`/`primaryKey()` syntax in 8 schema files; `drizzle-zod@0.5.1` added; `vite@^5.4.0` dev dep to dedupe Vite for Vitest; minio typings fixed (`CopyConditions` import, `ListedObject` type); ESLint plugin registered; test setup guards browser-only mocks; seed grade data `as const`.
+- argon2id: new `src/lib/auth/password.ts` (OWASP params 19 MiB, t=2, p=1) with tests; `session.ts` re-exports it; bcrypt removed.
+- Redis removed: `src/lib/redis/`, `ioredis`, health check, compose services/volume, `.env.example`, test env. Docs annotated.
+- One small behavior fix beyond "no change": `/api/health` is now `force-dynamic`, so it is never prerendered or cached at build time.
+- Found KI-048: indexes named `*_unique_idx` are not unique. Left as-is for T-203.
+- Next: T-104 + T-110 (see `NEXT_STEPS.md`).
+
+---
+
+## Earlier: 2026-11-21, owner decisions (Claude Code, Opus 5.5, same session)
 
 - Owner answered the open questions; all recorded as ADRs 0001 to 0006 (see `NEXT_STEPS.md` table).
 - **Important scope rule:** do not touch `../jismo-paper-importer` or its data. Use dummy data in the web app (ADR 0001).
-- olympico is now a git repo: `main`, first commit `fccda64` (state as recovered, `JISMO/` excluded). Doc updates after that commit are **uncommitted**, pending owner approval.
+- olympico is now a git repo: `main`, first commit `fccda64` (state as recovered, `JISMO/` excluded). Doc updates after that commit were committed as `d061476`.
 - `DESIGN.md` section 3: "Cut-Paper Workbook" direction, **approved by the owner 2026-11-21** (logged in section 6). Logo, mascot and dark mode remain open.
 - No application code changed. Next recommended task: T-103 + T-106 + T-107 (compile on the decided stack). Needs approval.
 

@@ -5,7 +5,7 @@
  * Maps to JISMO's Mathematics (MA) and Science (SC) structure.
  */
 
-import { pgTable, pgEnum, uuid, text, timestamp, boolean, integer, serial } from 'drizzle-orm/pg-core';
+import { pgTable, index, primaryKey, pgEnum, uuid, text, timestamp, boolean, integer, serial } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
 // Subject code enum
@@ -71,8 +71,8 @@ export const topicHierarchy = pgTable('topic_hierarchy', {
   depth: integer('depth').notNull(), // 0 for self, 1 for direct parent, etc.
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  pk: table.primaryKey({ columns: [table.ancestorId, table.descendantId] }),
-  depthIdx: table.index('topic_hierarchy_depth_idx').on(table.depth),
+  pk: primaryKey({ columns: [table.ancestorId, table.descendantId] }),
+  depthIdx: index('topic_hierarchy_depth_idx').on(table.depth),
 }));
 
 // ==================== Relations ====================
