@@ -30,7 +30,7 @@ import { SUBJECT_AVAILABILITY, type GradeCode, type SubjectCode } from './refere
 
 // Fixed namespace so sample ids are stable across machines.
 const SAMPLE_NAMESPACE = '6f1d3c3e-2b7a-4f0e-9a51-1c0de5a3b001';
-const sampleId = (key: string) => uuidv5(`jismo-sample:${key}`, SAMPLE_NAMESPACE);
+export const sampleId = (key: string) => uuidv5(`jismo-sample:${key}`, SAMPLE_NAMESPACE);
 
 type Difficulty = 'easy' | 'medium' | 'hard';
 

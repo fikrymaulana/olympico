@@ -31,6 +31,14 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
+## 3l. T-601 mock exams (2026-11-21, on `develop`)
+
+- `main` was fast-forwarded to `develop` (`ebbf4b8`) by the owner outside this session; work continued on `develop`.
+- Mock exams for students: list by grade, start or resume, server-owned countdown (keeps running when the page is closed), pause per policy (not allowed / limited with count and total-time allowance / unlimited; questions hidden while paused; a limited pause ends itself when its allowance runs out), flags, answers saved as you go, locked at the deadline, review per mode (score only / answers / answers with explanations). No schema change.
+- 11 sample custom exams seeded (one per subject and grade): Maths 10 min, 2 pauses up to 5 min, explanations; Science 8 min, no pausing, answers only. Seeded into the dev DB with owner approval.
+- Checks: tsc 0, vitest 99/99 (13 files; 8 exam tests), lint 0 errors, build pass. Browser click-through of one Maths exam as the test child: gate 006 PASS.
+- Not done: original-paper exams (need rights-cleared papers), admin authoring (T-602), exam answers do not feed spaced repetition or mastery.
+
 ## 3k. T-403 more sample content (2026-11-21, on `develop`)
 
 - Branch model: work happens on `develop` (owner request); `main` unchanged at `1e361c6`.

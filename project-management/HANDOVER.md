@@ -4,7 +4,16 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-403 more sample content (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-601 mock exams (Claude Code, Opus 5.5, same session)
+
+- The owner fast-forwarded `main` to `ebbf4b8` outside the session; work continues on `develop`. T-601 **uncommitted**.
+- `src/lib/exams/service.ts` (list, start/resume, state, save, flag, pause, resume, submit, review; server clock and pause reconciliation) + 8 tests with a controlled clock. `src/lib/db/seeds/sample-exams.ts` (11 exams; called from `seed.ts`). Pages under `src/app/student/exams/`; `src/components/exams/exam-runner.tsx`.
+- Dev DB: sample exams seeded and one exam taken by the test child (owner-approved). Gate 006 PASS.
+- If port 3000 is busy, the preview server moves to 3001; email links still use APP_URL (3000).
+
+---
+
+## Earlier: 2026-11-21, T-403 more sample content (Claude Code, Opus 5.5, same session)
 
 - Working directly on `develop` (owner request). Branch clean-up committed as `c73cb81`.
 - `src/lib/db/seeds/sample-content.ts`: 33 new original questions (55 total, 5 per subject and grade), 12 new topics (34 total). Tests updated. Committed `2c17087` (its message says 9 topics; the correct number is 12).

@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-601 mock exams (Claude Code, Opus 5.5)
+
+On `develop`. Uncommitted pending approval.
+
+- New `src/lib/exams/service.ts` + `service.test.ts` (8 tests); `src/lib/db/seeds/sample-exams.ts`; `seed.ts` seeds sample exams; `sampleId` exported from `sample-content.ts`.
+- UI: `src/app/student/exams/{actions.ts,page.tsx,[sessionId]/page.tsx,[sessionId]/review/page.tsx}`, `src/components/exams/exam-runner.tsx`, mock exams section on `/student`.
+- Dev DB: 11 sample exams seeded; one exam session for the test child (owner-approved).
+- Docs: `anti-slop/gate-006-2026-11-21.md`, CURRENT_STATUS 3l, KNOWN_ISSUES (KI-078 to KI-081), TASKS, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 99/99; lint 0 errors; build pass; browser click-through.
+
 ## 2026-11-21: T-403 more sample content (Claude Code, Opus 5.5)
 
 On `develop`. Committed as `2c17087`; seeded into the dev DB with owner approval.

@@ -4,15 +4,16 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. **Migration 0004 on the development database** (KI-070).
-2. **Fast-forward `main`** to `develop`, if you want `main` current.
+1. **Approve committing** T-601 on `develop`.
+2. **Migration 0004 on the development database** (KI-070).
 3. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
-4. **Next task options:** mock exams (original-paper and custom, admin-only creation per ADR 0010), T-303 consent withdrawal, a student's own progress view (KI-077), or self-hosting fonts (KI-066).
+4. **Decide** whether mock exam answers should count toward review and mastery (KI-078).
+5. **Next task options:** T-602 admin area (admin sign-in, question bank review, custom exam builder), T-303 consent withdrawal, a student's own progress view (KI-077), or self-hosting fonts (KI-066).
 
 ## Branch state
 
-- `develop` = `498bd86` (all work through T-501). Created 2026-11-21 at the owner's request.
-- `main` = `1e361c6` (through T-301), 4 commits behind `develop`; can be fast-forwarded with owner approval.
+- `develop`: all work; the active branch (owner request).
+- `main` = `ebbf4b8`, fast-forwarded by the owner on 2026-11-21. It moves only on the owner's instruction.
 - The 9 task branches were deleted on 2026-11-21 after confirming every one was fully merged into `develop` (`git branch -d`).
 - Kept: 4 backup refs under `refs/original/` from the 2026-11-21 commit-message rewrite. Delete only with owner approval.
 
