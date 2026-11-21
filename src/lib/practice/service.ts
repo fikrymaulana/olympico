@@ -11,12 +11,11 @@
  * end-of-session mode not until the session is finished.
  */
 
-import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Database } from '@/lib/db/types';
 import {
   answerKeys,
-  contentRightsGrants,
   gradeLevels,
   practiceSessionItems,
   practiceSessions,
@@ -33,29 +32,15 @@ import {
 import type { AuthContext, SessionUser } from '@/lib/auth/service';
 import { PRACTICE_CONFIG } from '@/lib/learning/config';
 import { gradeResponse, selectAdaptiveNext, selectQuestions, type Difficulty, type QuestionType, type StudentResponse } from './logic';
+import { studentVisibleQuestion } from '@/lib/content/visibility';
+import { loadQuestionImages, type QuestionImage } from '@/lib/content/images';
 import { getAdaptiveLevel, getDueQuestionIds, getRecentlySeenQuestionIds, getWeakQuestionIds, recordOutcome } from '@/lib/learning/state';
 
 const LOCALE = 'en';
 const now = (ctx: AuthContext) => (ctx.now ? ctx.now() : new Date());
 
-// ==================== Visibility ====================
-
-/**
- * A question is visible to students when it is published AND it is either
- * the platform's own content (no source paper) or its source paper has a
- * current rights grant for students (docs/CONTENT_RIGHTS.md, ADR 0002).
- */
-const studentVisible = () =>
-  and(
-    eq(questions.publicationStatus, 'published'),
-    or(
-      isNull(questions.sourcePaperId),
-      sql`exists (select 1 from ${contentRightsGrants} g where g.source_paper_id = ${questions.sourcePaperId}
-        and g.scope in ('enrolled_students', 'public') and g.revoked_at is null
-        and (g.valid_from is null or g.valid_from <= current_date)
-        and (g.valid_to is null or g.valid_to >= current_date))`,
-    ),
-  );
+// Visibility: the shared rule in src/lib/content/visibility.ts.
+const studentVisible = studentVisibleQuestion;
 
 // ==================== Setup options ====================
 
@@ -253,6 +238,7 @@ export async function startPractice(ctx: AuthContext, user: SessionUser, rawInpu
 type QuestionContent = {
   type: QuestionType;
   stem: string;
+  images: QuestionImage[];
   choices: { label: string; text: string }[];
   key: { correctChoiceLabels: string[] | null; acceptedAnswers: string[] | null };
   hint: string | null;
@@ -271,6 +257,7 @@ async function loadQuestions(db: Database, ids: string[]): Promise<Map<string, Q
   const learning = await db.select().from(questionLearningContent)
     .where(and(inArray(questionLearningContent.questionId, ids), eq(questionLearningContent.locale, LOCALE), eq(questionLearningContent.reviewStatus, 'approved')))
     .orderBy(asc(questionLearningContent.position));
+  const images = await loadQuestionImages(db, ids);
 
   for (const q of base) {
     const key = keys.find((k) => k.questionId === q.id);
@@ -278,6 +265,7 @@ async function loadQuestions(db: Database, ids: string[]): Promise<Map<string, Q
     map.set(q.id, {
       type: q.type,
       stem: stems.find((s) => s.questionId === q.id)?.stemMd ?? '',
+      images: images.get(q.id) ?? [],
       choices: choices.filter((c) => c.questionId === q.id).map((c) => ({ label: c.label, text: c.text?.en ?? '' })),
       key: { correctChoiceLabels: key?.correctChoiceLabels ?? null, acceptedAnswers: key?.acceptedAnswers ?? null },
       hint: own.find((l) => l.kind === 'hint')?.bodyMd ?? null,
@@ -331,6 +319,7 @@ export type PracticeView = {
     position: number;
     type: QuestionType;
     stem: string;
+    images: QuestionImage[];
     choices: { label: string; text: string }[];
     hintAvailable: boolean;
     hintShown: string | null;
@@ -353,6 +342,7 @@ export async function getPracticeView(ctx: AuthContext, userId: string, sessionI
       position: next.position,
       type: content.type,
       stem: content.stem,
+      images: content.images,
       choices: content.choices,
       hintAvailable: session.hintsEnabled && content.hint !== null,
       hintShown: session.hintsEnabled && next.hintsUsed > 0 ? content.hint : null,
@@ -509,6 +499,7 @@ export type PracticeSummary = {
     itemId: string;
     position: number;
     stem: string;
+    images: QuestionImage[];
     answered: boolean;
     isCorrect: boolean | null;
     yourAnswer: string;
@@ -536,6 +527,7 @@ export async function getPracticeSummary(ctx: AuthContext, userId: string, sessi
         itemId: item.id,
         position: item.position,
         stem: c.stem,
+        images: c.images,
         answered: Boolean(item.answeredAt),
         isCorrect: item.isCorrect,
         yourAnswer: item.answeredAt ? describeAnswer(c, response) : 'Not answered',

@@ -5,11 +5,14 @@ import { useFormState, useFormStatus } from 'react-dom';
 import { FormAlert, initialFormState } from '@/components/auth/form-parts';
 import { saveQuestionAction } from '@/app/admin/actions';
 import { useUnsavedGuard } from './use-unsaved-guard';
+import { QuestionImages } from '@/components/content/question-images';
+import type { QuestionImage } from '@/lib/content/images';
 
 export type EditorQuestion = {
   id: string;
   type: 'single_choice' | 'multiple_select' | 'numeric' | 'short_text';
   stem: string;
+  images: QuestionImage[];
   choices: { label: string; text: string }[];
   correctLabels: string[];
   acceptedAnswers: string[];
@@ -74,6 +77,12 @@ export function QuestionEditor({ question, published }: { question: EditorQuesti
       )}
 
       <TextArea label="Question" name="stem" defaultValue={question.stem} rows={3} error={fields.stem} required />
+      {question.images.length > 0 && (
+        <div>
+          <p className="text-base font-medium">Pictures (shown under the question; not editable here)</p>
+          <QuestionImages images={question.images} className="mt-2" />
+        </div>
+      )}
 
       {isChoice ? (
         <fieldset className="flex flex-col gap-3" aria-describedby={fields.correctLabel ? `${ids}-correct` : undefined}>

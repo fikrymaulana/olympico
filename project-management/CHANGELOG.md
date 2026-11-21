@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-22: T-702 question images (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- New `src/lib/content/visibility.ts` (the one student-visibility rule, now used by practice and images), `src/lib/content/images.ts` (`loadQuestionImages`, `canViewQuestionImage`) + `images.test.ts` (4 tests), route `src/app/api/question-images/[assetId]/route.ts`, component `src/components/content/question-images.tsx`.
+- Images added to the data and screens of the admin editor, practice, practice results, mock exam and exam review.
+- Privacy fix found in the browser check: images are sent with `Cache-Control: private, no-store` and `Vary: Cookie`, so a shared device never shows one account's cached picture to another.
+- Docs: `anti-slop/gate-014-2026-11-22.md`, CURRENT_STATUS 3y, TASKS (T-702), KNOWN_ISSUES (KI-096), NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 170/170 (22 files); lint 0 errors; build pass; browser click-through (gate 014 PASS).
+
 ## 2026-11-22: T-701 Question Pack import (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

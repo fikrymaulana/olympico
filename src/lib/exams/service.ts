@@ -39,6 +39,7 @@ import {
 import type { AuthContext, SessionUser } from '@/lib/auth/service';
 import { gradeResponse, type QuestionType } from '@/lib/practice/logic';
 import { recordOutcome } from '@/lib/learning/state';
+import { loadQuestionImages, type QuestionImage } from '@/lib/content/images';
 
 const LOCALE = 'en';
 const now = (ctx: AuthContext) => (ctx.now ? ctx.now() : new Date());
@@ -201,6 +202,7 @@ export type ExamQuestionView = {
   order: number;
   type: QuestionType;
   stem: string;
+  images: QuestionImage[];
   choices: { label: string; text: string }[];
   answerLabel: string | null;
   answerText: string | null;
@@ -237,6 +239,7 @@ export async function getExamState(ctx: AuthContext, userId: string, sessionId: 
     const base = await ctx.db.select({ id: questions.id, type: questions.questionType }).from(questions).where(inArray(questions.id, ids));
     const stems = await ctx.db.select().from(questionTranslations).where(and(inArray(questionTranslations.questionId, ids), eq(questionTranslations.locale, LOCALE)));
     const choices = await ctx.db.select().from(questionChoices).where(inArray(questionChoices.questionId, ids)).orderBy(asc(questionChoices.sortOrder));
+    const images = await loadQuestionImages(ctx.db, ids);
     questionViews = attempts.map((a) => {
       const own = choices.filter((c) => c.questionId === a.questionId);
       return {
@@ -244,6 +247,7 @@ export async function getExamState(ctx: AuthContext, userId: string, sessionId: 
         order: a.questionOrder,
         type: base.find((q) => q.id === a.questionId)!.type,
         stem: stems.find((s) => s.questionId === a.questionId)?.stemMd ?? '',
+        images: images.get(a.questionId) ?? [],
         choices: own.map((c) => ({ label: c.label, text: c.text?.en ?? '' })),
         answerLabel: own.find((c) => c.id === a.selectedChoiceId)?.label ?? null,
         answerText: a.textAnswer,
@@ -411,6 +415,7 @@ export type ExamReview = {
   items: null | {
     order: number;
     stem: string;
+    images: QuestionImage[];
     yourAnswer: string;
     correctAnswer: string;
     isCorrect: boolean | null;
@@ -437,6 +442,7 @@ export async function getExamReview(ctx: AuthContext, userId: string, sessionId:
   const stems = await ctx.db.select().from(questionTranslations).where(and(inArray(questionTranslations.questionId, ids), eq(questionTranslations.locale, LOCALE)));
   const choices = await ctx.db.select().from(questionChoices).where(inArray(questionChoices.questionId, ids));
   const keys = await ctx.db.select().from(answerKeys).where(inArray(answerKeys.questionId, ids));
+  const images = await loadQuestionImages(ctx.db, ids);
   const withExplanations = paper.reviewMode === 'answers_and_explanations';
   const learning = withExplanations
     ? await ctx.db.select().from(questionLearningContent).where(and(
@@ -458,6 +464,7 @@ export async function getExamReview(ctx: AuthContext, userId: string, sessionId:
       return {
         order: a.questionOrder,
         stem: stems.find((s) => s.questionId === a.questionId)?.stemMd ?? '',
+        images: images.get(a.questionId) ?? [],
         yourAnswer: describe(a.questionId, choices.find((c) => c.id === a.selectedChoiceId)?.label, a.textAnswer),
         correctAnswer: describe(a.questionId, key?.correctChoiceLabels?.[0], key?.acceptedAnswers?.[0]),
         isCorrect: a.isCorrect,

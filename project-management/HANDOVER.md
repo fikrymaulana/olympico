@@ -4,7 +4,15 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-22, T-701 Question Pack import (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-22, T-702 question images (Claude Code, Opus 5.5, same session)
+
+- T-701 committed as `73dab29`. T-702 committed on `develop`.
+- Images: `src/lib/content/images.ts`, route `/api/question-images/[id]`, component `QuestionImages`. The student visibility rule now lives in `src/lib/content/visibility.ts`.
+- Browser lesson: private images must not be cached by the browser (`no-store`), or a shared device leaks them across accounts.
+
+---
+
+## Earlier: 2026-11-22, T-701 Question Pack import (Claude Code, Opus 5.5, same session)
 
 - Owner direction 2026-11-22: get real users onto the platform first (ADR 0014). T-303 deferred.
 - T-701 built, tested and committed. Real pack imported into the dev DB (42 drafts, 39 images in `storage/`). 9 ligature stems repaired.

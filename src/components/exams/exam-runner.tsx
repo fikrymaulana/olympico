@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { flagExamAction, pauseExamAction, resumeExamAction, saveExamAnswerAction, submitExamAction } from '@/app/student/exams/actions';
 import type { ExamState } from '@/lib/exams/service';
+import { QuestionImages } from '@/components/content/question-images';
 
 function formatTime(seconds: number) {
   const m = Math.floor(seconds / 60);
@@ -137,6 +138,7 @@ export function ExamRunner({ state }: { state: ExamState }) {
           <section aria-labelledby={stemId} className="piece p-5 sm:p-6">
             <p className="text-sm text-ink-soft">Question {current.order} of {state.questions.length}</p>
             <p id={stemId} className="mt-1 text-xl leading-relaxed">{current.stem}</p>
+            <QuestionImages images={current.images} className="mt-4" />
             {current.type === 'numeric' || current.type === 'short_text' ? (
               <div className="mt-5 flex flex-col gap-1.5">
                 <label htmlFor={`${stemId}-answer`} className="text-base font-medium">Your answer</label>

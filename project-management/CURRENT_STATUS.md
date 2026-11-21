@@ -301,3 +301,9 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 165/165 (21 files); `npm run lint` 0 errors; `npm run build` pass. Dry run on a copy of the real pack (JISMO Spring 2026 Math P2): 42 questions, 39 images, 0 answers.
 - Dev DB: "JISMO Spring 2026 Math P2" imported (42 drafts, 39 images, no answers, no grant). Visible in the admin question bank and on Papers and rights as "Not for students".
 - Not done yet: showing images (T-702); answers and topics for the 42 questions (admins, T-703).
+
+## 3y. T-702 question images (2026-11-22, on `develop`, committed)
+
+- Question pictures show under the question text in the admin editor, practice, practice results, mock exams and exam review. They are served by `/api/question-images/[id]`: admins any image, students only images of questions they may see (published and rights-cleared), parents and signed-out visitors never. Browsers are told not to store them.
+- Storage: local private folder `storage/` (STORAGE_DIR). An S3/MinIO backend is not built; a single-server deployment can keep the folder on a backed-up volume.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 170/170 (22 files); `npm run lint` 0 errors; `npm run build` pass. Gate 014 PASS.

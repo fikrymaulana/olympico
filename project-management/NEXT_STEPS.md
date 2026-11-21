@@ -10,7 +10,7 @@ Updated 2026-11-21 (after owner answers).
 4. **Proposed path to the pilot (awaiting go-ahead):**
    - T-701 Question Pack import command: done and committed; real pack imported into the dev DB.
    - T-706 Fix JSON storage on real PostgreSQL (KI-095), with a backup and a one-off repair, before deployment.
-   - T-702 Question images: private storage, shown to admins, and to students only for published, rights-cleared questions.
+   - T-702 Question images: done and committed, gate 014 PASS.
    - T-703 Admin finishing work for imported questions: enter answers, create and assign topics, see the images.
    - T-704 Deployment: fix the Dockerfile (KI-016), production Compose (app, PostgreSQL, Caddy HTTPS), migrations on deploy, backups, step-by-step guide.
    - T-705 Pilot launch checklist: SMTP options, secrets, first admin, rights grants, a sign-up code so only invited families can register, "Pilot" instead of "Internal preview". Deferred: T-303 consent withdrawal, a second sign-in factor for admins (KI-084).

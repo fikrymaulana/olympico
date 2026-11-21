@@ -36,6 +36,7 @@ import {
 import type { AuthContext, RequestMeta, SessionUser } from '@/lib/auth/service';
 import { hashPassword } from '@/lib/auth/password';
 import { emailSchema, passwordSchema, fieldErrors, type FieldErrors } from '@/lib/auth/validation';
+import { loadQuestionImages, type QuestionImage } from '@/lib/content/images';
 
 const LOCALE = 'en';
 const PAGE_SIZE = 25;
@@ -158,6 +159,7 @@ export type QuestionDetail = {
   isSample: boolean;
   currentVersion: number;
   stem: string;
+  images: QuestionImage[];
   choices: { label: string; text: string }[];
   correctLabels: string[];
   acceptedAnswers: string[];
@@ -215,6 +217,7 @@ export async function getQuestionForEdit(ctx: AuthContext, admin: SessionUser, q
     id: question.id, subject: q.subject.en, grade: q.grade, type: question.questionType, difficulty: question.difficulty,
     status: question.publicationStatus, isSample: question.isSample, currentVersion: question.currentVersion,
     stem: stem?.stemMd ?? '',
+    images: (await loadQuestionImages(ctx.db, [questionId])).get(questionId) ?? [],
     choices: choices.map((c) => ({ label: c.label, text: c.text?.en ?? '' })),
     correctLabels: key?.correctChoiceLabels ?? [],
     acceptedAnswers: key?.acceptedAnswers ?? [],

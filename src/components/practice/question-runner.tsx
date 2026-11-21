@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { answerAction, hintAction, tutorialStepAction } from '@/app/student/practice/actions';
 import type { PracticeView } from '@/lib/practice/service';
+import { QuestionImages } from '@/components/content/question-images';
 
 type Current = NonNullable<PracticeView['current']>;
 type Feedback = { isCorrect: boolean; yourAnswer: string; correctAnswer: string; explanation: string | null; steps: string[]; levelChange: null | 'up' | 'down' };
@@ -91,6 +92,7 @@ export function QuestionRunner({ view, current }: { view: PracticeView; current:
     <section aria-labelledby={stemId} className="relative">
       <div className="piece p-5 sm:p-6">
         <p id={stemId} className="text-xl leading-relaxed">{current.stem}</p>
+        <QuestionImages images={current.images} className="mt-4" />
 
         {isNumeric ? (
           <div className="mt-5 flex flex-col gap-1.5">

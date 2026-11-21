@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { QuestionImages } from '@/components/content/question-images';
 import { notFound, redirect } from 'next/navigation';
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { getPracticeSummary } from '@/lib/practice/service';
@@ -44,6 +45,7 @@ export default async function PracticeSummaryPage({ params }: { params: { sessio
             <li key={item.itemId} className={`rounded-card border-2 px-5 py-4 ${item.isCorrect ? 'border-correct' : 'border-ink'}`}>
               <p className="text-sm text-ink-soft">Question {item.position}</p>
               <p className="mt-1 text-lg">{item.stem}</p>
+              <QuestionImages images={item.images} className="mt-3" />
               <p className={`mt-2 font-medium ${item.isCorrect ? 'text-correct' : 'text-wrong'}`}>
                 {item.isCorrect ? 'Right' : item.answered ? 'Not quite' : 'Not answered'}: {item.yourAnswer}
               </p>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { QuestionImages } from '@/components/content/question-images';
 import { redirect } from 'next/navigation';
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { getExamReview } from '@/lib/exams/service';
@@ -41,6 +42,7 @@ export default async function ExamReviewPage({ params }: { params: { sessionId: 
                 <li key={item.order} className={`rounded-card border-2 px-5 py-4 ${item.isCorrect ? 'border-correct' : 'border-ink'}`}>
                   <p className="text-sm text-ink-soft">Question {item.order}</p>
                   <p className="mt-1 text-lg">{item.stem}</p>
+                  <QuestionImages images={item.images} className="mt-3" />
                   <p className={`mt-2 font-medium ${item.isCorrect ? 'text-correct' : 'text-wrong'}`}>
                     {item.isCorrect === null ? 'Not answered' : `${item.isCorrect ? 'Right' : 'Not quite'}: ${item.yourAnswer}`}
                   </p>
