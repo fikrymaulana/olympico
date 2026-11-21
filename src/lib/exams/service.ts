@@ -64,6 +64,7 @@ const allQuestionsVisible = sql`not exists (
       or (q.source_paper_id is not null and not exists (
         select 1 from ${contentRightsGrants} g where g.source_paper_id = q.source_paper_id
           and g.scope in ('enrolled_students', 'public') and g.revoked_at is null
+          and (g.valid_from is null or g.valid_from <= current_date)
           and (g.valid_to is null or g.valid_to >= current_date)))))`;
 
 export async function listExams(ctx: AuthContext, user: SessionUser): Promise<ExamListItem[] | null> {

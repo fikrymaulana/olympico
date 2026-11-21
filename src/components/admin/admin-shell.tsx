@@ -7,9 +7,10 @@ import { signOutAction } from '@/app/(auth)/actions';
 const NAV = [
   { href: '/admin/questions', label: 'Question bank', key: 'questions' },
   { href: '/admin/exams', label: 'Mock exams', key: 'exams' },
+  { href: '/admin/papers', label: 'Papers and rights', key: 'papers' },
 ] as const;
 
-export function AdminShell({ email, current, children }: { email: string; current: 'questions' | 'exams'; children: ReactNode }) {
+export function AdminShell({ email, current, children }: { email: string; current: 'questions' | 'exams' | 'papers'; children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 sm:px-8">
       <header className="flex flex-wrap items-center justify-between gap-3 py-5">
@@ -17,7 +18,7 @@ export function AdminShell({ email, current, children }: { email: string; curren
           <Link href="/" className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-tight">
             JISMO
           </Link>
-          <nav aria-label="Admin" className="flex gap-5">
+          <nav aria-label="Admin" className="flex flex-wrap gap-x-5">
             {NAV.map((item) => (
               <Link
                 key={item.key}

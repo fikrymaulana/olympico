@@ -178,6 +178,7 @@ export async function rightsForStudents(db: Database, sourcePaperId: string): Pr
     eq(contentRightsGrants.sourcePaperId, sourcePaperId),
     inArray(contentRightsGrants.scope, ['enrolled_students', 'public']),
     sql`${contentRightsGrants.revokedAt} is null`,
+    sql`(${contentRightsGrants.validFrom} is null or ${contentRightsGrants.validFrom} <= current_date)`,
     sql`(${contentRightsGrants.validTo} is null or ${contentRightsGrants.validTo} >= current_date)`,
   ));
   return Number(row.n) > 0;

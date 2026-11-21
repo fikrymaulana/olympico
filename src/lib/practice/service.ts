@@ -52,6 +52,7 @@ const studentVisible = () =>
       isNull(questions.sourcePaperId),
       sql`exists (select 1 from ${contentRightsGrants} g where g.source_paper_id = ${questions.sourcePaperId}
         and g.scope in ('enrolled_students', 'public') and g.revoked_at is null
+        and (g.valid_from is null or g.valid_from <= current_date)
         and (g.valid_to is null or g.valid_to >= current_date))`,
     ),
   );
