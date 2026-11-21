@@ -1,10 +1,11 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { FormAlert, initialFormState } from '@/components/auth/form-parts';
 import { createExamAction, examStatusAction, saveExamQuestionsAction, saveExamSettingsAction } from '@/app/admin/exam-actions';
 import type { ExamAction, ExamQuestionRow } from '@/lib/admin/exams';
+import { useUnsavedGuard } from './use-unsaved-guard';
 
 const control = (error?: string) =>
   `min-h-[48px] w-full rounded-field border-2 bg-white px-3 text-base text-ink ${error ? 'border-wrong' : 'border-ink'}`;
@@ -83,11 +84,14 @@ export function ExamSettingsForm({ exam }: { exam: ExamRules }) {
   const [state, formAction] = useFormState(saveExamSettingsAction, initialFormState);
   const [timerMode, setTimerMode] = useState(exam.timerMode);
   const [pausePolicy, setPausePolicy] = useState(exam.pausePolicy);
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => { if (state.status === 'success') setDirty(false); }, [state]);
+  useUnsavedGuard(dirty);
   const f = state.fields ?? {};
   const ids = useId();
 
   return (
-    <form action={formAction} className="flex flex-col gap-4" noValidate>
+    <form action={formAction} onChange={() => setDirty(true)} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="paperId" value={exam.id} />
       <FormAlert state={state} />
       {state.status === 'success' && <Success message={state.message} />}
@@ -190,6 +194,9 @@ export function ExamQuestionPicker({ paperId, selected: initialSelected, availab
   const [available, setAvailable] = useState(initialAvailable);
   const [dirty, setDirty] = useState(false);
   const change = (next: ExamQuestionRow[], nextAvailable: ExamQuestionRow[]) => { setSelected(next); setAvailable(nextAvailable); setDirty(true); };
+  // Only a successful save clears the warning; a failed save keeps the changes marked.
+  useEffect(() => { if (state.status === 'success') setDirty(false); }, [state]);
+  useUnsavedGuard(dirty);
   const move = (index: number, by: number) => {
     const next = [...selected];
     [next[index], next[index + by]] = [next[index + by], next[index]];
@@ -197,7 +204,7 @@ export function ExamQuestionPicker({ paperId, selected: initialSelected, availab
   };
 
   return (
-    <form action={(data) => { setDirty(false); formAction(data); }} className="flex flex-col gap-5">
+    <form action={formAction} className="flex flex-col gap-5">
       <input type="hidden" name="paperId" value={paperId} />
       {selected.map((q) => <input key={q.id} type="hidden" name="questionId" value={q.id} />)}
       <FormAlert state={state} />

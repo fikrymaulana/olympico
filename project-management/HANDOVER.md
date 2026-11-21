@@ -4,7 +4,15 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-603 admin password reset command (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-604 unsaved-changes warning (Claude Code, Opus 5.5, same session)
+
+- T-603 committed as `d8b91a6`. T-604 committed on `develop`.
+- `useUnsavedGuard(dirty)` in `src/components/admin/use-unsaved-guard.ts`; forms mark themselves changed with `onChange` and clear only on a successful save.
+- Browser automation: stub `window.confirm` before clicking, because a real dialog blocks the tool.
+
+---
+
+## Earlier: 2026-11-21, T-603 admin password reset command (Claude Code, Opus 5.5, same session)
 
 - T-306 committed as `cbd3cd8`. T-603 committed on `develop`.
 - `npm run admin:reset-password -- --email <email>`; logic in `src/lib/admin/accounts.ts`; prompt shared in `src/lib/admin/prompt.ts`.

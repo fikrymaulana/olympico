@@ -1,9 +1,10 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { FormAlert, initialFormState } from '@/components/auth/form-parts';
 import { saveQuestionAction } from '@/app/admin/actions';
+import { useUnsavedGuard } from './use-unsaved-guard';
 
 export type EditorQuestion = {
   id: string;
@@ -57,12 +58,15 @@ function SaveButton() {
 
 export function QuestionEditor({ question, published }: { question: EditorQuestion; published: boolean }) {
   const [state, formAction] = useFormState(saveQuestionAction, initialFormState);
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => { if (state.status === 'success') setDirty(false); }, [state]);
+  useUnsavedGuard(dirty);
   const fields = state.fields ?? {};
   const isChoice = question.type === 'single_choice' || question.type === 'multiple_select';
   const ids = useId();
 
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form action={formAction} onChange={() => setDirty(true)} className="flex flex-col gap-5" noValidate>
       <input type="hidden" name="questionId" value={question.id} />
       <FormAlert state={state} />
       {state.status === 'success' && (

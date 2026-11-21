@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-604 unsaved-changes warning (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- New `src/components/admin/use-unsaved-guard.ts` + `use-unsaved-guard.test.tsx` (4 jsdom tests).
+- Used in `src/components/admin/exam-forms.tsx` (rules form and question picker) and `src/components/admin/question-editor.tsx`. Only a successful save clears the changed state (the picker used to clear it when Save was pressed).
+- Docs: `anti-slop/gate-012-2026-11-21.md`, CURRENT_STATUS 3t, TASKS (T-604), KNOWN_ISSUES (KI-090), NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 142/142 (18 files); lint 0 errors; build pass. Browser: guard checked on all three forms with a stubbed confirm; nothing saved.
+
 ## 2026-11-21: T-603 admin password reset command (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

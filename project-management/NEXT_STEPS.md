@@ -4,11 +4,11 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. Committed on `develop`: T-603 admin password reset command, T-306 sessions (`cbd3cd8`, gate 011 PASS), T-115 self-hosted fonts (`94770dd`), T-602a and T-602c (`b5e428e`), T-304 password reset (`b7d070c`), T-305 student progress (`be6a930`).
+1. Committed on `develop`: T-604 unsaved-changes warning (gate 012 PASS), T-603 admin password reset command (`d8b91a6`), T-306 sessions (`cbd3cd8`, gate 011 PASS), T-115 self-hosted fonts (`94770dd`), T-602a and T-602c (`b5e428e`), T-304 password reset (`b7d070c`), T-305 student progress (`be6a930`).
 2. **Migration 0004 on the development database** (KI-070).
 3. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
 4. **Decide** whether mock exam answers should count toward review and mastery (KI-078).
-5. **Next task options:** T-602b source papers and rights grants, T-303 consent withdrawal (needs owner approval), an unsaved-changes warning in the exam builder (KI-090), refreshing the sign-in cookie for active users (KI-091), or a second sign-in factor for admins (KI-084).
+5. **Next task options:** T-602b source papers and rights grants, T-303 consent withdrawal (needs owner approval), refreshing the sign-in cookie for active users (KI-091), or a second sign-in factor for admins (KI-084).
 
 ## Branch state
 

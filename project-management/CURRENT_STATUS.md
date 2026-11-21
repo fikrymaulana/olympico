@@ -266,3 +266,9 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - `npm run admin:reset-password -- --email <email>` sets a new admin password (hidden prompt, asked twice, or `ADMIN_PASSWORD`), signs that admin out everywhere and logs `admin.password_reset`. It refuses parent and student emails, so it cannot be used to take over their accounts.
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 138/138 (17 files); `npm run lint` 0 errors; `npm run build` pass.
 - Not run on the dev DB: a successful reset (it would sign out `admin.one`); only the refusing paths were run there.
+
+## 3t. T-604 unsaved-changes warning (2026-11-21, on `develop`, committed)
+
+- The exam question picker, exam rules form and question editor warn before unsaved changes are lost: the browser's "Leave site?" prompt on reload or close, and a confirm on in-app links. Only a successful save clears the warning.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 142/142 (18 files); `npm run lint` 0 errors; `npm run build` pass. Browser check with a stubbed confirm on all three forms; gate 012 PASS.
+- Not covered: the browser Back button inside the app.
