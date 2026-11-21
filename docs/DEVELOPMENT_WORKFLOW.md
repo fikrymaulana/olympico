@@ -64,7 +64,8 @@ Copy `.env.example` to `.env`. Known mismatches are in `KNOWN_ISSUES.md` (KI-017
 ## Git (once initialized)
 
 - Branch per task: `task/T-xxx-short-name`.
-- Commit messages: imperative, reference the task ID.
+- Commit messages: a short imperative subject line, then a few plain bullet points saying what changed. Keep it simple but meaningful.
+- Do not add `Co-Authored-By` or other AI-attribution trailers to commit messages (owner preference, 2026-11-21).
 - Commit, push, and deploy only with user approval.
 
 ## UI work
