@@ -7,8 +7,8 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 ## Latest: 2026-11-21, T-403 more sample content (Claude Code, Opus 5.5, same session)
 
 - Working directly on `develop` (owner request). Branch clean-up committed as `c73cb81`.
-- `src/lib/db/seeds/sample-content.ts`: 33 new original questions (55 total, 5 per subject and grade), 9 new topics. Tests updated for the bigger bank. **Uncommitted.**
-- Not seeded into the dev DB yet (ask first).
+- `src/lib/db/seeds/sample-content.ts`: 33 new original questions (55 total, 5 per subject and grade), 12 new topics (34 total). Tests updated. Committed `2c17087` (its message says 9 topics; the correct number is 12).
+- Seeded into the dev DB with owner approval and verified read-only.
 
 ---
 

@@ -4,12 +4,10 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. **Approve committing** T-403 on `develop`.
-2. **Seed the development database** with the new sample questions (`npm run db:seed`; existing rows are skipped). Needs your go-ahead because it writes data there.
-3. **Migration 0004 on the development database** (KI-070).
-4. **Fast-forward `main`** to `develop`, if you want `main` current.
-5. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
-6. **Next task options:** mock exams (original-paper and custom, admin-only creation per ADR 0010), T-303 consent withdrawal, a student's own progress view (KI-077), or self-hosting fonts (KI-066).
+1. **Migration 0004 on the development database** (KI-070).
+2. **Fast-forward `main`** to `develop`, if you want `main` current.
+3. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
+4. **Next task options:** mock exams (original-paper and custom, admin-only creation per ADR 0010), T-303 consent withdrawal, a student's own progress view (KI-077), or self-hosting fonts (KI-066).
 
 ## Branch state
 

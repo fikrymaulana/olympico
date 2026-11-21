@@ -4,12 +4,12 @@ Newest first. Each entry: date, agent, files touched, verification.
 
 ## 2026-11-21: T-403 more sample content (Claude Code, Opus 5.5)
 
-On `develop`. Uncommitted pending approval.
+On `develop`. Committed as `2c17087`; seeded into the dev DB with owner approval.
 
-- `src/lib/db/seeds/sample-content.ts`: 33 more original sample questions (55 total), 9 new sample topics.
+- `src/lib/db/seeds/sample-content.ts`: 33 more original sample questions (55 total), 12 new sample topics (34 total). Correction: the commit message says 9 topics; the right number is 12.
 - Tests: `seeds.test.ts`, `practice/service.test.ts`, `learning/state.test.ts`, `family/progress.test.ts` updated for 5 questions per subject and grade.
 - Docs: CURRENT_STATUS 3k, KNOWN_ISSUES (KI-071 partly resolved), TASKS, NEXT_STEPS, HANDOVER.
-- Verification: tsc 0; vitest 91/91 (three runs); lint 0 errors; build pass. Not seeded into the dev DB.
+- Verification: tsc 0; vitest 91/91 (three runs); lint 0 errors; build pass. Dev DB after seeding (read-only check): 55 sample questions, 5 per subject and grade, 34 topics, 275 learning-content rows.
 
 ## 2026-11-21: develop branch and branch clean-up (Claude Code, Opus 5.5)
 

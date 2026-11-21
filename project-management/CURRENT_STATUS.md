@@ -34,9 +34,9 @@
 ## 3k. T-403 more sample content (2026-11-21, on `develop`)
 
 - Branch model: work happens on `develop` (owner request); `main` unchanged at `1e361c6`.
-- Sample bank grown from 22 to 55 original questions: 5 per subject and grade (Maths P1 to P6, Science P2 to P6), mixing Easy, Medium and Hard, each with a hint, explanation and 3 tutorial steps. 9 new sample topics (33 in total). Still made up for development, `is_sample = true`, none from JISMO papers.
+- Sample bank grown from 22 to 55 original questions: 5 per subject and grade (Maths P1 to P6, Science P2 to P6), mixing Easy, Medium and Hard, each with a hint, explanation and 3 tutorial steps. 12 new sample topics (34 in total). Still made up for development, `is_sample = true`, none from JISMO papers.
 - Tests updated from 2 to 5 questions per grade and subject. Checks: tsc 0, vitest 91/91 (three runs, no flakes), lint 0 errors, build pass.
-- **Not yet seeded into the development database** (seeding writes data there; waiting for owner approval).
+- Committed as `2c17087`. Seeded into the development database with owner approval: 55 sample questions (5 per subject and grade), 34 topics, 275 learning-content rows; 18 Easy, 22 Medium, 15 Hard.
 
 ## 3j. T-501 parent view of child progress (2026-11-21, branch `task/T-501-parent-dashboard`)
 
