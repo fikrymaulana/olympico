@@ -38,9 +38,10 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 | ID | Task | Status | Notes |
 |---|---|---|---|
 | T-111 | DB test harness: apply migrations to PGlite in Vitest so DB code is tested without Docker | DONE | 2026-11-21. `src/lib/test/db.ts` `createTestDb()`. |
-| T-112 | Choose and set up local PostgreSQL for `npm run dev` (Docker Desktop, Postgres.app or Homebrew) | TODO | Needs owner's machine decision |
+| T-112 | Set up local PostgreSQL for `npm run dev` | BLOCKED | Owner chose Postgres.app (ADR 0007). Waiting for the owner to install it; steps in `docs/LOCAL_DATABASE.md`. |
 | T-113 | Upgrade drizzle-orm/drizzle-kit to versions that emit CHECK constraints | TODO | KI-051 |
-| T-301 | Parent registration, email verification, login, password reset (pages + API) | TODO | Needs T-111 or T-112 |
-| T-302 | Child invitation by email and child password setup | TODO | After T-301 |
+| T-301 | Parent registration, email verification, sign-in, sign-out | DONE (browser test partial) | 2026-11-21, branch `task/T-301-parent-auth`. Service tested on PGlite (17 tests). Database paths need a browser click-through after T-112. Password reset moved out (KI-060). |
+| T-302 | Child invitation by email, child password setup, parental consent | TODO | Next; needs owner approval |
+| T-114 | Merge the stacked task branches into `main` (fast-forward) | TODO | Plan in NEXT_STEPS; needs owner approval |
 
 Later phases: tasks to be broken down when the phase is approved (see MASTER_PLAN.md).

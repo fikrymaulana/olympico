@@ -31,7 +31,7 @@ Do not delete resolved items; mark them.
 | ID | Severity | Status | Issue |
 |---|---|---|---|
 | KI-020 | HIGH | RESOLVED 2026-11-21 (T-104) | `sessionOptions.password` falls back to a hard-coded string when `SESSION_SECRET` is unset. Should fail closed. |
-| KI-021 | MEDIUM | OPEN | CSRF token is generated but never enforced; `csrf` package unused. |
+| KI-021 | MEDIUM | RESOLVED 2026-11-21 (T-301: Server Actions origin check + SameSite=Lax) | CSRF token is generated but never enforced; `csrf` package unused. |
 | KI-022 | MEDIUM | OPEN | `README.md` "Security Features" lists rate limiting, Zod validation, CSP as features. None are implemented. CSP exists only as a commented block in `Caddyfile`. |
 | KI-023 | LOW | RESOLVED 2026-11-21 (T-201 to T-205) | `questions.source_file_path` stores the original PDF path in a table that student-facing queries may read. Must never be exposed to students. |
 
@@ -62,8 +62,14 @@ Do not delete resolved items; mark them.
 | KI-049 | LOW | OPEN | Local `.env` still contains `REDIS_URL` (unused since ADR 0004). User-owned file; remove at will. |
 | KI-050 | MEDIUM | OPEN | Local `.env` lacks `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` (now documented in `.env.example`). Outside Docker, the storage health check will report unhealthy until they are added. User-owned file, not edited. |
 | KI-051 | MEDIUM | OPEN | drizzle-kit 0.22 does not emit CHECK constraints. Six were added to `drizzle/0000_initial_schema.sql` by hand and are not in drizzle's snapshot; future generated migrations will not know about them. Upgrade drizzle-orm/drizzle-kit (0.36+/0.28+ support checks) or keep hand-syncing. |
-| KI-052 | MEDIUM | OPEN | `sessions.token` stores the raw session id; a database leak would allow session hijacking. Store a SHA-256 hash (as done for invitation tokens) when auth is built. |
-| KI-053 | MEDIUM | OPEN | Spec Reconciliation R2/R3 contains agent-proposed defaults (adaptive rules, SM-2 mapping, mastery formula, no DOB, consent revocation, session expiry). Need owner confirmation; items 5 and 8 need legal review. |
+| KI-052 | MEDIUM | RESOLVED 2026-11-21 (T-301: token_hash columns, migrations 0001/0002) | `sessions.token` stores the raw session id; a database leak would allow session hijacking. Store a SHA-256 hash (as done for invitation tokens) when auth is built. |
+| KI-053 | MEDIUM | MOSTLY RESOLVED 2026-11-21 (owner decided algorithms, DOB, consent, expiry; R2 items 7, 11, 13, 14 remain agent proposals; consent lifecycle awaits legal review) | Spec Reconciliation R2/R3 contains agent-proposed defaults (adaptive rules, SM-2 mapping, mastery formula, no DOB, consent revocation, session expiry). Need owner confirmation; items 5 and 8 need legal review. |
 | KI-054 | LOW | OPEN | `practice_sessions.locale` defaults to `en`, which must exist in `locales`; run the seed after migrating. Consider inserting `en` in a migration instead. |
-| KI-055 | LOW | OPEN | Who may create custom mock exams (admins only, or parents/students) is undecided; `exam_papers.created_by` supports any user. |
+| KI-055 | LOW | RESOLVED 2026-11-21 (ADR 0010: admin-only) | Who may create custom mock exams (admins only, or parents/students) is undecided; `exam_papers.created_by` supports any user. |
 | KI-056 | LOW | OPEN | Sample topics (codes `MA-P1-ADD` and so on) are not flagged as samples in the `topics` table, unlike sample questions. Replace or keep them when a real topic list is approved. |
+| KI-057 | HIGH | OPEN | Postgres.app not installed, so no local database: migrations never applied to real PostgreSQL, and the database-backed auth paths were not browser-tested (Delivery Gate 002 R-35 partial). |
+| KI-058 | MEDIUM | OPEN | Registration with an already-registered email shows the same "check your email" result (and emails the owner) instead of the spec's "clear error for duplicate email" (US-1.1.1 #6). Chosen to prevent account enumeration; needs owner confirmation. |
+| KI-059 | MEDIUM | OPEN | Per-IP rate limits only distinguish clients when `TRUST_PROXY=true` behind Caddy. Without it, all clients share one per-IP bucket (safe, but one abuser can block registrations for everyone). Set it in production. |
+| KI-060 | LOW | OPEN | Not in T-301: password reset (US-1.1.3), "remember me" 30-day sessions, sliding session renewal. |
+| KI-061 | LOW | OPEN | Migrations 0001/0002 drop the old plaintext `token` columns. Safe because no persistent database exists yet; once one does, any migration that drops data needs a backup first (`docs/LOCAL_DATABASE.md`). |
+| KI-062 | LOW | OPEN | No scheduled cleanup yet for expired sessions, expired verification tokens and old `rate_limits` rows (`deleteExpiredSessions` exists but nothing calls it). |

@@ -6,12 +6,13 @@
  * Sample content is never seeded when NODE_ENV=production (ADR 0001).
  */
 
-import { db } from './index';
+import { getDb } from './index';
 import { seedReferenceData } from './seeds/reference';
 import { seedSampleContent } from './seeds/sample-content';
 
 async function main() {
   console.log('Seeding reference data...');
+  const db = getDb();
   await seedReferenceData(db);
 
   const isProduction = process.env.NODE_ENV === 'production';

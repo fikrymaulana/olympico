@@ -19,3 +19,4 @@ export * from './adaptive';
 export * from './analytics';
 export * from './ai';
 export * from './admin';
+export * from './security';

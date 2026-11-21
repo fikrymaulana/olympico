@@ -62,7 +62,7 @@ This section is authoritative over the body below. It records how each conflict 
 | Feedback | Per session: `immediate` or `end_of_session`. | Decided (owner); implemented in schema |
 | Difficulty | Question level `easy`/`medium`/`hard`; session mode `easy`/`medium`/`hard`/`adaptive`. The old `challenge` level is removed. | Decided (owner); implemented in schema |
 | Hints, explanations, tutorials | `question_learning_content` rows per question, locale and kind (`hint`, `explanation`, `tutorial_step`), each reviewed before students see it. Usage is recorded per practice item. | Decided (owner); implemented in schema |
-| Exams | `exam_kind` original_paper or custom; timer `countdown`/`untimed`; pause policy `not_allowed`/`limited`/`unlimited` with limits; review mode `score_only`/`answers`/`answers_and_explanations`. Who may create custom exams is still open (admins at minimum). | Decided (owner) except custom-exam authorship; implemented in schema |
+| Exams | `exam_kind` original_paper or custom; timer `countdown`/`untimed`; pause policy `not_allowed`/`limited`/`unlimited` with limits; review mode `score_only`/`answers`/`answers_and_explanations`. Who may create custom exams is still open (admins at minimum). | Decided (owner); custom exams are admin-only in the initial release (ADR 0010); implemented in schema |
 | Content rights | `source_papers` + `content_rights_grants` (scope `internal_review`/`enrolled_students`/`public`) + question `publication_status`. Student-visible = published AND rights scope allows. All JISMO content is internal-only for now (ADR 0002). | Decided (owner); implemented in schema |
 | Original PDFs | PDF location lives only on `source_papers` (admin-only); removed from `questions`. | Decided (owner); implemented in schema |
 | Child accounts | Students exist only through an accepted invitation: `student_profiles.invitation_id` is NOT NULL and unique. No student self-registration endpoint. | Decided (owner); implemented in schema |
@@ -74,22 +74,24 @@ This section is authoritative over the body below. It records how each conflict 
 | # | Finding | Resolution | Status |
 |---|---|---|---|
 | 1 | Consent form version missing | `parental_consent.consent_form_version` NOT NULL | Implemented in schema |
-| 2 | Adaptive algorithm unspecified | See R3.1 | Proposed default (agent) |
-| 3 | SM-2 parameters unspecified | See R3.2 | Proposed default (agent) |
+| 2 | Adaptive algorithm unspecified | Rule-based, configurable (`docs/LEARNING_ALGORITHMS.md` section 1) | Decided (owner), ADR 0008 |
+| 3 | SM-2 parameters unspecified | SM-2-inspired, configurable (`docs/LEARNING_ALGORITHMS.md` section 2) | Decided (owner), ADR 0008 |
 | 4 | Question types mismatch | Types are `single_choice`, `multiple_select`, `numeric`, `short_text`. Picture choices are `single_choice` with `question_choices.image_asset_id`. True/false is a two-option `single_choice`. Matching and click-on-image are not supported in v1. | Implemented in schema; v1 scope is a proposed default (agent) |
-| 5 | No age verification | Do not collect date of birth. Under UU PDP, a child is anyone under 18, so every pupil (P1 to P6) needs parental consent regardless of exact age; DOB adds data without changing the rule. The parent attests to being the parent or guardian. | Proposed default (agent); needs legal confirmation |
-| 6 | Mastery formula undefined | See R3.3 | Proposed default (agent) |
+| 5 | No age verification | Do not collect date of birth. Under UU PDP, a child is anyone under 18, so every pupil (P1 to P6) needs parental consent regardless of exact age; DOB adds data without changing the rule. The parent attests to being the parent or guardian. | Decided (owner): no DOB in the initial release, ADR 0009 |
+| 6 | Mastery formula undefined | Provisional, configurable, not presented as validated (`docs/LEARNING_ALGORITHMS.md` section 3) | Decided (owner), ADR 0008 |
 | 7 | Timer on disconnect | Server time is authoritative: `deadline = started_at + duration + paused time`. The clock keeps running during a disconnect (it is not a pause). On reconnect the server sends remaining seconds. Answers saved before the deadline count. Pauses only through the pause control, within the exam's pause policy. | Proposed default (agent) |
-| 8 | Consent revocation flow | Only the parent who consented (or an admin acting on a written request) revokes. Confirmation step with password re-entry. Child account deactivated immediately; in-progress sessions marked `abandoned`. Personal data deleted after a 30-day grace period unless the parent restores consent; parent receives a confirmation email. | Proposed default (agent); needs legal confirmation of the 30 days |
+| 8 | Consent revocation flow | Only the parent who consented (or an admin acting on a written request) revokes. Confirmation step with password re-entry. Child account deactivated immediately; in-progress sessions marked `abandoned`. Personal data deleted after a 30-day grace period unless the parent restores consent; parent receives a confirmation email. | Decided (owner): documented lifecycle in `docs/SECURITY_AND_PRIVACY.md` 2a, ADR 0009; **pending Indonesian legal review** |
 | 9 | Answer keys via other channels | Rule extended to server actions, RSC props, route handlers, error messages and logs (`docs/API_SPECIFICATION.md`). Add an automated test that renders student views and asserts no answer-key fields are serialised. | Decided rule; test not written yet |
 | 10 | Family invite code | Removed from US-1.2.1. Each invitation has its own single-use token, stored only as a hash (`child_invitations.token_hash`). | Implemented in schema |
 | 11 | Random practice difficulty distribution | Fixed difficulty modes draw only that level. Adaptive mode follows R3.1. If a level has too few published questions, fill from the nearest level and tell the student. | Proposed default (agent) |
-| 12 | Session expiry | Practice sessions expire after 24 hours without activity (`last_activity_at`); answered items are kept and count toward progress. Exam sessions close at the deadline (finding 7). | Proposed default (agent) |
+| 12 | Session expiry | Practice sessions expire after 24 hours without activity (configurable); answered items are kept and count toward progress. Exam sessions close at the deadline (finding 7). | Decided (owner), ADR 0008 |
 | 13 | Error code convention | `DOMAIN_ERROR_TYPE`, upper snake case, e.g. `AUTH_INVALID_CREDENTIALS`, `PRACTICE_SESSION_EXPIRED`. | Proposed default (agent) |
 | 14 | CSP for object storage | Question images are served through an app route on the same origin (which checks publication and rights before streaming from storage), so the CSP stays `img-src 'self'`. | Proposed default (agent) |
 | 15 | COPRA typo | Fixed to COPPA in 6.1. | Done |
 
-### R3. Algorithms (proposed defaults, not confirmed)
+### R3. Algorithms (decided approach, provisional values)
+
+> 2026-11-21: the owner approved rule-based adaptive difficulty, SM-2-inspired scheduling and a provisional mastery formula, all configurable (ADR 0008). The current rules and values are maintained in `docs/LEARNING_ALGORITHMS.md` and `src/lib/learning/config.ts`; the text below is the original proposal, kept for history.
 
 **R3.1 Adaptive difficulty.** Per student, subject and grade, keep a current level (`easy`, `medium`, `hard`), starting at `medium`. After each answer in an adaptive session: 3 correct in a row at this level moves up one level; 2 wrong in a row moves down one level; the streak resets on a level change. The next question is drawn at random from published questions at the current level that the student has not seen in the last 30 days, preferring questions due for spaced review. Stored in `difficulty_adjustments`.
 

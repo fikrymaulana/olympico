@@ -6,7 +6,8 @@ Last reviewed: 2026-11-21.
 
 | Endpoint | Implemented | Verified |
 |---|---|---|
-| `GET /api/health` | Yes (`src/app/api/health/route.ts`) | No. The app does not build. |
+| `GET /api/health` | Yes (`src/app/api/health/route.ts`) | Builds; not run against a live database |
+| Parent registration, email verification, resend link, sign-in, sign-out | Yes, as **Server Actions** in `src/app/(auth)/actions.ts` calling `src/lib/auth/service.ts` (not REST endpoints) | Service: 17 tests on PGlite. Browser: non-database paths only (`anti-slop/gate-002-2026-11-21.md`) |
 | Everything else | No | n/a |
 
 ## Planned API

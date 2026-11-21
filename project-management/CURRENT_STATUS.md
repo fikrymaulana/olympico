@@ -31,6 +31,35 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
+## 3e. Baseline after T-301 (2026-11-21, branch `task/T-301-parent-auth`)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **PASS**, 0 errors |
+| `npx vitest run` | **PASS**, 6 files, 46 tests (17 auth service tests on PGlite; CHECK-drift guard) |
+| `npx next lint` | **PASS**, 0 errors, 10 `no-console` warnings |
+| `npx next build` | **PASS**; routes `/`, `/register`, `/privacy` static; `/signin`, `/verify-email`, `/account`, `/api/health` dynamic |
+| Browser (dev server) | Non-database paths clicked through at desktop and 320px; database paths **not** tested (no Postgres.app). Evidence: `anti-slop/gate-002-2026-11-21.md` |
+| Local PostgreSQL | **Not available.** Postgres.app not installed; port 5432 closed. Only the Homebrew `psql`/`pg_isready` clients exist |
+
+### Schema reconciliation (verified 2026-11-21)
+
+Counted in the schema code and in a database migrated from `drizzle/` (PGlite), before T-301:
+
+| Object | Schema code | Migrated database |
+|---|---|---|
+| Tables | 59 | 59 |
+| Enums | 42 | 42 |
+| CHECK constraints | 6 (declared with `check()`) | 6 (hand-added SQL at the end of `0000_initial_schema.sql`) |
+| Unique indexes | 23 | 23 |
+| Unique column constraints | 8 | 8 |
+| Primary keys | 59 | 59 |
+| Foreign keys | 122 | 122 |
+
+Drift: none. Regenerating from the schema code with drizzle-kit 0.22 reproduces `0000_initial_schema.sql` (everything except the hand-added CHECK block) and an identical snapshot. A test now fails if a `check()` in code is missing from the migration SQL or the database. The earlier "51 tables / 27 enums" figures describe the pre-redesign scaffold.
+
+T-301 added migrations `0001` (rate_limits table, token_hash columns) and `0002` (drop plaintext token columns): now 60 tables.
+
 ## 3d. Baseline after T-111 + T-109 (2026-11-21, branch `task/T-111-T-109-test-db-and-samples`)
 
 | Check | Result |

@@ -38,7 +38,8 @@ export const users = pgTable('users', {
 export const sessions = pgTable('sessions', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  token: text('token').notNull().unique(),
+  // SHA-256 of the secret token; the secret itself is never stored (KI-052).
+  tokenHash: text('token_hash').notNull().unique(),
   userAgent: text('user_agent'),
   ipAddress: text('ip_address'),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
@@ -49,7 +50,8 @@ export const sessions = pgTable('sessions', {
 export const emailVerificationTokens = pgTable('email_verification_tokens', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  token: text('token').notNull().unique(),
+  // SHA-256 of the secret token; the secret itself is never stored (KI-052).
+  tokenHash: text('token_hash').notNull().unique(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
@@ -58,7 +60,8 @@ export const emailVerificationTokens = pgTable('email_verification_tokens', {
 export const passwordResetTokens = pgTable('password_reset_tokens', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  token: text('token').notNull().unique(),
+  // SHA-256 of the secret token; the secret itself is never stored (KI-052).
+  tokenHash: text('token_hash').notNull().unique(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });

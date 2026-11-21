@@ -2,9 +2,21 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: Owner decisions, schema reconciliation, T-301 parent auth (Claude Code, Opus 5.5)
+
+Branch `task/T-301-parent-auth`. Uncommitted pending approval.
+
+- Decisions: `docs/DECISIONS/0007` to `0010`; `docs/LEARNING_ALGORITHMS.md`; `src/lib/learning/config.ts`; consent lifecycle in `docs/SECURITY_AND_PRIVACY.md`; spec Reconciliation statuses updated.
+- Database: `docs/LOCAL_DATABASE.md`; `.gitignore` `backups/`; `db:seed` loads `.env`; lazy `getDb()` in `src/lib/db/index.ts`; CHECK-drift guard test.
+- Schema: `src/lib/db/schema/security.ts` (`rate_limits`); `token_hash` replaces plaintext `token` in sessions, email verification and password reset tokens; migrations `0001_auth_token_hashes_and_rate_limits.sql`, `0002_drop_plaintext_tokens.sql`.
+- Auth: `src/lib/auth/{tokens,rate-limit,validation,service,session}.ts`, `src/lib/email/mailer.ts`, `src/lib/auth/service.test.ts` (17 tests).
+- UI: `src/components/auth/*`, `src/app/(auth)/{actions.ts,register,signin,verify-email}`, `src/app/account`, `src/app/privacy`, home page links. Delivery Gate `anti-slop/gate-002-2026-11-21.md` (R-35 partial).
+- `.env.example`: `MAIL_TRANSPORT`, `TRUST_PROXY`.
+- Verification: tsc 0; vitest 46/46; lint 0 errors; build pass; browser non-database paths only.
+
 ## 2026-11-21: T-111 test database and T-109 sample content (Claude Code, Opus 5.5)
 
-Branch `task/T-111-T-109-test-db-and-samples`. Uncommitted pending approval.
+Branch `task/T-111-T-109-test-db-and-samples`. Committed as `cfaf1a6`.
 
 - New `src/lib/test/db.ts` (PGlite harness) and `src/lib/test/db.test.ts`.
 - New `src/lib/db/types.ts`, `src/lib/db/seeds/reference.ts`, `src/lib/db/seeds/sample-content.ts`, `src/lib/db/seeds/seeds.test.ts`; `src/lib/db/seed.ts` now calls the seeders.

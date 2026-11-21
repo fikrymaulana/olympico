@@ -4,9 +4,21 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-111 + T-109 (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, owner decisions + T-301 parent auth (Claude Code, Opus 5.5, same session)
 
-- Branch `task/T-111-T-109-test-db-and-samples` (from `task/T-201-schema-reconciliation`). Changes **uncommitted** until the owner approves a commit.
+- Owner decisions recorded: ADR 0007 to 0010, `docs/LEARNING_ALGORITHMS.md` (+ `src/lib/learning/config.ts`), consent lifecycle in `docs/SECURITY_AND_PRIVACY.md` 2a (legal review pending), spec Reconciliation statuses.
+- Local DB guide: `docs/LOCAL_DATABASE.md`. Postgres.app is **not installed**; do not run `db:migrate` until connectivity is verified. Never use `db:push` (skips hand-added CHECKs).
+- Schema reconciled (CURRENT_STATUS 3e); CHECK-drift guard test added.
+- T-301 on branch `task/T-301-parent-auth`, **uncommitted**: migrations 0001/0002 (rate_limits, token hashes), lazy `getDb()`, `src/lib/auth/{tokens,rate-limit,validation,service,session}.ts`, `src/lib/email/mailer.ts`, pages under `src/app/(auth)`, `/account`, `/privacy`, home links. 17 service tests.
+- Browser: only non-database paths verified. Gate 002 R-35 partial. After Postgres.app: migrate, seed, register (link appears in the dev server log with MAIL_TRANSPORT=console), verify, sign in, account, sign out; update gate 002.
+- Branch integration plan in NEXT_STEPS (fast-forward only). Nothing merged; `refs/original` kept.
+- Next: T-302 child invitations (after approvals).
+
+---
+
+## Earlier: 2026-11-21, T-111 + T-109 (Claude Code, Opus 5.5, same session)
+
+- Branch `task/T-111-T-109-test-db-and-samples` (from `task/T-201-schema-reconciliation`). Committed as `cfaf1a6`.
 - T-111: `createTestDb()` (`src/lib/test/db.ts`) runs PGlite and applies `drizzle/` migrations; `@electric-sql/pglite@^0.2.17` added as a dev dependency. `Database` type in `src/lib/db/types.ts` lets code run on either driver.
 - T-109: `src/lib/db/seeds/reference.ts` (reference data) and `src/lib/db/seeds/sample-content.ts` (22 original sample questions with hints, explanations, tutorial steps, sample topics; deterministic UUID v5 ids; idempotent). `seed.ts` now calls both; samples skipped in production or with `SEED_SAMPLES=false`.
 - Tests: 28/28 (5 files). Seed tests run against the migrated schema in PGlite.

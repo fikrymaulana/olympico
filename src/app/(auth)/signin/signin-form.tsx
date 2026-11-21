@@ -1,0 +1,51 @@
+'use client';
+
+import { useFormState } from 'react-dom';
+import { Field, FormAlert, SubmitButton, initialFormState, type FormState } from '@/components/auth/form-parts';
+import { resendAction, signInAction } from '../actions';
+
+function ResendLink({ email }: { email: string }) {
+  const [state, formAction] = useFormState(resendAction, initialFormState);
+  if (state.status === 'success') {
+    return (
+      <p role="status" className="text-base">
+        If that address belongs to an unconfirmed account, a new link is on its way. It works for 24 hours.
+      </p>
+    );
+  }
+  return (
+    <form action={formAction} className="flex flex-col gap-2">
+      <input type="hidden" name="email" value={email} />
+      {state.status === 'error' && (
+        <p role="alert" className="text-sm text-wrong">
+          {state.message}
+        </p>
+      )}
+      <button type="submit" className="piece-press min-h-[44px] self-start px-4 py-2 text-base font-medium">
+        Send a new link
+      </button>
+    </form>
+  );
+}
+
+export function SignInForm({ signedOut }: { signedOut: boolean }) {
+  const [state, formAction] = useFormState<FormState, FormData>(signInAction, initialFormState);
+  const needsVerification = state.values?.unverified === 'true';
+
+  return (
+    <div className="flex flex-col gap-5">
+      {signedOut && state.status === 'idle' && (
+        <p role="status" className="rounded-field border-2 border-correct bg-correct-tint px-4 py-3 text-base text-correct">
+          You are signed out.
+        </p>
+      )}
+      <form action={formAction} noValidate className="flex flex-col gap-5">
+        <FormAlert state={state} />
+        <Field label="Email address" name="email" type="email" autoComplete="email" error={state.fields?.email} defaultValue={state.values?.email} />
+        <Field label="Password" name="password" type="password" autoComplete="current-password" error={state.fields?.password} />
+        <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
+      </form>
+      {needsVerification && state.values?.email && <ResendLink email={state.values.email} />}
+    </div>
+  );
+}

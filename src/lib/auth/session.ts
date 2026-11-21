@@ -1,146 +1,84 @@
 /**
- * Session Authentication
- * 
- * Secure session-based authentication using iron-session.
- * Implements CSRF protection and secure cookie handling.
+ * Session cookie handling for Next.js (server only).
+ *
+ * The cookie holds only a random session token, sealed with iron-session
+ * using SESSION_SECRET (fails closed if missing or weak, KI-020). The
+ * database keeps only the token's hash (KI-052). Cookie: httpOnly,
+ * SameSite=Lax, Secure in production, 7-day lifetime.
+ *
+ * CSRF: state changes go through Server Actions, which Next.js only accepts
+ * when the Origin header matches the host; SameSite=Lax adds a second layer.
  */
 
-import { getIronSession, SessionOptions, IronSession } from 'iron-session';
-import { cookies } from 'next/headers';
-import { db } from '../db';
-import { sessions, users } from '../db/schema';
-import { eq } from 'drizzle-orm';
-import { randomBytes } from 'crypto';
+import 'server-only';
+import { getIronSession, type SessionOptions } from 'iron-session';
+import { cookies, headers } from 'next/headers';
+import { getDb } from '../db';
+import { createMailerFromEnv } from '../email/mailer';
 import { getSessionSecret } from './config';
+import {
+  createSession,
+  getSessionUser,
+  revokeSession,
+  SESSION_TTL_DAYS,
+  type AuthContext,
+  type RequestMeta,
+  type SessionUser,
+} from './service';
 
-// Session interface
-export interface SessionData {
-  userId: string;
-  email: string;
-  role: string;
-  firstName: string;
-  lastName: string;
-  sessionId: string;
-  csrfToken: string;
-}
+export { hashPassword, verifyPassword } from './password';
 
-// Default session data
-const defaultSession: SessionData = {
-  userId: '',
-  email: '',
-  role: '',
-  firstName: '',
-  lastName: '',
-  sessionId: '',
-  csrfToken: '',
-};
+type CookieData = { token?: string };
 
-// Session configuration. Built per call so a missing secret fails at use,
-// not at import (keeps `next build` working without runtime secrets).
 export const getSessionOptions = (): SessionOptions => ({
   password: getSessionSecret(),
   cookieName: 'jismo_session',
+  ttl: SESSION_TTL_DAYS * 24 * 60 * 60,
   cookieOptions: {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 7, // 1 week
     path: '/',
   },
 });
 
-// Get current session
-export async function getSession(): Promise<IronSession<SessionData>> {
-  const cookieStore = await cookies();
-  return getIronSession<SessionData>(cookieStore, getSessionOptions());
+export function getAuthContext(): AuthContext {
+  return {
+    db: getDb(),
+    mailer: createMailerFromEnv(),
+    appUrl: process.env.APP_URL || 'http://localhost:3000',
+  };
 }
 
-// Create session for user
-export async function createSession(userId: string): Promise<string> {
-  const session = await getSession();
-  const sessionId = randomBytes(32).toString('hex');
-  const csrfToken = randomBytes(32).toString('hex');
-  
-  // Get user data
-  const user = await db.query.users.findFirst({
-    where: eq(users.id, userId),
-  });
-  
-  if (!user) {
-    throw new Error('User not found');
-  }
-  
-  // Create session record in database
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + 7); // 7 days
-  
-  await db.insert(sessions).values({
-    userId,
-    token: sessionId,
-    expiresAt,
-  });
-  
-  // Set session cookie
-  session.userId = userId;
-  session.email = user.email;
-  session.role = user.role;
-  session.firstName = user.firstName;
-  session.lastName = user.lastName;
-  session.sessionId = sessionId;
-  session.csrfToken = csrfToken;
-  
+/**
+ * Client address for rate limiting. Behind the Caddy proxy set TRUST_PROXY=true
+ * so the forwarded address is used; otherwise all requests share one key,
+ * which is the safe default (a client cannot spoof its way past the limit).
+ */
+export function getRequestMeta(): RequestMeta {
+  const h = headers();
+  const forwarded = process.env.TRUST_PROXY === 'true' ? h.get('x-forwarded-for')?.split(',')[0]?.trim() : undefined;
+  return { ip: forwarded || 'direct', userAgent: h.get('user-agent') ?? undefined };
+}
+
+async function getCookieSession() {
+  return getIronSession<CookieData>(cookies(), getSessionOptions());
+}
+
+export async function startSession(userId: string): Promise<void> {
+  const { token } = await createSession(getAuthContext(), userId, getRequestMeta());
+  const session = await getCookieSession();
+  session.token = token;
   await session.save();
-  
-  return sessionId;
 }
 
-// Destroy session
-export async function destroySession(): Promise<void> {
-  const session = await getSession();
-  
-  // Delete session from database
-  if (session.sessionId) {
-    await db.delete(sessions).where(eq(sessions.token, session.sessionId));
-  }
-  
-  // Clear session cookie
+export async function getCurrentUser(): Promise<SessionUser | null> {
+  const session = await getCookieSession();
+  return getSessionUser(getAuthContext(), session.token);
+}
+
+export async function endSession(): Promise<void> {
+  const session = await getCookieSession();
+  await revokeSession(getAuthContext(), session.token);
   session.destroy();
 }
-
-// Validate session
-export async function validateSession(): Promise<SessionData | null> {
-  const session = await getSession();
-  
-  if (!session.sessionId) {
-    return null;
-  }
-  
-  // Check if session exists in database
-  const dbSession = await db.query.sessions.findFirst({
-    where: eq(sessions.token, session.sessionId),
-  });
-  
-  if (!dbSession || dbSession.expiresAt < new Date()) {
-    await destroySession();
-    return null;
-  }
-  
-  return session;
-}
-
-// Generate CSRF token
-export function generateCsrfToken(): string {
-  return randomBytes(32).toString('hex');
-}
-
-// Validate CSRF token
-export function validateCsrfToken(token: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    getSession().then((session) => {
-      resolve(session.csrfToken === token);
-    });
-  });
-}
-
-// Password hashing utilities (argon2id, ADR 0003)
-export { hashPassword, verifyPassword } from './password';

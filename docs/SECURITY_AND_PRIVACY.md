@@ -2,20 +2,22 @@
 
 Last reviewed: 2026-11-21. This is an engineering document, not legal advice. Legal review is required before launch.
 
-## 1. Implemented vs planned
+## 1. Implemented vs planned (updated 2026-11-21, T-301)
 
-| Control | State on 2026-11-21 |
+| Control | State |
 |---|---|
-| Password hashing | Helper exists (bcrypt, cost 12) in `src/lib/auth/session.ts`; unused. Native module not built in recovery install. |
-| Sessions | iron-session cookie + DB session row helpers exist; unused. Falls back to a hard-coded secret if `SESSION_SECRET` is missing (KI-020). |
-| CSRF | Token generated, never enforced (KI-021). |
-| Rate limiting | Not implemented. |
-| Input validation (Zod) | Not implemented. |
-| Security headers | Set in `next.config.js` (X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy). |
+| Password hashing | **Implemented.** argon2id, OWASP parameters (`src/lib/auth/password.ts`). |
+| Sessions | **Implemented.** Random 256-bit token in an iron-session cookie (httpOnly, SameSite=Lax, Secure in production, 7 days). Database stores only the SHA-256 hash (`sessions.token_hash`). Sign-out deletes the row. |
+| Session secret | **Implemented.** Fails closed if `SESSION_SECRET` is missing or under 32 characters. |
+| Email verification | **Implemented.** Single-use 24-hour link; token stored as a hash; confirmation needs a button press so link scanners cannot use it. |
+| Account enumeration | **Mitigated.** Registration and "resend link" answer the same way for known and unknown emails; sign-in uses one error for wrong password and unknown email, with a dummy hash to equalise timing. |
+| Rate limiting | **Implemented in PostgreSQL** (`rate_limits`): register 5/hour per IP, sign-in 5/minute per email and 20/minute per IP, resend 3/hour per email, verify 20/hour per IP. Per-IP limits need `TRUST_PROXY=true` behind Caddy. |
+| CSRF | **Implemented** through Next.js Server Actions (Origin must match Host) plus SameSite=Lax cookies. |
+| Input validation | **Implemented** with Zod for auth forms (`src/lib/auth/validation.ts`). |
+| Error handling | **Implemented.** Users see generic messages; logs record error name and code only, never emails, names or form values. |
+| Security headers | Set in `next.config.js` (X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy). |
 | CSP | Only a commented block in `Caddyfile`. Not active. |
-| Object storage privacy | Buckets intended private with presigned URLs; unverified. |
-
-The README "Security Features" list describes intent, not current state.
+| Password reset, remember-me | Not implemented (outside T-301). |
 
 ## 2. Accounts and children
 
@@ -23,7 +25,32 @@ The README "Security Features" list describes intent, not current state.
 - Children cannot self-register. A child account exists only after a parent invites the child's email and the child accepts and sets a password.
 - The parent is the consenting adult for the child's data. Record consent per purpose with a consent-form version (KI-030).
 - Collect the minimum about children: name or display name, email used for the invitation, grade, learning activity. No photos, no location, no free-text profile.
-- Decide whether date of birth is collected; if it is, justify it (age-appropriate consent) and protect it.
+- No date of birth is collected in the initial release (ADR 0009, data minimisation). Every pupil in P1 to P6 is treated as a child needing parental consent.
+
+## 2a. Consent lifecycle (ADR 0009)
+
+> **Needs professional Indonesian legal review before launch.** This is an engineering design, not legal advice, and the platform does not claim compliance with UU PDP or any other law until that review is done. Periods marked [LEGAL] are placeholders.
+
+Implementation status (2026-11-21): **designed, not implemented** (it ships with child invitations, T-302, and a later withdrawal task). Supporting columns exist: `parental_consent.status` (`pending`, `granted`, `revoked`), `granted_at`, `revoked_at`, `consent_form_version`.
+
+**States:** pending (invited, no consent) → granted (child can use the app) → withdrawn (`revoked`) → either restored by the parent during the grace period or deleted at its end.
+
+**Granting:** the parent who sent the invitation gives consent per purpose (data collection, learning analytics, progress reports), recorded with the exact form version, time, IP and user agent. The child cannot sign in before consent is granted.
+
+**Who can withdraw:** the consenting parent, from the parent dashboard, after re-entering their password. An admin may record a withdrawal received in writing.
+
+**Effect of withdrawal**
+
+| Area | What happens |
+|---|---|
+| Active sessions | All of the child's sign-in sessions are deleted at once, so the child is signed out everywhere. In-progress practice and exam sessions are marked `abandoned`. |
+| Child account access | The child account is disabled (`users.is_active = false`). Sign-in shows a neutral message asking the child to talk to their parent. |
+| Personal data | Kept unchanged but inaccessible for a grace period of 30 days [LEGAL] so an accidental withdrawal can be undone. At the end, the child's account, profile and identifying data are deleted. |
+| Learning history | Deleted with the personal data at the end of the grace period. Only anonymised aggregates with no link to the child (for example, how often a question is answered correctly) may remain. |
+| Deletion requests | A parent can ask for immediate deletion instead of waiting out the grace period. It is completed within [LEGAL] days and confirmed by email. |
+| Legally required retention | The consent and withdrawal records themselves (who, when, which form version) and security audit logs are kept as evidence for a period set by legal review [LEGAL], with no learning data attached. |
+
+**Restoring:** during the grace period the parent can grant consent again, which re-enables the account with its history intact.
 
 ## 3. Indonesia-first privacy considerations
 

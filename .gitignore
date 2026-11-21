@@ -52,3 +52,6 @@ next-env.d.ts
 
 # Source papers (publication rights unknown; keep local)
 JISMO/
+
+# Local database dumps (docs/LOCAL_DATABASE.md)
+backups/

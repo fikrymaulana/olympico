@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { SampleQuestion } from '@/components/sample-question';
 
 export default function Home() {
@@ -31,13 +32,20 @@ export default function Home() {
               </li>
             </ul>
 
-            <div className="mt-10 max-w-xl rounded-card border-2 border-dashed border-ink px-5 py-4">
-              <h2 className="text-xl">Sign-up isn&apos;t open yet</h2>
-              <p className="mt-1 text-base leading-relaxed text-ink-soft">
-                Parent accounts and child invitations are being built now. Until then, there is no
-                sign-up or sign-in on this site.
-              </p>
+            <div className="mt-10 flex max-w-xl flex-col gap-4 sm:flex-row sm:items-center">
+              <Link
+                href="/register"
+                className="piece-press inline-flex min-h-[52px] items-center justify-center bg-tangerine px-5 text-lg font-medium text-ink"
+              >
+                Create a parent account
+              </Link>
+              <Link href="/signin" className="inline-flex min-h-[44px] items-center text-lg font-medium underline decoration-2 underline-offset-4">
+                Sign in
+              </Link>
             </div>
+            <p className="mt-3 max-w-xl text-base text-ink-soft">
+              Parents sign up first. Inviting children is the next feature being built.
+            </p>
           </div>
 
           <SampleQuestion />
