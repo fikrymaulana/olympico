@@ -12,7 +12,7 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| T-101 | `git init` olympico; confirm `.gitignore` (exclude `JISMO/` PDFs, `.env`, `node_modules`, `.next`); first commit of current state as-is | DONE | 2026-11-21, commit `fccda64`, approved by user. KI-001. |
+| T-101 | `git init` olympico; confirm `.gitignore` (exclude `JISMO/` PDFs, `.env`, `node_modules`, `.next`); first commit of current state as-is | DONE | 2026-11-21, commit `31ef663`, approved by user. KI-001. |
 | T-102 | Back up `jismo-paper-importer/data/jismo.db` and `output/` to a location outside both repos | CANCELLED | 2026-11-21: user said do not work on the importer (ADR 0001). KI-002 stays open, user-owned. |
 | T-103 | Fix build blockers without behavior change: `drizzle-zod` dependency decision, drizzle 0.31 index/primaryKey syntax, minio typing, ESLint plugin, vitest/test setup typing | DONE | 2026-11-21, branch `task/T-103-compile-baseline`. KI-010 to KI-014 resolved. |
 | T-104 | Fail closed on missing `SESSION_SECRET`; align env var names with `.env.example` | DONE | 2026-11-21. `src/lib/auth/config.ts` + 4 tests. KI-017, KI-020 resolved. |

@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: Commit messages rewritten (owner request)
+
+All commits on every branch were rewritten with `git filter-branch --msg-filter` to remove `Co-Authored-By` trailers. File contents are unchanged (tree hashes verified identical); commit IDs changed. Old to new: `fccda64`->`31ef663`, `d061476`->`c3344dd`, `38f2267`->`4b63d4f`, `f27eadc`->`bdb5b7d`, `fc183c5`->`a7be90f`, `b656048`->`d1e0de1`. IDs elsewhere in these docs were updated. Backup refs remain under `refs/original/` until deleted.
+
 ## 2026-11-21: T-201 to T-205 spec and schema reconciliation (Claude Code, Opus 5.5)
 
 Branch `task/T-201-schema-reconciliation`. Uncommitted pending approval.
@@ -15,7 +19,7 @@ Branch `task/T-201-schema-reconciliation`. Uncommitted pending approval.
 
 ## 2026-11-21: T-104 config hardening, T-110 design tokens (Claude Code, Opus 5.5)
 
-Branch `task/T-104-T-110-config-and-tokens`. Committed as `f27eadc`.
+Branch `task/T-104-T-110-config-and-tokens`. Committed as `bdb5b7d`.
 
 - New `src/lib/auth/config.ts` + `config.test.ts` (4 tests); `src/lib/auth/session.ts` uses `getSessionOptions()`; no hard-coded secret fallback.
 - `.env.example`: `DATABASE_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY` documented; `docker-compose.dev.yml` requires `SESSION_SECRET` and `CSRF_SECRET`.
@@ -27,7 +31,7 @@ Branch `task/T-104-T-110-config-and-tokens`. Committed as `f27eadc`.
 
 ## 2026-11-21: T-103, T-106, T-107 compile baseline (Claude Code, Opus 5.5)
 
-Branch `task/T-103-compile-baseline`. Committed as `38f2267`.
+Branch `task/T-103-compile-baseline`. Committed as `4b63d4f`.
 
 - `src/lib/db/schema/{academic,adaptive,admin,ai,analytics,exams,questions,quiz}.ts`: `table.index()`/`table.primaryKey()` to `index()`/`primaryKey()` from `drizzle-orm/pg-core` (same index names and columns).
 - `src/lib/db/seed.ts`: grade data `as const` for the enum type.
@@ -43,11 +47,11 @@ Branch `task/T-103-compile-baseline`. Committed as `38f2267`.
 
 ## 2026-11-21: Owner decisions, git init, design proposal (Claude Code, Opus 5.5)
 
-- `git init` (branch `main`); `JISMO/` added to `.gitignore`; first commit `fccda64` of the recovered state, approved by the owner. Not pushed (no remote).
+- `git init` (branch `main`); `JISMO/` added to `.gitignore`; first commit `31ef663` of the recovered state, approved by the owner. Not pushed (no remote).
 - Added ADRs 0001 to 0006 in `docs/DECISIONS/` (importer out of scope with dummy data, content internal-only, argon2id, PostgreSQL instead of Redis, Science P2 to P6, Anti-Slop DURING) and updated the ADR index.
 - `DESIGN.md`: Anti-Slop mode set to DURING; section 3 holds the "Cut-Paper Workbook" direction, approved by the owner later the same day and logged in section 6. Palette contrast computed with a WCAG script. Added T-110 (apply tokens).
 - Updated `TASKS.md` (T-101 done, T-102 cancelled, T-106 to T-109 added), `KNOWN_ISSUES.md` (KI-001 resolved), `NEXT_STEPS.md`, `CURRENT_STATUS.md`, `HANDOVER.md`.
-- No application code changed. Committed as `d061476` on `task/T-103-compile-baseline`.
+- No application code changed. Committed as `c3344dd` on `task/T-103-compile-baseline`.
 
 ---
 

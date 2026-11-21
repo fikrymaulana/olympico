@@ -6,7 +6,7 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ## Latest: 2026-11-21, T-201 to T-205 schema reconciliation (Claude Code, Opus 5.5, same session)
 
-- `f27eadc` committed T-104/T-110. New branch `task/T-201-schema-reconciliation`; its changes are **uncommitted**.
+- `bdb5b7d` committed T-104/T-110. New branch `task/T-201-schema-reconciliation`; its changes are **uncommitted**.
 - Spec: "Reconciliation" section at the top of `docs/PRODUCT_SPECIFICATION.md` is authoritative. It separates owner decisions from **agent-proposed defaults** (R2/R3), which still need confirmation (KI-053). Do not present proposed defaults as decisions.
 - Schema redesigned (see `docs/DATABASE_SCHEMA.md` summary): new `i18n.ts`, `content.ts`, `billing.ts`, `practice.ts` (replaces `quiz.ts`); reworked `questions.ts`, `families.ts`, `academic.ts`, `exams.ts`; unique indexes fixed everywhere. `schema/index.ts` is now plain re-exports; `db/index.ts` imports it as a namespace so relations work.
 - Migration `drizzle/0000_initial_schema.sql`: CHECK constraints appended by hand (drizzle-kit 0.22 drops them, KI-051). Verified by applying it in PGlite from a scratch folder (script not in repo; see CURRENT_STATUS 3c for what was checked).
@@ -19,7 +19,7 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ## Earlier: 2026-11-21, T-104 + T-110 (Claude Code, Opus 5.5, same session)
 
-- `38f2267` committed T-103/T-106/T-107 on `task/T-103-compile-baseline`. New branch `task/T-104-T-110-config-and-tokens` from it; committed as `f27eadc`.
+- `4b63d4f` committed T-103/T-106/T-107 on `task/T-103-compile-baseline`. New branch `task/T-104-T-110-config-and-tokens` from it; committed as `bdb5b7d`.
 - T-104: `src/lib/auth/config.ts` `getSessionSecret()` throws if `SESSION_SECRET` is missing or under 32 chars; `session.ts` uses `getSessionOptions()` (built per call so `next build` needs no secret). `.env.example` now lists `DATABASE_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`. Dev compose requires the secrets.
 - T-110: Cut-Paper Workbook tokens in `tailwind.config.ts`, base/components in `globals.css` (`.piece`, `.piece-press`, `.subject-tab`, `.highlight`, focus ring, pointer cursors, reduced motion), Fredoka + Lexend in `layout.tsx`. Home page rebuilt; new client component `src/components/sample-question.tsx` (made-up question). Dead Login/Register links removed.
 - Anti-Slop DURING: Delivery Gate PASS, evidence in `anti-slop/gate-001-2026-11-21.md`.
@@ -31,7 +31,7 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ## Earlier: 2026-11-21, T-103 + T-106 + T-107 (Claude Code, Opus 5.5, same session)
 
-- Branch `task/T-103-compile-baseline` (from `main`). Commit `d061476` holds the decision docs; the code changes below were committed as `38f2267`.
+- Branch `task/T-103-compile-baseline` (from `main`). Commit `c3344dd` holds the decision docs; the code changes below were committed as `4b63d4f`.
 - Typecheck, unit tests (8/8), lint (0 errors) and build now pass. Results in `CURRENT_STATUS.md` section 3a.
 - Changes: drizzle 0.31 `index()`/`primaryKey()` syntax in 8 schema files; `drizzle-zod@0.5.1` added; `vite@^5.4.0` dev dep to dedupe Vite for Vitest; minio typings fixed (`CopyConditions` import, `ListedObject` type); ESLint plugin registered; test setup guards browser-only mocks; seed grade data `as const`.
 - argon2id: new `src/lib/auth/password.ts` (OWASP params 19 MiB, t=2, p=1) with tests; `session.ts` re-exports it; bcrypt removed.
@@ -46,7 +46,7 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 - Owner answered the open questions; all recorded as ADRs 0001 to 0006 (see `NEXT_STEPS.md` table).
 - **Important scope rule:** do not touch `../jismo-paper-importer` or its data. Use dummy data in the web app (ADR 0001).
-- olympico is now a git repo: `main`, first commit `fccda64` (state as recovered, `JISMO/` excluded). Doc updates after that commit were committed as `d061476`.
+- olympico is now a git repo: `main`, first commit `31ef663` (state as recovered, `JISMO/` excluded). Doc updates after that commit were committed as `c3344dd`.
 - `DESIGN.md` section 3: "Cut-Paper Workbook" direction, **approved by the owner 2026-11-21** (logged in section 6). Logo, mascot and dark mode remain open.
 - No application code changed. Next recommended task: T-103 + T-106 + T-107 (compile on the decided stack). Needs approval.
 

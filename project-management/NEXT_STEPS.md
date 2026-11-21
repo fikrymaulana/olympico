@@ -25,7 +25,7 @@ Then: T-301 parent registration and login, T-302 child invitations.
 
 | Question | Answer | Recorded in |
 |---|---|---|
-| Git init and first commit | Yes, exclude `JISMO/` | `fccda64`, KI-001 resolved |
+| Git init and first commit | Yes, exclude `JISMO/` | `31ef663`, KI-001 resolved |
 | Importer data backup | Don't work on the importer; use dummy data | ADR 0001 |
 | Publication rights | Unknown; internal only | ADR 0002 |
 | Password hashing | argon2id | ADR 0003 |

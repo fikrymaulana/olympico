@@ -11,13 +11,13 @@
 |---|---|
 | Importer (`../jismo-paper-importer`) | **Working.** 534/534 tests pass. Git clean on `main` at `e74d016` (2026-09-12). |
 | Importer data (`data/jismo.db`, `output/`) | Present. **Not in git** (gitignored). No backup known. |
-| New app (`olympico`) | **Scaffold only.** Builds, typechecks, lints and tests clean as of 2026-11-21 (T-103), on branch `task/T-103-compile-baseline`. Git initialized 2026-11-21 (`main`, first commit `fccda64`, no remote). No migrations. No UI beyond a placeholder home page. |
+| New app (`olympico`) | **Scaffold only.** Builds, typechecks, lints and tests clean as of 2026-11-21 (T-103), on branch `task/T-103-compile-baseline`. Git initialized 2026-11-21 (`main`, first commit `31ef663`, no remote). No migrations. No UI beyond a placeholder home page. |
 | PostgreSQL | First migration exists (`drizzle/0000_initial_schema.sql`), verified in PGlite only. No persistent database anywhere. Docker is not installed on this machine. |
 | Handover docs | Created in this session (see CHANGELOG). |
 
 ## 2. olympico: verified facts
 
-- **Git:** initialized 2026-11-21 after recovery (`fccda64`, `JISMO/` excluded). Before that it was not a repository, so there is no earlier history. Every file is dated 2026-11-21 between 11:39 and 12:46, which suggests the previous agent generated the whole scaffold in a single session on that day.
+- **Git:** initialized 2026-11-21 after recovery (`31ef663`, `JISMO/` excluded). Before that it was not a repository, so there is no earlier history. Every file is dated 2026-11-21 between 11:39 and 12:46, which suggests the previous agent generated the whole scaffold in a single session on that day.
 - **Implemented code** (all under `src/`):
   - `app/page.tsx`: static placeholder with links to `/login` and `/register`. **Both routes do not exist** (404).
   - `app/layout.tsx`, `app/globals.css`: root layout, Inter font, Tailwind.
