@@ -4,9 +4,20 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-201 to T-205 schema reconciliation (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-111 + T-109 (Claude Code, Opus 5.5, same session)
 
-- `bdb5b7d` committed T-104/T-110. New branch `task/T-201-schema-reconciliation`; its changes are **uncommitted**.
+- Branch `task/T-111-T-109-test-db-and-samples` (from `task/T-201-schema-reconciliation`). Changes **uncommitted** until the owner approves a commit.
+- T-111: `createTestDb()` (`src/lib/test/db.ts`) runs PGlite and applies `drizzle/` migrations; `@electric-sql/pglite@^0.2.17` added as a dev dependency. `Database` type in `src/lib/db/types.ts` lets code run on either driver.
+- T-109: `src/lib/db/seeds/reference.ts` (reference data) and `src/lib/db/seeds/sample-content.ts` (22 original sample questions with hints, explanations, tutorial steps, sample topics; deterministic UUID v5 ids; idempotent). `seed.ts` now calls both; samples skipped in production or with `SEED_SAMPLES=false`.
+- Tests: 28/28 (5 files). Seed tests run against the migrated schema in PGlite.
+- Commit messages: no `Co-Authored-By` trailers; short subject plus plain bullets (`docs/DEVELOPMENT_WORKFLOW.md`). History was rewritten once on 2026-11-21 to remove trailers; `refs/original/` holds the pre-rewrite backup.
+- Next: T-301 parent registration and sign-in; owner to pick a local database option (T-112).
+
+---
+
+## Earlier: 2026-11-21, T-201 to T-205 schema reconciliation (Claude Code, Opus 5.5, same session)
+
+- `bdb5b7d` committed T-104/T-110. New branch `task/T-201-schema-reconciliation`; committed as `a7be90f`.
 - Spec: "Reconciliation" section at the top of `docs/PRODUCT_SPECIFICATION.md` is authoritative. It separates owner decisions from **agent-proposed defaults** (R2/R3), which still need confirmation (KI-053). Do not present proposed defaults as decisions.
 - Schema redesigned (see `docs/DATABASE_SCHEMA.md` summary): new `i18n.ts`, `content.ts`, `billing.ts`, `practice.ts` (replaces `quiz.ts`); reworked `questions.ts`, `families.ts`, `academic.ts`, `exams.ts`; unique indexes fixed everywhere. `schema/index.ts` is now plain re-exports; `db/index.ts` imports it as a namespace so relations work.
 - Migration `drizzle/0000_initial_schema.sql`: CHECK constraints appended by hand (drizzle-kit 0.22 drops them, KI-051). Verified by applying it in PGlite from a scratch folder (script not in repo; see CURRENT_STATUS 3c for what was checked).

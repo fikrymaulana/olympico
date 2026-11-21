@@ -21,7 +21,7 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 | T-107 | Remove Redis (client, health check, compose services, env vars) | DONE | 2026-11-21. Local `.env` still has `REDIS_URL` (unused; user's file, not edited). |
 | T-108 | Approve visual direction and record it in `DESIGN.md` | DONE | "Cut-Paper Workbook" approved by owner 2026-11-21. |
 | T-110 | Replace placeholder Tailwind tokens, fonts and `globals.css` with the approved direction (tokens only, no new pages) | DONE | 2026-11-21. Home page restyled with a working sample question; dead Login/Register links removed. Gate PASS: `anti-slop/gate-001-2026-11-21.md`. |
-| T-109 | Dummy seed content: original placeholder questions for Maths P1-P6 and Science P2-P6, marked as sample | TODO | ADR 0001, 0005. Not copied from JISMO papers. |
+| T-109 | Dummy seed content: original placeholder questions for Maths P1-P6 and Science P2-P6, marked as sample | DONE | 2026-11-21. 22 original questions (2 per subject-grade) with hint, explanation, tutorial steps and a topic each; `src/lib/db/seeds/sample-content.ts`. |
 
 ## Phase 2: Requirements and schema reconciliation
 
@@ -37,7 +37,7 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| T-111 | DB test harness: apply migrations to PGlite in Vitest so DB code is tested without Docker | TODO | Recommended next with T-109 |
+| T-111 | DB test harness: apply migrations to PGlite in Vitest so DB code is tested without Docker | DONE | 2026-11-21. `src/lib/test/db.ts` `createTestDb()`. |
 | T-112 | Choose and set up local PostgreSQL for `npm run dev` (Docker Desktop, Postgres.app or Homebrew) | TODO | Needs owner's machine decision |
 | T-113 | Upgrade drizzle-orm/drizzle-kit to versions that emit CHECK constraints | TODO | KI-051 |
 | T-301 | Parent registration, email verification, login, password reset (pages + API) | TODO | Needs T-111 or T-112 |

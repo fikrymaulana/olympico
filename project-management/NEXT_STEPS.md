@@ -4,7 +4,7 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. **Approve committing** T-201 to T-205 on branch `task/T-201-schema-reconciliation`.
+1. **Approve committing** T-111 and T-109 on branch `task/T-111-T-109-test-db-and-samples`.
 2. **Confirm or change the proposed defaults** in `docs/PRODUCT_SPECIFICATION.md` > Reconciliation R2 and R3 (adaptive rules, SM-2 mapping, mastery formula, no date of birth, consent revocation, 24-hour practice expiry). Items 5 and 8 also need legal review (KI-053).
 3. **Who may create custom mock exams?** Admins only, or parents too (KI-055).
 4. **Local database:** how do you want PostgreSQL on this Mac for `npm run dev`? Docker Desktop, Postgres.app, or Homebrew (T-112).
@@ -12,14 +12,18 @@ Updated 2026-11-21 (after owner answers).
 
 ## Recommended next task (needs approval)
 
-**T-111 + T-109: database test harness, then sample content.**
+**T-301: parent registration, email verification, sign-in and sign-out (pages and API).**
 
-- T-111: run the real migration in PGlite inside Vitest, so database code (auth, invitations, practice selection) gets real tests without Docker.
-- T-109: seed original, clearly marked sample questions for Maths P1 to P6 and Science P2 to P6, with hints, explanations and tutorial steps, published only under `is_sample`.
+The first real product feature, built on the approved design and tested against the real schema with the PGlite harness. Includes argon2id hashing, the fail-closed session secret, hashed session tokens (KI-052), rate limits in PostgreSQL, and a Delivery Gate for the pages.
 
-Why: the first product pages (parent sign-up, invitations, practice) all need a database to run against and test with. These two give that without waiting on local Postgres setup.
+To see it running (not just tested), `npm run dev` needs a database. Options for T-112:
+- Docker Desktop with the existing compose file (closest to production).
+- Postgres.app or Homebrew PostgreSQL.
+- A local-only PGlite file database for `npm run dev` when no `DATABASE_URL` is set (no install; production stays on PostgreSQL).
 
-Then: T-301 parent registration and login, T-302 child invitations.
+Email sending during development: log the verification link to the console unless SMTP is configured.
+
+Then: T-302 child invitations.
 
 ## Answered on 2026-11-21
 

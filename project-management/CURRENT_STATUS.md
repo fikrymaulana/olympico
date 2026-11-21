@@ -31,6 +31,17 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
+## 3d. Baseline after T-111 + T-109 (2026-11-21, branch `task/T-111-T-109-test-db-and-samples`)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **PASS**, 0 errors |
+| `npx vitest run` | **PASS**, 5 files, 28 tests (harness applies the real migration in PGlite; seed tests check idempotency, Science P2 to P6 availability, and that all 22 sample questions have stem, valid answer, hint, explanation, tutorial steps and a matching topic) |
+| `npx next lint` | **PASS**, 0 errors, 11 `no-console` warnings |
+| `npx next build` | **PASS** |
+
+Sample content: 22 original questions written for the app, not taken from JISMO papers. Answers were worked out by the author; tests check structure (answer is a valid choice), not mathematical correctness.
+
 ## 3c. Baseline after T-201 to T-205 (2026-11-21, branch `task/T-201-schema-reconciliation`)
 
 | Check | Result |

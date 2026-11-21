@@ -2,13 +2,23 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-111 test database and T-109 sample content (Claude Code, Opus 5.5)
+
+Branch `task/T-111-T-109-test-db-and-samples`. Uncommitted pending approval.
+
+- New `src/lib/test/db.ts` (PGlite harness) and `src/lib/test/db.test.ts`.
+- New `src/lib/db/types.ts`, `src/lib/db/seeds/reference.ts`, `src/lib/db/seeds/sample-content.ts`, `src/lib/db/seeds/seeds.test.ts`; `src/lib/db/seed.ts` now calls the seeders.
+- `package.json`: `@electric-sql/pglite` dev dependency.
+- Docs: DEVELOPMENT_WORKFLOW (database tests, seeding), TASKS, KNOWN_ISSUES (KI-047 partly, KI-056), CURRENT_STATUS, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 28/28; lint 0 errors; build pass.
+
 ## 2026-11-21: Commit messages rewritten (owner request)
 
 All commits on every branch were rewritten with `git filter-branch --msg-filter` to remove `Co-Authored-By` trailers. File contents are unchanged (tree hashes verified identical); commit IDs changed. Old to new: `fccda64`->`31ef663`, `d061476`->`c3344dd`, `38f2267`->`4b63d4f`, `f27eadc`->`bdb5b7d`, `fc183c5`->`a7be90f`, `b656048`->`d1e0de1`. IDs elsewhere in these docs were updated. Backup refs remain under `refs/original/` until deleted.
 
 ## 2026-11-21: T-201 to T-205 spec and schema reconciliation (Claude Code, Opus 5.5)
 
-Branch `task/T-201-schema-reconciliation`. Uncommitted pending approval.
+Branch `task/T-201-schema-reconciliation`. Committed as `a7be90f`.
 
 - `docs/PRODUCT_SPECIFICATION.md`: authoritative Reconciliation section (R1 conflicts, R2 the 15 review findings, R3 proposed algorithms); superseded body lines marked; COPRA corrected.
 - Schema: new `src/lib/db/schema/{i18n,content,billing,practice}.ts`; rewritten `questions.ts`; reworked `families.ts` (student_profiles, token_hash, consent_form_version, unique memberships), `academic.ts` (LocalizedText names, subject_grade_availability, topic code unique), `exams.ts` (kind, timer, pause, review, checks), `users.ts` (preferred_locale); `adaptive.ts`/`analytics.ts` unique indexes; removed `quiz.ts`; `schema/index.ts` re-exports only; `db/index.ts` namespace import.

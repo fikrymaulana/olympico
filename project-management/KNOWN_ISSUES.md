@@ -57,7 +57,7 @@ Do not delete resolved items; mark them.
 | KI-044 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | Practice modes enum lacks year and weak-question modes; no config for feedback timing, quiz length (5/10/20/30), exam pause rules, exam review modes. |
 | KI-045 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | Multilingual model is hard-coded `*Id` (Indonesian) columns; requirement is English first with extensible multilingual support. Existing spec says "no extensibility framework", which conflicts. |
 | KI-046 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | No payment-ready entitlement/plan model; existing spec excludes payments entirely. |
-| KI-047 | LOW | OPEN | Seed script never inserts topics. |
+| KI-047 | LOW | OPEN (partly) | Seed script never inserts topics. Since 2026-11-21 the sample seed creates 22 sample topics, but there is still no approved topic list (curriculum) for real content. |
 | KI-048 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | Indexes named `*_unique_idx` (`user_mastery_unique_idx`, `spaced_repetition_unique_idx`, `difficulty_adjustments_unique_idx`) are plain `index()`, so duplicates are allowed. The names suggest `uniqueIndex()` was intended. Kept as-is in T-103 (no behavior change); decide in T-203. |
 | KI-049 | LOW | OPEN | Local `.env` still contains `REDIS_URL` (unused since ADR 0004). User-owned file; remove at will. |
 | KI-050 | MEDIUM | OPEN | Local `.env` lacks `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` (now documented in `.env.example`). Outside Docker, the storage health check will report unhealthy until they are added. User-owned file, not edited. |
@@ -66,3 +66,4 @@ Do not delete resolved items; mark them.
 | KI-053 | MEDIUM | OPEN | Spec Reconciliation R2/R3 contains agent-proposed defaults (adaptive rules, SM-2 mapping, mastery formula, no DOB, consent revocation, session expiry). Need owner confirmation; items 5 and 8 need legal review. |
 | KI-054 | LOW | OPEN | `practice_sessions.locale` defaults to `en`, which must exist in `locales`; run the seed after migrating. Consider inserting `en` in a migration instead. |
 | KI-055 | LOW | OPEN | Who may create custom mock exams (admins only, or parents/students) is undecided; `exam_papers.created_by` supports any user. |
+| KI-056 | LOW | OPEN | Sample topics (codes `MA-P1-ADD` and so on) are not flagged as samples in the `topics` table, unlike sample questions. Replace or keep them when a real topic list is approved. |

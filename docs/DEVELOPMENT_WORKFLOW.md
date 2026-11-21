@@ -47,6 +47,10 @@ Expected on 2026-11-21: 534 passed.
 
 ## Database
 
+- **Tests with a real database:** `createTestDb()` in `src/lib/test/db.ts` starts in-memory PostgreSQL (PGlite) and applies the migrations in `drizzle/`. Add `// @vitest-environment node` at the top of any test file that uses it. No Docker needed.
+- **Seeding:** `npm run db:seed` seeds reference data and, outside production, the sample questions (`is_sample = true`). Set `SEED_SAMPLES=false` to skip samples. Seeds are safe to re-run.
+- Seeders and services take a `Database` (`src/lib/db/types.ts`), so the same code runs against production Postgres and PGlite.
+
 - Generate migrations with `npm run db:generate`; read the SQL before applying.
 - `npm run db:migrate` applies migrations. Use it only on a local or disposable database unless the user approves.
 - `npm run db:push` is for throwaway local databases only. Never against a database holding data.
