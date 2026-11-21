@@ -4,9 +4,17 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-501 parent view of child progress (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, branch clean-up (Claude Code, Opus 5.5, same session)
 
-- T-402 committed `e4b7fff`. T-501 on `task/T-501-parent-dashboard`, **uncommitted**.
+- T-501 committed `498bd86`. New integration branch `develop` at `498bd86`; all 9 task branches deleted after confirming they were merged. `main` stays at `1e361c6`. `refs/original/` backups kept.
+- Work from `develop` from now on (see `docs/DEVELOPMENT_WORKFLOW.md` "Git"). Doc updates for this are uncommitted.
+- Migration 0004 is still not applied to the dev DB; commands for the owner are in this session's chat and in `docs/LOCAL_DATABASE.md`.
+
+---
+
+## Earlier: 2026-11-21, T-501 parent view of child progress (Claude Code, Opus 5.5, same session)
+
+- T-402 committed `e4b7fff`. T-501 committed `498bd86`.
 - `src/lib/family/progress.ts` `getChildProgress` (+3 tests incl. privacy); page `src/app/account/children/[childId]/page.tsx`; link per child on `/account`; `src/app/not-found.tsx`.
 - Browser on dev DB: empty state, 404 privacy, 320px. Filled-in view tests only (no practice data by owner choice). Fonts fell back during this dev run (KI-066).
 

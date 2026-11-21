@@ -65,7 +65,13 @@ Expected on 2026-11-21: 534 passed.
 
 Copy `.env.example` to `.env`. Known mismatches are in `KNOWN_ISSUES.md` (KI-017). Never print `.env` values; list keys only.
 
-## Git (once initialized)
+## Git
+
+Branch model (owner decision, 2026-11-21):
+- `develop`: integration branch with all finished work. Start new work from here.
+- `main`: stable line. Moved forward from `develop` only with owner approval, using `git merge --ff-only develop`.
+- Task branches: `task/T-xxx-short-name`, created from `develop`; merged back with `git switch develop && git merge --ff-only task/...`, then deleted with `git branch -d` (which refuses to delete unmerged work).
+- Never rewrite history or delete backup refs (`refs/original/`) without owner approval.
 
 - Branch per task: `task/T-xxx-short-name`.
 - Commit messages: a short imperative subject line, then a few plain bullet points saying what changed. Keep it simple but meaningful.

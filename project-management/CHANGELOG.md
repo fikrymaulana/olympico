@@ -2,9 +2,14 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: develop branch and branch clean-up (Claude Code, Opus 5.5)
+
+- Created `develop` at `498bd86`. Deleted the 9 `task/*` branches (all fully merged into `develop`). `main` unchanged at `1e361c6`; `refs/original/` backups kept.
+- Docs: DEVELOPMENT_WORKFLOW (branch model), NEXT_STEPS, HANDOVER. Uncommitted.
+
 ## 2026-11-21: T-501 parent view of child progress (Claude Code, Opus 5.5)
 
-Branch `task/T-501-parent-dashboard` (from `e4b7fff`). Uncommitted pending approval.
+Branch `task/T-501-parent-dashboard` (from `e4b7fff`). Committed as `498bd86`.
 
 - New `src/lib/family/progress.ts` + `progress.test.ts` (3 tests); `src/app/account/children/[childId]/page.tsx`; "See … progress" links on `/account`; `src/app/not-found.tsx`.
 - Docs: `anti-slop/gate-005-2026-11-21.md`, CURRENT_STATUS 3j, KNOWN_ISSUES (KI-074 resolved; KI-075 to KI-077), TASKS, NEXT_STEPS, HANDOVER.
