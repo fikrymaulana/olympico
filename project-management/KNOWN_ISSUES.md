@@ -33,31 +33,36 @@ Do not delete resolved items; mark them.
 | KI-020 | HIGH | RESOLVED 2026-11-21 (T-104) | `sessionOptions.password` falls back to a hard-coded string when `SESSION_SECRET` is unset. Should fail closed. |
 | KI-021 | MEDIUM | OPEN | CSRF token is generated but never enforced; `csrf` package unused. |
 | KI-022 | MEDIUM | OPEN | `README.md` "Security Features" lists rate limiting, Zod validation, CSP as features. None are implemented. CSP exists only as a commented block in `Caddyfile`. |
-| KI-023 | LOW | OPEN | `questions.source_file_path` stores the original PDF path in a table that student-facing queries may read. Must never be exposed to students. |
+| KI-023 | LOW | RESOLVED 2026-11-21 (T-201 to T-205) | `questions.source_file_path` stores the original PDF path in a table that student-facing queries may read. Must never be exposed to students. |
 
 ## Spec and schema mismatches (from `.agents/tasks/design-review.md`, still unresolved)
 
 | ID | Severity | Status | Issue |
 |---|---|---|---|
-| KI-030 | HIGH | OPEN | `parental_consent` lacks `consent_form_version`. |
-| KI-031 | HIGH | OPEN | Adaptive difficulty and SM-2 parameters unspecified. |
-| KI-032 | HIGH | OPEN | Spec lists 7 question types; schema has 3 (`multiple_choice`, `short_answer`, `essay`). JISMO papers are mostly A to D multiple choice, some with picture choices. |
-| KI-033 | MEDIUM | OPEN | Spec says "family invite code"; schema has per-invitation tokens only. |
-| KI-034 | MEDIUM | OPEN | No date of birth / age model, mastery formula, timer reconnection policy, consent revocation flow, session expiry policy. |
-| KI-035 | LOW | OPEN | Spec section 6.1 says "COPRA"; should be COPPA. |
+| KI-030 | HIGH | RESOLVED 2026-11-21 (T-201 to T-205) | `parental_consent` lacks `consent_form_version`. |
+| KI-031 | HIGH | RESOLVED 2026-11-21 as proposed defaults (spec Reconciliation R3), pending owner confirmation | Adaptive difficulty and SM-2 parameters unspecified. |
+| KI-032 | HIGH | RESOLVED 2026-11-21 (T-201 to T-205) | Spec lists 7 question types; schema has 3 (`multiple_choice`, `short_answer`, `essay`). JISMO papers are mostly A to D multiple choice, some with picture choices. |
+| KI-033 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | Spec says "family invite code"; schema has per-invitation tokens only. |
+| KI-034 | MEDIUM | RESOLVED 2026-11-21 as proposed defaults (spec Reconciliation R2), pending owner and legal confirmation | No date of birth / age model, mastery formula, timer reconnection policy, consent revocation flow, session expiry policy. |
+| KI-035 | LOW | RESOLVED 2026-11-21 (T-201 to T-205) | Spec section 6.1 says "COPRA"; should be COPPA. |
 
 ## Gaps against the confirmed requirements (2026-11-21)
 
 | ID | Severity | Status | Issue |
 |---|---|---|---|
-| KI-040 | HIGH | OPEN | No content-rights or publication-approval fields on questions or papers. |
-| KI-041 | HIGH | OPEN | Nothing prevents a `student` user from being created outside the invitation flow. |
-| KI-042 | MEDIUM | OPEN | Difficulty enum has 4 values (`easy`, `medium`, `hard`, `challenge`); requirement is Easy, Medium, Hard plus adaptive. |
-| KI-043 | MEDIUM | OPEN | No hint or step-by-step tutorial fields in the question bank (only `explanation`). The importer's enrichment has `hint`, `tutorial`, `key_idea`, `common_mistake`. |
-| KI-044 | MEDIUM | OPEN | Practice modes enum lacks year and weak-question modes; no config for feedback timing, quiz length (5/10/20/30), exam pause rules, exam review modes. |
-| KI-045 | MEDIUM | OPEN | Multilingual model is hard-coded `*Id` (Indonesian) columns; requirement is English first with extensible multilingual support. Existing spec says "no extensibility framework", which conflicts. |
-| KI-046 | MEDIUM | OPEN | No payment-ready entitlement/plan model; existing spec excludes payments entirely. |
+| KI-040 | HIGH | RESOLVED 2026-11-21 (T-201 to T-205) | No content-rights or publication-approval fields on questions or papers. |
+| KI-041 | HIGH | RESOLVED 2026-11-21 (T-201 to T-205) | Nothing prevents a `student` user from being created outside the invitation flow. |
+| KI-042 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | Difficulty enum has 4 values (`easy`, `medium`, `hard`, `challenge`); requirement is Easy, Medium, Hard plus adaptive. |
+| KI-043 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | No hint or step-by-step tutorial fields in the question bank (only `explanation`). The importer's enrichment has `hint`, `tutorial`, `key_idea`, `common_mistake`. |
+| KI-044 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | Practice modes enum lacks year and weak-question modes; no config for feedback timing, quiz length (5/10/20/30), exam pause rules, exam review modes. |
+| KI-045 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | Multilingual model is hard-coded `*Id` (Indonesian) columns; requirement is English first with extensible multilingual support. Existing spec says "no extensibility framework", which conflicts. |
+| KI-046 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | No payment-ready entitlement/plan model; existing spec excludes payments entirely. |
 | KI-047 | LOW | OPEN | Seed script never inserts topics. |
-| KI-048 | MEDIUM | OPEN | Indexes named `*_unique_idx` (`user_mastery_unique_idx`, `spaced_repetition_unique_idx`, `difficulty_adjustments_unique_idx`) are plain `index()`, so duplicates are allowed. The names suggest `uniqueIndex()` was intended. Kept as-is in T-103 (no behavior change); decide in T-203. |
+| KI-048 | MEDIUM | RESOLVED 2026-11-21 (T-201 to T-205) | Indexes named `*_unique_idx` (`user_mastery_unique_idx`, `spaced_repetition_unique_idx`, `difficulty_adjustments_unique_idx`) are plain `index()`, so duplicates are allowed. The names suggest `uniqueIndex()` was intended. Kept as-is in T-103 (no behavior change); decide in T-203. |
 | KI-049 | LOW | OPEN | Local `.env` still contains `REDIS_URL` (unused since ADR 0004). User-owned file; remove at will. |
 | KI-050 | MEDIUM | OPEN | Local `.env` lacks `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` (now documented in `.env.example`). Outside Docker, the storage health check will report unhealthy until they are added. User-owned file, not edited. |
+| KI-051 | MEDIUM | OPEN | drizzle-kit 0.22 does not emit CHECK constraints. Six were added to `drizzle/0000_initial_schema.sql` by hand and are not in drizzle's snapshot; future generated migrations will not know about them. Upgrade drizzle-orm/drizzle-kit (0.36+/0.28+ support checks) or keep hand-syncing. |
+| KI-052 | MEDIUM | OPEN | `sessions.token` stores the raw session id; a database leak would allow session hijacking. Store a SHA-256 hash (as done for invitation tokens) when auth is built. |
+| KI-053 | MEDIUM | OPEN | Spec Reconciliation R2/R3 contains agent-proposed defaults (adaptive rules, SM-2 mapping, mastery formula, no DOB, consent revocation, session expiry). Need owner confirmation; items 5 and 8 need legal review. |
+| KI-054 | LOW | OPEN | `practice_sessions.locale` defaults to `en`, which must exist in `locales`; run the seed after migrating. Consider inserting `en` in a migration instead. |
+| KI-055 | LOW | OPEN | Who may create custom mock exams (admins only, or parents/students) is undecided; `exam_papers.created_by` supports any user. |

@@ -4,17 +4,22 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. **Approve committing** T-104 and T-110 on branch `task/T-104-T-110-config-and-tokens`.
-2. **Merging:** `main` still holds only the first commit. Task branches stack: `task/T-103-compile-baseline` then `task/T-104-T-110-config-and-tokens`. Decide when to merge into `main`.
-3. Optional: add `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` to your local `.env` and drop `REDIS_URL` (KI-049, KI-050).
+1. **Approve committing** T-201 to T-205 on branch `task/T-201-schema-reconciliation`.
+2. **Confirm or change the proposed defaults** in `docs/PRODUCT_SPECIFICATION.md` > Reconciliation R2 and R3 (adaptive rules, SM-2 mapping, mastery formula, no date of birth, consent revocation, 24-hour practice expiry). Items 5 and 8 also need legal review (KI-053).
+3. **Who may create custom mock exams?** Admins only, or parents too (KI-055).
+4. **Local database:** how do you want PostgreSQL on this Mac for `npm run dev`? Docker Desktop, Postgres.app, or Homebrew (T-112).
+5. Merging the stacked task branches into `main` when you're ready.
 
 ## Recommended next task (needs approval)
 
-**T-201 to T-205: reconcile the spec and redesign the PostgreSQL schema.** Every real page (sign-up, family invitations, practice, exams) depends on it.
+**T-111 + T-109: database test harness, then sample content.**
 
-Scope: update the spec body to the confirmed baseline; resolve the 15 design-review findings; add content rights and approval, JISMO-fit question types, hints and tutorials, an extensible locale model, payment-ready entitlements, practice/exam configuration, subject-grade availability (Science P2 to P6), child-only-by-invite; fix the non-unique `*_unique_idx` indexes (KI-048). Output: updated docs plus a schema that generates a reviewed first migration. Applying it needs a local PostgreSQL (Docker is not installed here), so that step may need your machine setup.
+- T-111: run the real migration in PGlite inside Vitest, so database code (auth, invitations, practice selection) gets real tests without Docker.
+- T-109: seed original, clearly marked sample questions for Maths P1 to P6 and Science P2 to P6, with hints, explanations and tutorial steps, published only under `is_sample`.
 
-After that: T-109 dummy seed content, then parent sign-up and child invitation pages.
+Why: the first product pages (parent sign-up, invitations, practice) all need a database to run against and test with. These two give that without waiting on local Postgres setup.
+
+Then: T-301 parent registration and login, T-302 child invitations.
 
 ## Answered on 2026-11-21
 

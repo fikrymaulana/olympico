@@ -5,7 +5,7 @@
  * and difficulty adjustments for optimal learning outcomes.
  */
 
-import { pgTable, index, pgEnum, uuid, text, timestamp, boolean, integer, json, real } from 'drizzle-orm/pg-core';
+import { pgTable, index, uniqueIndex, pgEnum, uuid, text, timestamp, boolean, integer, json, real } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { users } from './users';
 import { subjects, gradeLevels, topics } from './academic';
@@ -65,7 +65,7 @@ export const userMastery = pgTable('user_mastery', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserTopicIdx: index('user_mastery_unique_idx').on(table.userId, table.topicId),
+  uniqueUserTopicIdx: uniqueIndex('user_mastery_unique_idx').on(table.userId, table.topicId),
 }));
 
 // ==================== Spaced Repetition Schedules Table ====================
@@ -94,7 +94,7 @@ export const spacedRepetitionSchedules = pgTable('spaced_repetition_schedules', 
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserQuestionIdx: index('spaced_repetition_unique_idx').on(table.userId, table.questionId),
+  uniqueUserQuestionIdx: uniqueIndex('spaced_repetition_unique_idx').on(table.userId, table.questionId),
   nextReviewIdx: index('spaced_repetition_next_review_idx').on(table.nextReviewAt),
 }));
 
@@ -130,7 +130,7 @@ export const difficultyAdjustments = pgTable('difficulty_adjustments', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserGradeIdx: index('difficulty_adjustments_unique_idx').on(table.userId, table.subjectId, table.gradeLevelId),
+  uniqueUserGradeIdx: uniqueIndex('difficulty_adjustments_unique_idx').on(table.userId, table.subjectId, table.gradeLevelId),
 }));
 
 // ==================== Learning Paths Table ====================

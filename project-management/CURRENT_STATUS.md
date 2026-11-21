@@ -12,7 +12,7 @@
 | Importer (`../jismo-paper-importer`) | **Working.** 534/534 tests pass. Git clean on `main` at `e74d016` (2026-09-12). |
 | Importer data (`data/jismo.db`, `output/`) | Present. **Not in git** (gitignored). No backup known. |
 | New app (`olympico`) | **Scaffold only.** Builds, typechecks, lints and tests clean as of 2026-11-21 (T-103), on branch `task/T-103-compile-baseline`. Git initialized 2026-11-21 (`main`, first commit `fccda64`, no remote). No migrations. No UI beyond a placeholder home page. |
-| PostgreSQL | Never created from this repo. No `drizzle/` migrations folder. Docker is not installed on this machine. |
+| PostgreSQL | First migration exists (`drizzle/0000_initial_schema.sql`), verified in PGlite only. No persistent database anywhere. Docker is not installed on this machine. |
 | Handover docs | Created in this session (see CHANGELOG). |
 
 ## 2. olympico: verified facts
@@ -30,6 +30,17 @@
   - `lib/db/index.test.ts`: the only test file (4 tests).
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
+
+## 3c. Baseline after T-201 to T-205 (2026-11-21, branch `task/T-201-schema-reconciliation`)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **PASS**, 0 errors |
+| `npx vitest run` | **PASS**, 3 files, 18 tests (10 schema tests incl. CHECK presence, invite-only students, no PDF paths on questions, every `*_unique*` index unique) |
+| `npx next lint` | **PASS**, 0 errors |
+| `npx next build` | **PASS** |
+| Migration `drizzle/0000_initial_schema.sql` | Generated (59 tables, 42 enum types). Applied in **PGlite 0.2.17** (Postgres in WebAssembly, in a scratch folder, not a project dependency): 301 statements, 59 tables, 6 custom CHECK constraints, 90 unique indexes (incl. primary keys). Exercised: length 10 accepted; length 7, topic mode without topic, student profile without invitation, original-paper exam without source, and difficulty `challenge` all rejected. |
+| Persistent PostgreSQL | **Not available** (no Docker/Postgres on this machine). Migration never applied to a real server. |
 
 ## 3b. Baseline after T-104/T-110 (2026-11-21, branch `task/T-104-T-110-config-and-tokens`)
 

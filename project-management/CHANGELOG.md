@@ -2,9 +2,20 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-201 to T-205 spec and schema reconciliation (Claude Code, Opus 5.5)
+
+Branch `task/T-201-schema-reconciliation`. Uncommitted pending approval.
+
+- `docs/PRODUCT_SPECIFICATION.md`: authoritative Reconciliation section (R1 conflicts, R2 the 15 review findings, R3 proposed algorithms); superseded body lines marked; COPRA corrected.
+- Schema: new `src/lib/db/schema/{i18n,content,billing,practice}.ts`; rewritten `questions.ts`; reworked `families.ts` (student_profiles, token_hash, consent_form_version, unique memberships), `academic.ts` (LocalizedText names, subject_grade_availability, topic code unique), `exams.ts` (kind, timer, pause, review, checks), `users.ts` (preferred_locale); `adaptive.ts`/`analytics.ts` unique indexes; removed `quiz.ts`; `schema/index.ts` re-exports only; `db/index.ts` namespace import.
+- `src/lib/db/seed.ts` rewritten (idempotent reference data); `src/lib/db/index.test.ts` rewritten (10 tests).
+- New `drizzle/0000_initial_schema.sql` + `drizzle/meta/` (first migration; CHECKs hand-appended).
+- Docs: `DATABASE_SCHEMA.md` summary and importer mapping; `DATABASE_RELATIONSHIPS.md` and `API_SPECIFICATION.md` notes; `KNOWN_ISSUES.md` (15 resolved, KI-051 to KI-055 added); TASKS, CURRENT_STATUS, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 18/18; lint 0 errors; build pass; migration applied and constraints exercised in PGlite 0.2.17 (scratch folder).
+
 ## 2026-11-21: T-104 config hardening, T-110 design tokens (Claude Code, Opus 5.5)
 
-Branch `task/T-104-T-110-config-and-tokens`. Uncommitted pending approval.
+Branch `task/T-104-T-110-config-and-tokens`. Committed as `f27eadc`.
 
 - New `src/lib/auth/config.ts` + `config.test.ts` (4 tests); `src/lib/auth/session.ts` uses `getSessionOptions()`; no hard-coded secret fallback.
 - `.env.example`: `DATABASE_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY` documented; `docker-compose.dev.yml` requires `SESSION_SECRET` and `CSRF_SECRET`.

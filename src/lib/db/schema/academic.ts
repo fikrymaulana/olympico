@@ -5,8 +5,9 @@
  * Maps to JISMO's Mathematics (MA) and Science (SC) structure.
  */
 
-import { pgTable, index, primaryKey, pgEnum, uuid, text, timestamp, boolean, integer, serial } from 'drizzle-orm/pg-core';
+import { pgTable, index, uniqueIndex, primaryKey, pgEnum, uuid, text, timestamp, boolean, integer, jsonb } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
+import type { LocalizedText } from './i18n';
 
 // Subject code enum
 export const subjectCodeEnum = pgEnum('subject_code', ['MA', 'SC']);
@@ -18,9 +19,8 @@ export const gradeCodeEnum = pgEnum('grade_code', ['P1', 'P2', 'P3', 'P4', 'P5',
 export const subjects = pgTable('subjects', {
   id: uuid('id').defaultRandom().primaryKey(),
   code: subjectCodeEnum('code').notNull().unique(),
-  name: text('name').notNull(), // 'Mathematics', 'Science'
-  nameId: text('name_id'), // Indonesian translation
-  description: text('description'),
+  name: jsonb('name').$type<LocalizedText>().notNull(), // { en: 'Mathematics' }
+  description: jsonb('description').$type<LocalizedText>(),
   iconUrl: text('icon_url'),
   color: text('color'), // Hex color for UI theming
   sortOrder: integer('sort_order').notNull().default(0),
@@ -33,10 +33,9 @@ export const subjects = pgTable('subjects', {
 export const gradeLevels = pgTable('grade_levels', {
   id: uuid('id').defaultRandom().primaryKey(),
   code: gradeCodeEnum('code').notNull().unique(),
-  name: text('name').notNull(), // 'Primary 1', 'Primary 2', etc.
-  nameId: text('name_id'), // Indonesian: 'SD Kelas 1', etc.
+  name: jsonb('name').$type<LocalizedText>().notNull(), // { en: 'Primary 1', id: 'SD Kelas 1' }
   level: integer('level').notNull(), // 1, 2, 3, 4, 5, 6
-  description: text('description'),
+  description: jsonb('description').$type<LocalizedText>(),
   ageRange: text('age_range'), // '6-7 years'
   sortOrder: integer('sort_order').notNull().default(0),
   isActive: boolean('is_active').notNull().default(true),
@@ -51,17 +50,29 @@ export const topics = pgTable('topics', {
   gradeLevelId: uuid('grade_level_id').notNull().references(() => gradeLevels.id, { onDelete: 'cascade' }),
   parentId: uuid('parent_id'), // For hierarchical topics (null for root)
   code: text('code').notNull(), // e.g., 'MA-P1-NUM-001'
-  name: text('name').notNull(),
-  nameId: text('name_id'), // Indonesian translation
-  description: text('description'),
-  descriptionId: text('description_id'),
+  name: jsonb('name').$type<LocalizedText>().notNull(),
+  description: jsonb('description').$type<LocalizedText>(),
   level: integer('level').notNull().default(0), // 0 = root, 1 = first level, etc.
   path: text('path'), // Materialized path: 'mathematics/primary-1/numbers'
   sortOrder: integer('sort_order').notNull().default(0),
   isActive: boolean('is_active').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => ({
+  codeIdx: uniqueIndex('topics_code_unique_idx').on(table.code),
+  subjectGradeIdx: index('topics_subject_grade_idx').on(table.subjectId, table.gradeLevelId),
+}));
+
+// ==================== Subject Grade Availability Table ====================
+// Which subject is offered at which grade. Data-driven so that, for example,
+// Science P1 (no papers yet, ADR 0005) can be switched on without code changes.
+export const subjectGradeAvailability = pgTable('subject_grade_availability', {
+  subjectId: uuid('subject_id').notNull().references(() => subjects.id, { onDelete: 'cascade' }),
+  gradeLevelId: uuid('grade_level_id').notNull().references(() => gradeLevels.id, { onDelete: 'cascade' }),
+  isAvailable: boolean('is_available').notNull().default(true),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.subjectId, table.gradeLevelId] }),
+}));
 
 // ==================== Topic Hierarchy Table ====================
 // Closure table for efficient hierarchical queries

@@ -27,10 +27,20 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| T-201 | Update `PRODUCT_SPECIFICATION.md` body to match the confirmed baseline (multilingual, payments, practice modes, difficulty) | TODO | Conflicts listed at top of the spec. |
-| T-202 | Resolve the 15 design-review findings | TODO | KI-030 to KI-035. |
-| T-203 | Redesign schema for: content rights and approval, question types for JISMO, hints/tutorials, locale tables, entitlements, practice/exam config, child-only-by-invite | TODO | KI-040 to KI-047. |
-| T-204 | Map importer SQLite/Question Pack fields to the new schema (document only) | TODO | |
-| T-205 | Generate first migration and review the SQL | TODO | Needs a local PostgreSQL. |
+| T-201 | Update `PRODUCT_SPECIFICATION.md` body to match the confirmed baseline (multilingual, payments, practice modes, difficulty) | DONE | 2026-11-21. Reconciliation section at the top of `PRODUCT_SPECIFICATION.md`; superseded body lines marked. |
+| T-202 | Resolve the 15 design-review findings | DONE | 2026-11-21. All 15 findings resolved: 6 in schema, 9 as rules or proposed defaults (KI-053 tracks confirmation). |
+| T-203 | Redesign schema for: content rights and approval, question types for JISMO, hints/tutorials, locale tables, entitlements, practice/exam config, child-only-by-invite | DONE | 2026-11-21. New modules i18n, content, billing, practice; questions, families, academic, exams reworked. |
+| T-204 | Map importer SQLite/Question Pack fields to the new schema (document only) | DONE | 2026-11-21. Mapping table at the end of `DATABASE_SCHEMA.md` (documentation only, ADR 0001). |
+| T-205 | Generate first migration and review the SQL | DONE | 2026-11-21. `drizzle/0000_initial_schema.sql` generated, CHECKs hand-added (KI-051), applied and exercised in PGlite. Not applied to any persistent database. |
+
+## Phase 3+: next candidates
+
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| T-111 | DB test harness: apply migrations to PGlite in Vitest so DB code is tested without Docker | TODO | Recommended next with T-109 |
+| T-112 | Choose and set up local PostgreSQL for `npm run dev` (Docker Desktop, Postgres.app or Homebrew) | TODO | Needs owner's machine decision |
+| T-113 | Upgrade drizzle-orm/drizzle-kit to versions that emit CHECK constraints | TODO | KI-051 |
+| T-301 | Parent registration, email verification, login, password reset (pages + API) | TODO | Needs T-111 or T-112 |
+| T-302 | Child invitation by email and child password setup | TODO | After T-301 |
 
 Later phases: tasks to be broken down when the phase is approved (see MASTER_PLAN.md).

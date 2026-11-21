@@ -4,9 +4,22 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-104 + T-110 (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-201 to T-205 schema reconciliation (Claude Code, Opus 5.5, same session)
 
-- `38f2267` committed T-103/T-106/T-107 on `task/T-103-compile-baseline`. New branch `task/T-104-T-110-config-and-tokens` from it; its changes are **uncommitted**.
+- `f27eadc` committed T-104/T-110. New branch `task/T-201-schema-reconciliation`; its changes are **uncommitted**.
+- Spec: "Reconciliation" section at the top of `docs/PRODUCT_SPECIFICATION.md` is authoritative. It separates owner decisions from **agent-proposed defaults** (R2/R3), which still need confirmation (KI-053). Do not present proposed defaults as decisions.
+- Schema redesigned (see `docs/DATABASE_SCHEMA.md` summary): new `i18n.ts`, `content.ts`, `billing.ts`, `practice.ts` (replaces `quiz.ts`); reworked `questions.ts`, `families.ts`, `academic.ts`, `exams.ts`; unique indexes fixed everywhere. `schema/index.ts` is now plain re-exports; `db/index.ts` imports it as a namespace so relations work.
+- Migration `drizzle/0000_initial_schema.sql`: CHECK constraints appended by hand (drizzle-kit 0.22 drops them, KI-051). Verified by applying it in PGlite from a scratch folder (script not in repo; see CURRENT_STATUS 3c for what was checked).
+- Seed rewritten: locales, localized subjects/grades, subject availability (Science P2 to P6), free plan; idempotent. Topics still not seeded (KI-047).
+- Importer mapping documented at the end of `DATABASE_SCHEMA.md` (no code, ADR 0001).
+- Checks: tsc 0, vitest 18/18, lint 0 errors, build pass.
+- Next: T-111 + T-109 (see `NEXT_STEPS.md`).
+
+---
+
+## Earlier: 2026-11-21, T-104 + T-110 (Claude Code, Opus 5.5, same session)
+
+- `38f2267` committed T-103/T-106/T-107 on `task/T-103-compile-baseline`. New branch `task/T-104-T-110-config-and-tokens` from it; committed as `f27eadc`.
 - T-104: `src/lib/auth/config.ts` `getSessionSecret()` throws if `SESSION_SECRET` is missing or under 32 chars; `session.ts` uses `getSessionOptions()` (built per call so `next build` needs no secret). `.env.example` now lists `DATABASE_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`. Dev compose requires the secrets.
 - T-110: Cut-Paper Workbook tokens in `tailwind.config.ts`, base/components in `globals.css` (`.piece`, `.piece-press`, `.subject-tab`, `.highlight`, focus ring, pointer cursors, reduced motion), Fredoka + Lexend in `layout.tsx`. Home page rebuilt; new client component `src/components/sample-question.tsx` (made-up question). Dead Login/Register links removed.
 - Anti-Slop DURING: Delivery Gate PASS, evidence in `anti-slop/gate-001-2026-11-21.md`.

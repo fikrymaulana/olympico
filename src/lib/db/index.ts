@@ -6,7 +6,7 @@
 
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import { schema } from './schema';
+import * as schema from './schema';
 
 // Get database URL from environment
 const databaseUrl = process.env.DATABASE_URL;

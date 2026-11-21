@@ -5,11 +5,24 @@
  * Mirrors the JISMO exam experience with proper timing and scoring.
  */
 
-import { pgTable, index, pgEnum, uuid, text, timestamp, boolean, integer, json, smallint } from 'drizzle-orm/pg-core';
-import { relations } from 'drizzle-orm';
+import { pgTable, index, uniqueIndex, pgEnum, uuid, text, timestamp, boolean, integer, json, smallint, check } from 'drizzle-orm/pg-core';
+import { relations, sql } from 'drizzle-orm';
 import { users } from './users';
 import { subjects, gradeLevels } from './academic';
 import { questions } from './questions';
+import { sourcePapers } from './content';
+
+// Original-paper and custom mock exams (confirmed requirement).
+export const examKindEnum = pgEnum('exam_kind', ['original_paper', 'custom']);
+// Configurable timer and pause rules.
+export const examTimerModeEnum = pgEnum('exam_timer_mode', ['countdown', 'untimed']);
+export const examPausePolicyEnum = pgEnum('exam_pause_policy', ['not_allowed', 'limited', 'unlimited']);
+// Configurable review after the exam.
+export const examReviewModeEnum = pgEnum('exam_review_mode', [
+  'score_only', // total score only
+  'answers', // which were right or wrong, with correct answers
+  'answers_and_explanations', // plus approved explanations and tutorials
+]);
 
 // Exam paper status enum
 export const examPaperStatusEnum = pgEnum('exam_paper_status', ['draft', 'published', 'archived']);
@@ -38,12 +51,20 @@ export const examPapers = pgTable('exam_papers', {
   subjectId: uuid('subject_id').notNull().references(() => subjects.id, { onDelete: 'restrict' }),
   gradeLevelId: uuid('grade_level_id').notNull().references(() => gradeLevels.id, { onDelete: 'restrict' }),
   
-  // Paper metadata
-  paperYear: integer('paper_year'), // e.g., 2023 (JISMO paper year)
-  paperSeason: text('paper_season'), // 'Spring', 'Autumn'
+  // Kind and provenance. original_paper mirrors one source paper; custom is assembled.
+  kind: examKindEnum('kind').notNull(),
+  sourcePaperId: uuid('source_paper_id').references(() => sourcePapers.id, { onDelete: 'restrict' }),
+  createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+
+  // Timer, pause and review rules
+  timerMode: examTimerModeEnum('timer_mode').notNull().default('countdown'),
+  pausePolicy: examPausePolicyEnum('pause_policy').notNull().default('not_allowed'),
+  maxPauses: smallint('max_pauses'), // pause_policy = limited
+  maxPauseSecondsTotal: integer('max_pause_seconds_total'), // pause_policy = limited
+  reviewMode: examReviewModeEnum('review_mode').notNull().default('answers_and_explanations'),
   
   // Timing
-  totalDurationMinutes: integer('total_duration_minutes').notNull(), // Total exam time
+  totalDurationMinutes: integer('total_duration_minutes'), // required when timer_mode = countdown
   totalQuestions: integer('total_questions').notNull(),
   totalPoints: integer('total_points').notNull(),
   
@@ -64,6 +85,9 @@ export const examPapers = pgTable('exam_papers', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
   subjectGradeIdx: index('exam_papers_subject_grade_idx').on(table.subjectId, table.gradeLevelId),
+  originalSourceCheck: check('exam_papers_original_source_check', sql`${table.kind} <> 'original_paper' or ${table.sourcePaperId} is not null`),
+  durationCheck: check('exam_papers_duration_check', sql`${table.timerMode} <> 'countdown' or ${table.totalDurationMinutes} > 0`),
+  pauseLimitCheck: check('exam_papers_pause_limit_check', sql`${table.pausePolicy} <> 'limited' or (${table.maxPauses} is not null or ${table.maxPauseSecondsTotal} is not null)`),
   statusIdx: index('exam_papers_status_idx').on(table.status),
 }));
 
@@ -109,7 +133,7 @@ export const examQuestions = pgTable('exam_questions', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueQuestionIdx: index('exam_questions_unique_idx').on(table.sectionId, table.questionId),
+  uniqueQuestionIdx: uniqueIndex('exam_questions_unique_idx').on(table.sectionId, table.questionId),
 }));
 
 // ==================== Exam Sessions Table ====================
@@ -182,7 +206,7 @@ export const examAttempts = pgTable('exam_attempts', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
   sessionIdx: index('exam_attempts_session_idx').on(table.sessionId),
-  uniqueQuestionIdx: index('exam_attempts_unique_idx').on(table.sessionId, table.questionId),
+  uniqueQuestionIdx: uniqueIndex('exam_attempts_unique_idx').on(table.sessionId, table.questionId),
 }));
 
 // ==================== Exam Responses Table ====================
@@ -218,6 +242,7 @@ export const examTimers = pgTable('exam_timers', {
   isPaused: boolean('is_paused').default(false),
   pausedAt: timestamp('paused_at', { withTimezone: true }),
   totalPausedSeconds: integer('total_paused_seconds').default(0),
+  pauseCount: smallint('pause_count').notNull().default(0),
   
   // Last update
   lastUpdatedAt: timestamp('last_updated_at', { withTimezone: true }).notNull().defaultNow(),

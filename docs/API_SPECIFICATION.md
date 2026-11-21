@@ -17,7 +17,7 @@ The detailed planned endpoints are in `docs/PRODUCT_SPECIFICATION.md` section 2 
 - No content-rights or publication-approval endpoints for admins.
 - Practice mode values in section 2.4 (`random`, `topic`, `adaptive`, `weak`) differ from the schema enum (`topic_practice`, `random_practice`, `adaptive_practice`, `review_mode`).
 
-Reconcile these in task T-201 before implementing.
+Reconciled on 2026-11-21: see "Reconciliation" at the top of `docs/PRODUCT_SPECIFICATION.md`. Use the schema enums (`practice_mode`, `difficulty_mode`, `feedback_mode`, `exam_kind`, `exam_pause_policy`, `exam_review_mode`) as the API values; the endpoint bodies in spec section 2 still need updating when each endpoint is built.
 
 ## Rules that apply to every endpoint (from confirmed requirements)
 

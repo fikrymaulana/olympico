@@ -5,7 +5,7 @@
  * for student learning analytics and parent dashboards.
  */
 
-import { pgTable, index, pgEnum, uuid, text, timestamp, boolean, integer, json, real, date } from 'drizzle-orm/pg-core';
+import { pgTable, index, uniqueIndex, pgEnum, uuid, text, timestamp, boolean, integer, json, real, date } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { users } from './users';
 import { subjects, gradeLevels, topics } from './academic';
@@ -88,7 +88,7 @@ export const topicAnalytics = pgTable('topic_analytics', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserTopicIdx: index('topic_analytics_unique_idx').on(table.userId, table.topicId),
+  uniqueUserTopicIdx: uniqueIndex('topic_analytics_unique_idx').on(table.userId, table.topicId),
   userIdx: index('topic_analytics_user_idx').on(table.userId),
 }));
 
@@ -119,7 +119,7 @@ export const dailySummaries = pgTable('daily_summaries', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserDateIdx: index('daily_summaries_unique_idx').on(table.userId, table.date),
+  uniqueUserDateIdx: uniqueIndex('daily_summaries_unique_idx').on(table.userId, table.date),
 }));
 
 // ==================== Weekly Summaries Table ====================
@@ -156,7 +156,7 @@ export const weeklySummaries = pgTable('weekly_summaries', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
-  uniqueUserWeekIdx: index('weekly_summaries_unique_idx').on(table.userId, table.weekStartDate),
+  uniqueUserWeekIdx: uniqueIndex('weekly_summaries_unique_idx').on(table.userId, table.weekStartDate),
 }));
 
 // ==================== User Activity Log Table ====================

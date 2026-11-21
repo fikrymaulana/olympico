@@ -1,5 +1,7 @@
 # JISMO Learning Platform - Database Relationships
 
+> **Status note (2026-11-21).** This diagram describes the pre-redesign scaffold. The schema was redesigned in T-203; see the summary at the top of `DATABASE_SCHEMA.md` and the code in `src/lib/db/schema/`. Relations are declared next to each table in code.
+
 This document describes the relationships between database tables.
 
 ## Entity Relationship Diagram

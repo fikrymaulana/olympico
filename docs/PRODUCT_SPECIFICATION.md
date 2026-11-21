@@ -43,6 +43,60 @@
 | Custom mock exams created by admins only | "Original-paper and custom mock exams" (who creates custom exams is not specified; to confirm) | US-1.5.2 |
 | "COPRA" | COPPA (typo) | 6.1 |
 
+
+## Reconciliation (2026-11-21, T-201 and T-202)
+
+This section is authoritative over the body below. It records how each conflict and each finding from `.agents/tasks/design-review.md` was resolved. Labels:
+- **Decided (owner)**: confirmed by the product owner.
+- **Implemented in schema**: reflected in `src/lib/db/schema/` and `drizzle/0000_initial_schema.sql` (verified by applying it to Postgres in PGlite).
+- **Proposed default (agent)**: a working default so engineering can proceed; **not confirmed by the owner**. Change it freely; it is isolated to one service each.
+
+### R1. Conflicts with the confirmed baseline
+
+| Topic | Resolution | Status |
+|---|---|---|
+| Languages | English UI and content first. Locales table plus per-locale translation rows for stems and learning content; `LocalizedText` jsonb for short labels. Adding a language is data, not a migration. Body 7.1 item 6 is superseded. | Decided (owner); implemented in schema |
+| Payments | No payment provider. Families have entitlements to plans (`free` for everyone today); features check entitlements, never payment state. Body 7.1 item 9 is superseded. | Decided (owner); implemented in schema |
+| Practice modes | `random`, `topic`, `year`, `subject`, `weak`. Mock exams are a separate engine (original-paper and custom). | Decided (owner); implemented in schema |
+| Quiz lengths | 5, 10, 20, 30, enforced by a database CHECK constraint. | Decided (owner); implemented in schema |
+| Feedback | Per session: `immediate` or `end_of_session`. | Decided (owner); implemented in schema |
+| Difficulty | Question level `easy`/`medium`/`hard`; session mode `easy`/`medium`/`hard`/`adaptive`. The old `challenge` level is removed. | Decided (owner); implemented in schema |
+| Hints, explanations, tutorials | `question_learning_content` rows per question, locale and kind (`hint`, `explanation`, `tutorial_step`), each reviewed before students see it. Usage is recorded per practice item. | Decided (owner); implemented in schema |
+| Exams | `exam_kind` original_paper or custom; timer `countdown`/`untimed`; pause policy `not_allowed`/`limited`/`unlimited` with limits; review mode `score_only`/`answers`/`answers_and_explanations`. Who may create custom exams is still open (admins at minimum). | Decided (owner) except custom-exam authorship; implemented in schema |
+| Content rights | `source_papers` + `content_rights_grants` (scope `internal_review`/`enrolled_students`/`public`) + question `publication_status`. Student-visible = published AND rights scope allows. All JISMO content is internal-only for now (ADR 0002). | Decided (owner); implemented in schema |
+| Original PDFs | PDF location lives only on `source_papers` (admin-only); removed from `questions`. | Decided (owner); implemented in schema |
+| Child accounts | Students exist only through an accepted invitation: `student_profiles.invitation_id` is NOT NULL and unique. No student self-registration endpoint. | Decided (owner); implemented in schema |
+| Subjects by grade | Mathematics P1 to P6, Science P2 to P6, stored in `subject_grade_availability` (ADR 0005). | Decided (owner); implemented in schema and seed |
+| Redis, bcrypt | Removed; PostgreSQL and argon2id (ADR 0003, 0004). | Decided (owner) |
+
+### R2. Design-review findings
+
+| # | Finding | Resolution | Status |
+|---|---|---|---|
+| 1 | Consent form version missing | `parental_consent.consent_form_version` NOT NULL | Implemented in schema |
+| 2 | Adaptive algorithm unspecified | See R3.1 | Proposed default (agent) |
+| 3 | SM-2 parameters unspecified | See R3.2 | Proposed default (agent) |
+| 4 | Question types mismatch | Types are `single_choice`, `multiple_select`, `numeric`, `short_text`. Picture choices are `single_choice` with `question_choices.image_asset_id`. True/false is a two-option `single_choice`. Matching and click-on-image are not supported in v1. | Implemented in schema; v1 scope is a proposed default (agent) |
+| 5 | No age verification | Do not collect date of birth. Under UU PDP, a child is anyone under 18, so every pupil (P1 to P6) needs parental consent regardless of exact age; DOB adds data without changing the rule. The parent attests to being the parent or guardian. | Proposed default (agent); needs legal confirmation |
+| 6 | Mastery formula undefined | See R3.3 | Proposed default (agent) |
+| 7 | Timer on disconnect | Server time is authoritative: `deadline = started_at + duration + paused time`. The clock keeps running during a disconnect (it is not a pause). On reconnect the server sends remaining seconds. Answers saved before the deadline count. Pauses only through the pause control, within the exam's pause policy. | Proposed default (agent) |
+| 8 | Consent revocation flow | Only the parent who consented (or an admin acting on a written request) revokes. Confirmation step with password re-entry. Child account deactivated immediately; in-progress sessions marked `abandoned`. Personal data deleted after a 30-day grace period unless the parent restores consent; parent receives a confirmation email. | Proposed default (agent); needs legal confirmation of the 30 days |
+| 9 | Answer keys via other channels | Rule extended to server actions, RSC props, route handlers, error messages and logs (`docs/API_SPECIFICATION.md`). Add an automated test that renders student views and asserts no answer-key fields are serialised. | Decided rule; test not written yet |
+| 10 | Family invite code | Removed from US-1.2.1. Each invitation has its own single-use token, stored only as a hash (`child_invitations.token_hash`). | Implemented in schema |
+| 11 | Random practice difficulty distribution | Fixed difficulty modes draw only that level. Adaptive mode follows R3.1. If a level has too few published questions, fill from the nearest level and tell the student. | Proposed default (agent) |
+| 12 | Session expiry | Practice sessions expire after 24 hours without activity (`last_activity_at`); answered items are kept and count toward progress. Exam sessions close at the deadline (finding 7). | Proposed default (agent) |
+| 13 | Error code convention | `DOMAIN_ERROR_TYPE`, upper snake case, e.g. `AUTH_INVALID_CREDENTIALS`, `PRACTICE_SESSION_EXPIRED`. | Proposed default (agent) |
+| 14 | CSP for object storage | Question images are served through an app route on the same origin (which checks publication and rights before streaming from storage), so the CSP stays `img-src 'self'`. | Proposed default (agent) |
+| 15 | COPRA typo | Fixed to COPPA in 6.1. | Done |
+
+### R3. Algorithms (proposed defaults, not confirmed)
+
+**R3.1 Adaptive difficulty.** Per student, subject and grade, keep a current level (`easy`, `medium`, `hard`), starting at `medium`. After each answer in an adaptive session: 3 correct in a row at this level moves up one level; 2 wrong in a row moves down one level; the streak resets on a level change. The next question is drawn at random from published questions at the current level that the student has not seen in the last 30 days, preferring questions due for spaced review. Stored in `difficulty_adjustments`.
+
+**R3.2 Spaced repetition (SM-2).** Quality: correct with no hint = 5; correct after a hint or the tutorial = 4; correct after a wrong attempt = 3; wrong = 2; skipped = 0. Ease factor starts at 2.5, floor 1.3, updated with the standard SM-2 formula. Quality < 3 resets repetitions and sets the interval to 1 day. Otherwise intervals are 1 day, then 6 days, then `round(previous_interval * ease_factor)`. A question is "weak" while its last quality was below 3 or it is due for review; weak-question practice draws from these. Stored in `spaced_repetition_schedules`.
+
+**R3.3 Mastery.** Per student and topic, over the last 20 attempts: `mastery = 100 * (0.6 * accuracy + 0.25 * difficulty_score + 0.15 * independence)` where accuracy = correct / attempts; difficulty_score = mean of easy 0.33, medium 0.67, hard 1.0 over correct answers; independence = share of correct answers given without hints. Fewer than 5 attempts: no mastery shown ("Not enough practice yet"). Levels: novice < 20, beginner < 35, developing < 50, proficient < 70, advanced < 85, expert >= 85. Speed is deliberately excluded, so slower readers are not penalised.
+
 ---
 
 ## Executive Summary
@@ -117,7 +171,7 @@ This document specifies the technical design, user stories, API contracts, compo
 **Acceptance Criteria:**
 1. Parent can create family with a name (minimum 3 characters)
 2. Creator automatically becomes family admin
-3. Family has unique invite code for child invitations
+3. ~~Family has unique invite code for child invitations~~ Superseded 2026-11-21: each invitation has its own single-use token (see Reconciliation R2 #10)
 4. System displays family dashboard with empty children list
 5. Parent can edit family name
 6. Family creation is logged in audit trail
@@ -2138,7 +2192,7 @@ The platform is designed for children under 13 in Indonesia and must comply with
 
 1. **Indonesia UU 27/2022 (PDP Law):** Personal Data Protection Law
 2. **PP 17/2025:** Government Regulation on Personal Data Protection Implementation
-3. **COPRA principles:** As best practice for children's online privacy
+3. **COPPA principles** (corrected from "COPRA", 2026-11-21): as best practice for children's online privacy
 
 ### 6.2 Child Privacy Defaults
 
@@ -2288,10 +2342,10 @@ The following items are explicitly out of scope for the initial release:
 3. **Offline Mode:** All features require internet connectivity
 4. **Social Features:** No messaging, forums, or friend connections
 5. **Gamification beyond progress tracking:** No badges, achievements, or rewards
-6. **Multi-language Support:** Indonesian and English only (no extensibility framework)
+6. ~~**Multi-language Support:** Indonesian and English only (no extensibility framework)~~ Superseded 2026-11-21: English first with an extensible locale model (Reconciliation R1)
 7. **Video Content:** No video hosting or streaming
 8. **Live Tutoring:** No real-time tutoring or video calls
-9. **Payment Processing:** No subscription or payment features
+9. **Payment Processing:** no payment provider in the initial release; the architecture is payment-ready through plans and entitlements (superseded 2026-11-21, Reconciliation R1)
 10. **Third-party Integrations:** No LMS, SSO, or third-party auth providers
 
 ### 7.2 Technical

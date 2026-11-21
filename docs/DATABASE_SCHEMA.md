@@ -1,9 +1,28 @@
 # JISMO Learning Platform - Database Schema
 
-> **Status note (added 2026-11-21, recovery session).**
-> - The tables below describe the Drizzle schema in `src/lib/db/schema/` (51 tables, 27 enums). It **does not typecheck** against drizzle-orm 0.31.4 (KI-011), **no migration has ever been generated** (`drizzle/` does not exist), and it has **never been applied** to a database.
-> - It predates the confirmed requirements and has known gaps: no content-rights/approval model, no hint/tutorial fields, a 4-level difficulty enum, hard-coded Indonesian `*_id` columns instead of an extensible locale model, no entitlement model, no child-only-by-invite enforcement. See `project-management/KNOWN_ISSUES.md` KI-030 to KI-047.
-> - Per the product owner, the importer's SQLite schema must not dictate this design. The SQLite schema is documented at the end of this file ("Source system: importer SQLite") for mapping purposes only.
+> **Status (updated 2026-11-21, T-203/T-205).** The schema was redesigned for the confirmed requirements. The authoritative definition is the code in `src/lib/db/schema/` and the first migration `drizzle/0000_initial_schema.sql` (59 tables, 42 enum types). The migration was applied to a real PostgreSQL engine (PGlite, in memory) and its constraints were exercised; it has **not** been applied to any persistent database. The detailed per-table sections further below describe the **pre-redesign** scaffold and are kept for history; where they disagree with the summary here, the summary and the code win.
+
+## Current schema summary (2026-11-21)
+
+| Module (file) | Tables | Purpose |
+|---|---|---|
+| `i18n.ts` | `locales` | Supported languages. `LocalizedText` jsonb type for short labels |
+| `users.ts` | `users`, `sessions`, `email_verification_tokens`, `password_reset_tokens` | Accounts; `users.preferred_locale` added |
+| `families.ts` | `families`, `family_memberships`, `child_invitations`, `parental_consent`, `student_profiles` | Invite-only children; hashed invitation tokens; consent form version |
+| `billing.ts` | `plans`, `plan_features`, `entitlements` | Payment-ready, no provider |
+| `academic.ts` | `subjects`, `grade_levels`, `topics`, `topic_hierarchy`, `subject_grade_availability` | Localized names; Science P2 to P6 as data |
+| `content.ts` | `source_papers`, `content_rights_grants` | Paper provenance (admin-only PDF), rights scope |
+| `questions.ts` | `question_contexts`, `question_context_translations`, `questions`, `question_translations`, `question_versions`, `question_assets`, `question_choices`, `answer_keys`, `answer_key_versions`, `answer_verification`, `question_learning_content`, `question_topics` | Shared question bank with publication workflow |
+| `practice.ts` | `practice_sessions`, `practice_session_items` | Modes, lengths, feedback, difficulty, hint usage |
+| `exams.ts` | `exam_papers`, `exam_sections`, `exam_questions`, `exam_sessions`, `exam_attempts`, `exam_responses`, `exam_timers` | Original-paper and custom exams; timer, pause and review rules |
+| `adaptive.ts` | `user_mastery`, `spaced_repetition_schedules`, `difficulty_adjustments`, `learning_paths`, `learning_path_recommendations` | Unchanged except unique indexes |
+| `analytics.ts`, `ai.ts`, `admin.ts` | as before | Unchanged except unique indexes |
+
+**Removed in the redesign:** `quiz_sessions`, `quiz_attempts`, `quiz_responses`, old `practice_sessions`/`practice_attempts` (replaced by `practice.ts`), `question_eligibility` (duplicated subject/grade on `questions`), Indonesian `*_id` columns (replaced by `LocalizedText`), `questions.source_file_path` (moved to `source_papers.pdf_storage_key`), explanation columns on `answer_keys` (moved to `question_learning_content`).
+
+**Rules enforced by the database:** practice length in (5, 10, 20, 30); topic and year modes need their filter; original-paper exams need a source paper; countdown exams need a duration; limited pauses need a limit; every student profile has a unique invitation; every index named `*_unique*` is unique (unit-tested). The CHECK constraints were added to the migration by hand because drizzle-kit 0.22 does not emit them (KI-051).
+
+**Seed order:** run `npm run db:seed` after migrating. Practice sessions default to locale `en`, which must exist in `locales`.
 
 This document provides a comprehensive overview of all database tables and their columns.
 
@@ -1027,3 +1046,24 @@ File: `../jismo-paper-importer/data/jismo.db` (gitignored, no backup known). Ins
 | question_feedback | question_id, issue_type, severity, field, description, suggested_correction, status | 0 rows. |
 | question_corrections | question_id, feedback_issue_id, correction_type, field, original/corrected value, status, applied_at | 0 rows. |
 | audit_events | question_id, event_type, actor_type, actor_id, timestamp, metadata (JSON) | 1 row. |
+
+## Importer to PostgreSQL mapping (T-204, 2026-11-21)
+
+Documentation only. No bridge exists, and per ADR 0001 the importer is not being worked on; this records how its output would map when a bridge is approved. The mapping reads the importer's Question Pack (`output/question-pack/`) or a **copy** of `data/jismo.db`, never the live file.
+
+| Importer (SQLite / pack) | PostgreSQL | Notes |
+|---|---|---|
+| `papers.id` | `source_papers.importer_paper_id` (unique) | Idempotency key |
+| `papers.name`, `level`, `year`, `season`, `source_sha256` | `source_papers.title`, subject + `grade_level_id` (from level), `year`, `season` (lower-cased enum), `pdf_sha256` | Level strings must be mapped to subject and grade codes |
+| (none) | `content_rights_grants` | Created by an admin. Default: no grant, so content stays internal (ADR 0002) |
+| `sections.section_number` | `questions.source_section_number` | |
+| `questions.id` (`section-01-q001`) | `questions.importer_question_id` | Unique per source paper |
+| `questions.source_question_number` | `questions.source_question_number` | Restarts per section |
+| `questions.question_text` (or reviewed text) | `question_translations` (`locale` = paper edition, `stem_md`, `origin` = `imported`) | Prefer human-reviewed text from `reviews.reviewed_text` |
+| `questions.choices` JSON `[{key, text}]` | `question_choices` (`label`, `text` = `{ en: ... }`) | Picture choices: `image_asset_id` from `question_assets.visual_answer_choice` |
+| `questions.context_id` | `question_contexts` + translations | |
+| `question_assets` (`asset_path`, `asset_type`, `width`, `height`, `bbox`) | object storage key + `question_assets` | Upload files; bbox and provenance stay in the importer |
+| `answer_records` (`correct_answer`, `answer_status`, `source_type`, `source_reference`) | `answer_keys.correct_choice_labels` + `answer_verification` (`state`, `provenance_source`, `provenance_reference`) | `unknown` stays unknown; never infer an answer |
+| `ai_enrichments` / `ai-enrichment.json` (`hint`, `explanation`, `tutorial`, `topic`, `difficulty`) | `question_learning_content` (`origin` = `ai_assisted`, `review_status` = `draft` unless approved in the importer), `question_topics`, `questions.difficulty` | Difficulty `UNKNOWN` maps to null |
+| `reviews.status` | `questions.publication_status` = `draft` or `in_review` | Never `published` on import; publishing is an admin action |
+| `question_feedback`, `question_corrections`, `audit_events` | not migrated | Importer-internal workflow history |
