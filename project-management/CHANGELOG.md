@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-603 admin password reset command (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- New `src/lib/admin/accounts.ts` (`resetAdminPassword`, admins only) + `accounts.test.ts` (2 tests); `src/lib/admin/reset-password-cli.ts`; `npm run admin:reset-password`.
+- The hidden password prompt moved from `src/lib/admin/cli.ts` into `src/lib/admin/prompt.ts`, shared by both commands.
+- Docs: DEVELOPMENT_WORKFLOW (admin accounts), CURRENT_STATUS 3s, TASKS (T-603), KNOWN_ISSUES (KI-084 partly resolved), NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 138/138 (17 files); lint 0 errors; build pass. Command run against the dev DB on paths that change nothing (usage, no terminal, parent email refused, weak password refused); the successful reset is covered by tests only.
+
 ## 2026-11-21: T-306 session lifetime and remember me (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

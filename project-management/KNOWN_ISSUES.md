@@ -94,7 +94,7 @@ Do not delete resolved items; mark them.
 | KI-081 | LOW | OPEN | While paused, "Pause time left" is shown but does not count down on screen (the server enforces it correctly). |
 | KI-082 | LOW | OPEN | `admin_actions.admin_id` is NOT NULL with `ON DELETE SET NULL`, so deleting an admin user would fail. Not used by new code (admin changes go to `audit_logs`); fix the column when `admin_actions` is needed. |
 | KI-083 | LOW | OPEN | Withdrawing or editing a question does not touch practice or exam sessions already in progress: items already handed out keep the question. New sessions only pick published questions. UNVERIFIED in a browser. |
-| KI-084 | LOW | OPEN | Admin accounts have no password reset, no second factor and no admin-management screen; the command line is the only way to create one. |
+| KI-084 | LOW | PARTLY RESOLVED 2026-11-21 (T-603 `admin:reset-password`) | Still open: no second factor and no admin-management screen. Original: Admin accounts have no password reset, no second factor and no admin-management screen; the command line is the only way to create one. |
 | KI-085 | LOW | OPEN | The admin editor cannot add or remove choices, change the question type, attach pictures, or edit other languages (English only). |
 | KI-086 | LOW | OPEN | Question history on the edit page shows the last 20 audit entries only. |
 | KI-087 | LOW | OPEN | The site has no favicon, so every page logs a 404 for `/favicon.ico`. Needs the owner's logo or icon (R-23); not invented. |

@@ -8,22 +8,9 @@
  */
 
 import { parseArgs } from 'node:util';
-import { createInterface } from 'node:readline';
 import { getDb } from '@/lib/db';
 import { createAdmin } from './questions';
-
-function askHidden(question: string): Promise<string> {
-  return new Promise((resolve) => {
-    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    const output = rl as unknown as { _writeToOutput: (s: string) => void; output: NodeJS.WriteStream };
-    let prompted = false;
-    output._writeToOutput = (s: string) => {
-      if (!prompted) { output.output.write(s); prompted = true; } // the prompt itself
-      else if (s.includes('\n') || s.includes('\r')) output.output.write('\n');
-    };
-    rl.question(question, (answer) => { rl.close(); resolve(answer); });
-  });
-}
+import { askNewPassword } from './prompt';
 
 async function main() {
   const { values } = parseArgs({ options: { email: { type: 'string' }, first: { type: 'string' }, last: { type: 'string' } } });
@@ -31,18 +18,8 @@ async function main() {
     console.error('Usage: npm run admin:create -- --email <email> --first <first name> --last <last name>');
     process.exit(2);
   }
-  let password = process.env.ADMIN_PASSWORD;
-  if (!password) {
-    if (!process.stdin.isTTY) {
-      console.error('No terminal to ask for a password. Set ADMIN_PASSWORD instead.');
-      process.exit(2);
-    }
-    password = await askHidden('Password for the new admin: ');
-    if ((await askHidden('Type it again: ')) !== password) {
-      console.error('The passwords do not match. Nothing was created.');
-      process.exit(1);
-    }
-  }
+  const password = await askNewPassword('Password for the new admin: ');
+  if (!password) process.exit(2);
 
   const result = await createAdmin(getDb(), { email: values.email, firstName: values.first, lastName: values.last, password });
   if (result.ok) {

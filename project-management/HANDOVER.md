@@ -4,7 +4,15 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-306 session lifetime and remember me (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-603 admin password reset command (Claude Code, Opus 5.5, same session)
+
+- T-306 committed as `cbd3cd8`. T-603 committed on `develop`.
+- `npm run admin:reset-password -- --email <email>`; logic in `src/lib/admin/accounts.ts`; prompt shared in `src/lib/admin/prompt.ts`.
+- Not run successfully on the dev DB on purpose (it would sign out `admin.one`).
+
+---
+
+## Earlier: 2026-11-21, T-306 session lifetime and remember me (Claude Code, Opus 5.5, same session)
 
 - T-115 committed as `94770dd`. T-306 committed on `develop`.
 - Sliding expiry lives in `getSessionUser` (`src/lib/auth/service.ts`); the remember choice is sealed in the cookie (`src/lib/auth/session.ts`). No migration.

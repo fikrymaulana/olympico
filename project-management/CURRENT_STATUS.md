@@ -260,3 +260,9 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Renewal happens when the signed-in user is looked up, at most one database write per hour per session, and never shortens a session.
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 136/136; `npm run lint` 0 errors; `npm run build` pass. Browser: both choices create 30.00 and 7.00 day sessions on the dev DB; sign-out removes the row. Gate 011 PASS.
 - Not done: the cookie itself is not renewed, so a remembered session also ends 30 days after sign-in at the latest (the cookie expires then). Recorded as KI-091.
+
+## 3s. T-603 admin password reset command (2026-11-21, on `develop`, committed)
+
+- `npm run admin:reset-password -- --email <email>` sets a new admin password (hidden prompt, asked twice, or `ADMIN_PASSWORD`), signs that admin out everywhere and logs `admin.password_reset`. It refuses parent and student emails, so it cannot be used to take over their accounts.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 138/138 (17 files); `npm run lint` 0 errors; `npm run build` pass.
+- Not run on the dev DB: a successful reset (it would sign out `admin.one`); only the refusing paths were run there.
