@@ -54,6 +54,12 @@ export default async function StudentHomePage() {
           <p className="mt-3 text-lg">No subjects are available for your grade yet.</p>
         )}
 
+        <section aria-labelledby="progress-heading" className="mt-12">
+          <h2 id="progress-heading" className="text-2xl">Your progress</h2>
+          <p className="mt-2 text-lg">See what you answered this week and how each topic is going.</p>
+          <Link href="/student/progress" className="piece-press mt-4 inline-flex min-h-[52px] items-center px-5 text-lg font-medium">See my progress</Link>
+        </section>
+
         <section aria-labelledby="exams-heading" className="mt-12">
           <h2 id="exams-heading" className="text-2xl">Mock exams</h2>
           <p className="mt-2 text-lg">Try a timed test like the real thing.</p>

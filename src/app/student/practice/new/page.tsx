@@ -8,7 +8,7 @@ import { getPracticeOptions } from '@/lib/practice/service';
 export const metadata: Metadata = { title: 'Start practice · JISMO' };
 export const dynamic = 'force-dynamic';
 
-export default async function NewPracticePage({ searchParams }: { searchParams: { subject?: string } }) {
+export default async function NewPracticePage({ searchParams }: { searchParams: { subject?: string; mode?: string } }) {
   const user = await getCurrentUser();
   if (!user) redirect('/signin');
   if (user.role !== 'student') redirect('/account');
@@ -24,7 +24,7 @@ export default async function NewPracticePage({ searchParams }: { searchParams: 
         <h1 className="text-4xl font-semibold leading-tight">Start practice</h1>
         <div className="piece mt-6 p-5 sm:p-7">
           {options && options.subjects.some((s) => s.questionCount > 0) ? (
-            <PracticeSetupForm options={options} initialSubject={searchParams.subject} />
+            <PracticeSetupForm options={options} initialSubject={searchParams.subject} initialMode={searchParams.mode} />
           ) : (
             <p className="text-lg">There are no practice questions for your grade yet. Please check back soon.</p>
           )}

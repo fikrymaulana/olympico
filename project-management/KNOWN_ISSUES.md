@@ -87,7 +87,7 @@ Do not delete resolved items; mark them.
 | KI-074 | LOW | RESOLVED 2026-11-21 (T-501 shows mastery to parents with its limits) | Mastery is calculated and stored but not shown anywhere yet. |
 | KI-075 | LOW | OPEN | The filled-in parent progress view has not been checked in a browser (no practice data in the dev DB by owner choice); covered by tests. |
 | KI-076 | LOW | OPEN | On a 404 inside a route, the browser tab keeps that route's title (for example "Child progress · JISMO"). |
-| KI-077 | LOW | OPEN | Students cannot see their own progress or mastery yet; only parents can. |
+| KI-077 | LOW | RESOLVED 2026-11-21 (T-305 `/student/progress`) | Students cannot see their own progress or mastery yet; only parents can. |
 | KI-078 | LOW | OPEN | Mock exam answers do not update spaced repetition, adaptive level or mastery (only practice does). Decide whether exams should count. |
 | KI-079 | MEDIUM | OPEN | Original-paper mock exams are not possible yet: they need JISMO papers imported with recorded rights (ADR 0002). Only custom exams exist. |
 | KI-080 | LOW | RESOLVED 2026-11-21 (T-602c admin exam builder) | No admin screens to create or edit custom exams (T-602); the 11 sample exams are seeded. |

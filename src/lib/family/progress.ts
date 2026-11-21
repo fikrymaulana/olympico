@@ -1,9 +1,10 @@
 /**
- * Parent view of a child's learning (T-501).
+ * Progress views (T-501 parents, T-305 students).
  *
  * Shows only what is recorded: practice sessions, answers, review schedule,
  * adaptive level and provisional topic mastery (ADR 0008). A parent can see
- * only children in their own family. Nothing here is a prediction or a grade.
+ * only children in their own family; a student sees only their own progress.
+ * Nothing here is a prediction or a grade.
  */
 
 import { and, count, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
@@ -64,6 +65,16 @@ const MODE_LABEL: Record<string, string> = {
 export async function getChildProgress(ctx: AuthContext, parent: SessionUser, childId: string): Promise<ChildProgress | null> {
   if (parent.role !== 'parent' || !/^[0-9a-f-]{36}$/i.test(childId)) return null;
   if (!(await isParentOf(ctx.db, parent.id, childId))) return null;
+  return buildProgress(ctx, childId);
+}
+
+/** A student's own progress. The id comes from the session, never from the request. */
+export async function getOwnProgress(ctx: AuthContext, student: SessionUser): Promise<ChildProgress | null> {
+  if (student.role !== 'student') return null;
+  return buildProgress(ctx, student.id);
+}
+
+async function buildProgress(ctx: AuthContext, childId: string): Promise<ChildProgress | null> {
   const now = ctx.now ? ctx.now() : new Date();
   const weekAgo = new Date(now.getTime() - 7 * DAY_MS);
 

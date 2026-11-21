@@ -8,7 +8,7 @@ import { answerKeys, practiceSessionItems, users } from '@/lib/db/schema';
 import { MemoryMailer } from '@/lib/email/mailer';
 import { registerParent, verifyEmail, type AuthContext, type SessionUser } from '@/lib/auth/service';
 import { inviteChild, acceptInvitation } from './service';
-import { getChildProgress } from './progress';
+import { getChildProgress, getOwnProgress } from './progress';
 import { getPracticeView, startPractice, submitAnswer } from '@/lib/practice/service';
 
 let ipCounter = 0;
@@ -98,5 +98,15 @@ describe('parent view of child progress', () => {
     // Two topics with one attempt each: counts shown, no score below 5 attempts.
     expect(progress.topics).toHaveLength(2);
     expect(progress.topics.every((t) => t.attempts === 1 && t.score === null && t.level === null)).toBe(true);
+  });
+
+  it('lets a student see the same picture of their own progress, and nobody else use that view', async () => {
+    const own = await getOwnProgress(ctx, child);
+    const parentView = await getChildProgress(ctx, parent, child.id);
+    expect(own).toEqual(parentView);
+    expect(own!.child.id).toBe(child.id);
+    expect(await getOwnProgress(ctx, parent)).toBeNull();
+    const admin: SessionUser = { ...parent, role: 'admin' };
+    expect(await getOwnProgress(ctx, admin)).toBeNull();
   });
 });

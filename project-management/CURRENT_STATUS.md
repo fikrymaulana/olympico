@@ -240,3 +240,10 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Rate limits: 10 requests per IP and 3 per email per hour; 20 link checks or uses per IP per hour.
 - Checks: `npx tsc --noEmit` 0 errors; `npx vitest run` 132/132 (16 files; 9 reset tests); `npm run lint` 0 errors, 11 warnings (none new); `npm run build` pass.
 - Browser: full click-through, including one owner-approved real reset of `parent.one@example.test` that set the same test password again (it was signed out everywhere). Gate 009 PASS. Checked by tests only: expiry, request limits, admin and disabled accounts, email confirmation side effect.
+
+## 3p. T-305 student progress view (2026-11-21, on `develop`, committed)
+
+- `/student/progress`: answers this week, questions ready to review with a "Practise them now" button (opens practice on review mode), each topic with a Sunshine bar and a plain level word once there are 5 answers (otherwise how many more answers are needed), and the last 5 practice sessions. Empty state before any practice. No badges or rewards (spec 7.1).
+- Same data and rules as the parent view (ADR 0008); level words are friendlier (for example "Growing" for developing).
+- Checks: `npx tsc --noEmit` 0 errors; `npx vitest run` 133/133 (16 files); `npm run lint` 0 errors, 11 warnings; `npm run build` pass.
+- Browser click-through as test child `dewi.three@example.test` (Primary 3, owner-approved, created through the real invite flow): empty state, filled state after three Maths sessions, level bar, review link, 375px. Gate 010 PASS.

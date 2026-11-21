@@ -4,7 +4,15 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-304 password reset (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-305 student progress view (Claude Code, Opus 5.5, same session)
+
+- T-304 committed as `b7d070c`. T-305 committed on `develop`.
+- `/student/progress` reuses `src/lib/family/progress.ts` (`getOwnProgress`). Link from `/student`.
+- Browser check done (gate 010 PASS) with a new test child `dewi.three@example.test` (Primary 3, in `parent.one`'s family; password = the student password used in `src/lib/family/*.test.ts`). Dewi has three Maths practice sessions, so `parent.one` now also sees practice data for a child (helps KI-075).
+
+---
+
+## Earlier: 2026-11-21, T-304 password reset (Claude Code, Opus 5.5, same session)
 
 - T-602a and T-602c committed as `b5e428e`. T-304 committed on `develop`.
 - `src/lib/auth/password-reset.ts`; pages `/forgot-password` and `/reset-password`; link on `/signin`. With `MAIL_TRANSPORT=console` the reset email (with its link) is printed in the dev server log.

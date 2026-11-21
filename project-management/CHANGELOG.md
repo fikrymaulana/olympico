@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-305 student progress view (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- `src/lib/family/progress.ts`: shared `buildProgress`; new `getOwnProgress` (student role only, id from the session). Test added in `progress.test.ts`.
+- New `src/app/student/progress/page.tsx`; "Your progress" section on `/student`; `/student/practice/new?mode=weak` opens practice on review mode (`initialMode` in `setup-form.tsx`).
+- No schema change, no migration.
+- Verification: tsc 0; vitest 133/133 (16 files); lint 0 errors; build pass. Browser click-through with an owner-approved test child: gate 010 PASS (three fixes: rounded label, time on sessions, real separator).
+- Dev DB: test child `dewi.three@example.test` (Primary 3, family of `parent.one`, password = the student password in the family tests) with three Maths practice sessions.
+- Docs: `anti-slop/gate-010-2026-11-21.md`, CURRENT_STATUS 3p, TASKS (T-305), KNOWN_ISSUES (KI-077 resolved), NEXT_STEPS, HANDOVER.
+
 ## 2026-11-21: T-304 password reset (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

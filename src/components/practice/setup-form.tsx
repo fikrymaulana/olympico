@@ -43,10 +43,11 @@ function Section({ children }: { children: ReactNode }) {
   return <div className="border-t-2 border-dashed border-ink pt-5 first:border-0 first:pt-0">{children}</div>;
 }
 
-export function PracticeSetupForm({ options, initialSubject }: { options: PracticeOptions; initialSubject?: string }) {
+export function PracticeSetupForm({ options, initialSubject, initialMode }: { options: PracticeOptions; initialSubject?: string; initialMode?: string }) {
   const [state, formAction] = useFormState(startPracticeAction, initialFormState);
   const firstSubject = options.subjects.find((s) => s.code === initialSubject)?.code ?? options.subjects[0]?.code ?? '';
-  const [mode, setMode] = useState('subject');
+  // Only modes offered below; anything else in the link falls back to a whole subject.
+  const [mode, setMode] = useState(initialMode === 'weak' || initialMode === 'topic' ? initialMode : 'subject');
   const [subject, setSubject] = useState<string>(firstSubject);
   const [topicId, setTopicId] = useState('');
   const [length, setLength] = useState('5');

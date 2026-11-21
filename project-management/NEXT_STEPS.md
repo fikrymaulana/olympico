@@ -4,7 +4,7 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. T-602a and T-602c committed on `develop` (`b5e428e`). T-304 password reset committed (gate 009 PASS).
+1. T-602a and T-602c committed on `develop` (`b5e428e`). T-304 password reset committed (gate 009 PASS, `b7d070c`). T-305 student progress view committed (gate 010 PASS).
 2. Next task options: T-602b source papers and rights grants, T-303 consent withdrawal, password reset (KI-060), a student progress view (KI-077), or self-hosting fonts (KI-066).
 2. **Migration 0004 on the development database** (KI-070).
 3. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
