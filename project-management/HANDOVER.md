@@ -4,7 +4,16 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-602c admin mock exam builder (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-304 password reset (Claude Code, Opus 5.5, same session)
+
+- T-602a and T-602c committed as `b5e428e`. T-304 committed on `develop`.
+- `src/lib/auth/password-reset.ts`; pages `/forgot-password` and `/reset-password`; link on `/signin`. With `MAIL_TRANSPORT=console` the reset email (with its link) is printed in the dev server log.
+- Real reset of `parent.one@example.test` done with owner approval (same password set again). Gate 009 PASS.
+- Do not run `npm run build` while a dev server is running: both use `.next`, and the dev server then fails with "Cannot find module". Restart the dev server if it happens.
+
+---
+
+## Earlier: 2026-11-21, T-602c admin mock exam builder (Claude Code, Opus 5.5, same session)
 
 - T-602a and T-602c committed together on `develop` (owner-approved).
 - `src/lib/admin/exams.ts` holds the rules: drafts only are editable; publish needs at least one question and every question visible to students; back to draft only if no session exists; copy makes a new draft. The student list (`listExams`) already hides an exam if any question stops being visible.

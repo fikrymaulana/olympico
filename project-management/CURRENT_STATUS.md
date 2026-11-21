@@ -232,3 +232,11 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Checks: `npx tsc --noEmit` 0 errors; `npx vitest run` 123/123 (15 files; 8 exam builder tests); `npm run lint` 0 errors, 11 warnings (none new); `npm run build` pass.
 - Browser click-through on the dev DB as the test admin (owner-approved): create (with both refusals), rules validation and save, add, reorder, remove and save questions, publish, archive, back to draft, copy, keyboard, 375px. Gate 008 PASS. Left on the dev DB: two draft Maths P3 test exams (not visible to children).
 - Checked by tests only: publish refused for a hidden question; student list hiding an exam after a question is withdrawn.
+
+## 3o. T-304 password reset (2026-11-21, on `develop`, committed)
+
+- `/forgot-password` asks for an email and always gives the same answer. Active parent and student accounts get a link; admins and disabled accounts get nothing (admins: KI-084).
+- The link works once, for 60 minutes; a newer link replaces an older one; only the token hash is stored. Saving a new password signs the account out everywhere, confirms an unconfirmed email, and is logged (`user.password_reset`, no password in the log).
+- Rate limits: 10 requests per IP and 3 per email per hour; 20 link checks or uses per IP per hour.
+- Checks: `npx tsc --noEmit` 0 errors; `npx vitest run` 132/132 (16 files; 9 reset tests); `npm run lint` 0 errors, 11 warnings (none new); `npm run build` pass.
+- Browser: full click-through, including one owner-approved real reset of `parent.one@example.test` that set the same test password again (it was signed out everywhere). Gate 009 PASS. Checked by tests only: expiry, request limits, admin and disabled accounts, email confirmation side effect.

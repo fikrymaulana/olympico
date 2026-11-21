@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useFormState } from 'react-dom';
 import { Field, FormAlert, SubmitButton, initialFormState, type FormState } from '@/components/auth/form-parts';
 import { resendAction, signInAction } from '../actions';
@@ -28,12 +29,17 @@ function ResendLink({ email }: { email: string }) {
   );
 }
 
-export function SignInForm({ signedOut }: { signedOut: boolean }) {
+export function SignInForm({ signedOut, passwordReset = false }: { signedOut: boolean; passwordReset?: boolean }) {
   const [state, formAction] = useFormState<FormState, FormData>(signInAction, initialFormState);
   const needsVerification = state.values?.unverified === 'true';
 
   return (
     <div className="flex flex-col gap-5">
+      {passwordReset && state.status === 'idle' && (
+        <p role="status" className="rounded-field border-2 border-correct bg-correct-tint px-4 py-3 text-base text-correct">
+          Your password is changed. Sign in with the new one.
+        </p>
+      )}
       {signedOut && state.status === 'idle' && (
         <p role="status" className="rounded-field border-2 border-correct bg-correct-tint px-4 py-3 text-base text-correct">
           You are signed out.
@@ -45,6 +51,9 @@ export function SignInForm({ signedOut }: { signedOut: boolean }) {
         <Field label="Password" name="password" type="password" autoComplete="current-password" error={state.fields?.password} />
         <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
       </form>
+      <Link href="/forgot-password" className="inline-flex min-h-[44px] items-center self-start text-base font-medium underline decoration-2 underline-offset-2">
+        Forgot your password?
+      </Link>
       {needsVerification && state.values?.email && <ResendLink email={state.values.email} />}
     </div>
   );

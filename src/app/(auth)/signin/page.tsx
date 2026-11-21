@@ -5,7 +5,7 @@ import { SignInForm } from './signin-form';
 
 export const metadata: Metadata = { title: 'Sign in · JISMO' };
 
-export default function SignInPage({ searchParams }: { searchParams: { signed_out?: string } }) {
+export default function SignInPage({ searchParams }: { searchParams: { signed_out?: string; reset?: string } }) {
   return (
     <AuthShell
       title="Sign in"
@@ -19,7 +19,7 @@ export default function SignInPage({ searchParams }: { searchParams: { signed_ou
         </p>
       }
     >
-      <SignInForm signedOut={searchParams.signed_out === '1'} />
+      <SignInForm signedOut={searchParams.signed_out === '1'} passwordReset={searchParams.reset === '1'} />
     </AuthShell>
   );
 }

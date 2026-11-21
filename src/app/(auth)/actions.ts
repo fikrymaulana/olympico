@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import type { FormState } from '@/components/auth/form-parts';
 import { authenticate, registerParent, resendVerification, verifyEmail } from '@/lib/auth/service';
 import { endSession, getAuthContext, getRequestMeta, startSession } from '@/lib/auth/session';
+import { requestPasswordReset, resetPassword } from '@/lib/auth/password-reset';
 
 const GENERIC_ERROR = 'Something went wrong on our side. Please try again in a moment.';
 
@@ -91,6 +92,35 @@ export async function verifyAction(_prev: FormState, formData: FormData): Promis
     logFailure('verify', error);
     return { status: 'error', message: GENERIC_ERROR };
   }
+}
+
+export async function forgotPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const email = String(formData.get('email') ?? '');
+  try {
+    const result = await requestPasswordReset(getAuthContext(), email, getRequestMeta());
+    if (result.ok) return { status: 'success', values: { email: email.trim().toLowerCase() } };
+    if (result.code === 'VALIDATION_FAILED') return { status: 'error', message: 'Please check the highlighted field.', fields: result.fields, values: { email } };
+    return { status: 'error', message: `Too many requests. Please try again in ${minutes(result.retryAfterSeconds)}.`, values: { email } };
+  } catch (error) {
+    logFailure('password reset request', error);
+    return { status: 'error', message: GENERIC_ERROR, values: { email } };
+  }
+}
+
+export async function resetPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  let done = false;
+  try {
+    const result = await resetPassword(getAuthContext(), formData.get('token'), { password: String(formData.get('password') ?? '') }, getRequestMeta());
+    if (result.ok) done = true;
+    else if (result.code === 'VALIDATION_FAILED') return { status: 'error', message: 'Please choose a stronger password.', fields: result.fields };
+    else if (result.code === 'RATE_LIMITED') return { status: 'error', message: `Too many attempts. Please try again in ${minutes(result.retryAfterSeconds)}.` };
+    else return { status: 'error', message: 'This link has expired or was already used. Ask for a new one.', values: { expired: 'true' } };
+  } catch (error) {
+    logFailure('password reset', error);
+    return { status: 'error', message: GENERIC_ERROR };
+  }
+  if (done) redirect('/signin?reset=1'); // outside try: redirect works by throwing
+  return { status: 'idle' };
 }
 
 export async function signOutAction(): Promise<void> {

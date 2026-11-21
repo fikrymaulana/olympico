@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-304 password reset (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- New `src/lib/auth/password-reset.ts` (requestPasswordReset, checkResetToken, resetPassword) + `password-reset.test.ts` (9 tests); three reset rate limits in `src/lib/auth/rate-limit.ts`.
+- UI: `src/app/(auth)/forgot-password/{page,forgot-form}.tsx`, `src/app/(auth)/reset-password/{page,reset-form}.tsx`, `forgotPasswordAction` and `resetPasswordAction` in `src/app/(auth)/actions.ts`, "Forgot your password?" link and a "password is changed" notice on `/signin`.
+- No schema change, no migration.
+- Verification: tsc 0; vitest 132/132 (16 files); lint 0 errors (11 old warnings); build pass. Browser: full click-through including one owner-approved real reset of `parent.one@example.test` (same password set again); gate 009 PASS.
+- Docs: `anti-slop/gate-009-2026-11-21.md`, CURRENT_STATUS 3o, TASKS (T-304), KNOWN_ISSUES (KI-060 partly resolved), NEXT_STEPS, HANDOVER, DEVELOPMENT_WORKFLOW (do not build while the dev server runs).
+
 ## 2026-11-21: T-602c admin mock exam builder (Claude Code, Opus 5.5)
 
 On `develop`. Committed together with T-602a (owner-approved).
