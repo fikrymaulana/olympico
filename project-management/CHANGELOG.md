@@ -2,6 +2,28 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-308 owner answers on KI-058, KI-070, KI-078 (Claude Code, Opus 5.5)
+
+On `develop`. Committed after T-602b (`3367544`), owner-approved.
+
+- KI-070: checked read-only; migration 0004 was already applied to the dev DB (5 migrations recorded). No backup or migration run needed. Random-mode practice works there.
+- KI-058 (ADR 0012): `registerParent` returns `EMAIL_IN_USE` for any existing account and sends nothing; the sign-up form shows "We could not register this email address…" and an error under the email field. The unused "account exists" email was removed. Test updated.
+- KI-078 (ADR 0013): `finishExam` sends each answered question to `recordOutcome` (not adaptive); the mastery query in `src/lib/learning/state.ts` includes answered questions from finished exams. New exam test. Progress wording: "This week in practice", and topic and review text mention mock exams.
+- Verification: tsc 0; vitest 153/153 (20 files); lint 0 errors; build pass. Browser: duplicate sign-up with `parent.one@example.test` refused, no email; random-mix practice started as Dewi; Dewi's Primary 3 Maths sample exam (1 of 5 right) raised her review count from 3 to 4 and gave "Fractions of a whole" a level; server log clean.
+- Dev DB: one unfinished random-mix practice session and one finished exam for test child Dewi.
+
+## 2026-11-21: T-602b source papers and rights grants (Claude Code, Opus 5.5)
+
+On `develop`. Committed as `3367544` (owner-approved).
+
+- New `src/lib/admin/rights.ts` (listPapers, createPaper, getPaper, recordGrant, revokeGrant) + `rights.test.ts` (5 tests).
+- UI: `src/app/admin/papers/page.tsx`, `src/app/admin/papers/[paperId]/page.tsx`, `src/app/admin/rights-actions.ts`, `src/components/admin/rights-forms.tsx`; "Papers and rights" in the admin header.
+- Bug fixed: a grant's start date (`valid_from`) was ignored, so a grant starting in the future already counted. Now checked in `src/lib/practice/service.ts`, `src/lib/exams/service.ts` and `src/lib/admin/questions.ts` (publish check), with a test.
+- No schema change, no migration.
+- Verification: tsc 0; vitest 152/152 (20 files); lint 0 errors; build pass. Browser (nothing saved): empty list, nav link, form refusals (empty fields, Science P1), 375px. Full click-through with owner approval: gate 013 PASS (two fixes: named Revoke buttons, wording for papers without questions).
+- Dev DB: test paper "TEST ONLY: MA3 Autumn 2024 English (browser check)" with one current admins-only grant and two revoked student grants. No questions attached.
+- Docs: `anti-slop/gate-013-2026-11-21.md`, CURRENT_STATUS 3v, TASKS (T-602b), KNOWN_ISSUES (KI-092), NEXT_STEPS, HANDOVER.
+
 ## 2026-11-21: T-307 daily session cookie refresh (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

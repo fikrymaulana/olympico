@@ -32,6 +32,8 @@ One file per decision: `NNNN-short-title.md`, numbered from `0001`. Never edit a
 | [0009](0009-child-data-minimisation-and-consent.md) | No child date of birth; consent lifecycle | Accepted 2026-11-21, legal review pending |
 | [0010](0010-custom-mock-exams-admin-only.md) | Custom mock exams admin-only | Accepted 2026-11-21 |
 | [0011](0011-dedicated-database-machine.md) | Development database on a dedicated machine (supersedes part of 0007) | Accepted 2026-11-21 |
+| [0012](0012-duplicate-email-registration-error.md) | Sign-up with a registered email shows an error (KI-058) | Accepted 2026-11-21 |
+| [0013](0013-exam-answers-count-toward-learning.md) | Mock exam answers count toward review and mastery (KI-078) | Accepted 2026-11-21 |
 
 ## Confirmed requirements not yet written as ADRs
 

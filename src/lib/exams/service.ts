@@ -9,8 +9,11 @@
  * Answer keys never leave the server before the exam is finished, and after
  * that only as much as the exam's review mode allows.
  *
+ * Answered questions count toward review schedules and topic mastery once the
+ * exam is finished (ADR 0013); they do not change the adaptive practice level.
+ *
  * Out of scope here: original-paper exams (need rights-cleared papers,
- * ADR 0002) and admin authoring screens (T-602).
+ * ADR 0002).
  */
 
 import { and, asc, desc, eq, inArray, or, sql } from 'drizzle-orm';
@@ -35,6 +38,7 @@ import {
 } from '@/lib/db/schema';
 import type { AuthContext, SessionUser } from '@/lib/auth/service';
 import { gradeResponse, type QuestionType } from '@/lib/practice/logic';
+import { recordOutcome } from '@/lib/learning/state';
 
 const LOCALE = 'en';
 const now = (ctx: AuthContext) => (ctx.now ? ctx.now() : new Date());
@@ -373,6 +377,18 @@ async function finishExam(db: Database, sessionId: string, status: 'completed' |
       scorePercentage: total ? Math.round((correct / total) * 100) : 0,
     }).where(eq(examSessions.id, sessionId));
     await tx.update(examTimers).set({ isPaused: false, pausedAt: null, lastUpdatedAt: at }).where(eq(examTimers.sessionId, sessionId));
+
+    // Answered questions feed review schedules and topic mastery (ADR 0013). Skipped ones do not.
+    const [session] = await tx.select({ userId: examSessions.userId, subjectId: examPapers.subjectId, gradeLevelId: examPapers.gradeLevelId })
+      .from(examSessions).innerJoin(examPapers, eq(examPapers.id, examSessions.paperId)).where(eq(examSessions.id, sessionId));
+    const graded = await tx.select().from(examAttempts).where(eq(examAttempts.sessionId, sessionId)).orderBy(asc(examAttempts.questionOrder));
+    for (const attempt of graded) {
+      if (attempt.isCorrect === null || !attempt.answeredAt) continue;
+      await recordOutcome(tx as unknown as Database, {
+        userId: session.userId, questionId: attempt.questionId, subjectId: session.subjectId, gradeLevelId: session.gradeLevelId,
+        isCorrect: attempt.isCorrect, usedHelp: false, adaptive: false, at: attempt.answeredAt,
+      });
+    }
   });
 }
 

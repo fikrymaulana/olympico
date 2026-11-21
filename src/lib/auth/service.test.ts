@@ -81,17 +81,16 @@ describe('parent auth service', () => {
       }
     });
 
-    it('answers the same way for an existing email and does not create a second account', async () => {
+    it('refuses an email that already has an account, sends nothing and keeps the first account (ADR 0012)', async () => {
       await registerAndVerify('existing@example.com');
       const before = mailer.sent.length;
       const result = await registerParent(
         ctx,
-        { firstName: 'Other', lastName: 'Person', email: 'existing@example.com', password: 'Different99' },
+        { firstName: 'Other', lastName: 'Person', email: 'Existing@Example.com', password: 'Different99' },
         freshIp(),
       );
-      expect(result).toEqual({ ok: true });
-      expect(mailer.sent.length).toBe(before + 1);
-      expect(mailer.sent.at(-1)!.subject).toMatch(/already have/);
+      expect(result).toEqual({ ok: false, code: 'EMAIL_IN_USE' });
+      expect(mailer.sent.length).toBe(before);
       const matches = await testDb.db.select().from(users).where(eq(users.email, 'existing@example.com'));
       expect(matches).toHaveLength(1);
       expect(matches[0].firstName).toBe('Ana');

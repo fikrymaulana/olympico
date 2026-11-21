@@ -4,7 +4,23 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-307 daily session cookie refresh (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-308 owner answers (Claude Code, Opus 5.5, same session)
+
+- T-602b committed as `3367544`; T-308 committed right after it on `develop`.
+- KI-070 needed no action: migration 0004 was already applied on the dev DB.
+- ADR 0012 (duplicate sign-up error) and ADR 0013 (exam answers feed review and mastery) added.
+
+---
+
+## Earlier: 2026-11-21, T-602b source papers and rights grants (Claude Code, Opus 5.5, same session)
+
+- T-307 committed as `a70461c`. T-602b is **uncommitted** on `develop`.
+- `src/lib/admin/rights.ts`; pages under `/admin/papers`. The rule "a current student grant" now includes `valid_from` in all four places (practice, exams, publish check, rights screen); keep them equal.
+- Browser check done with owner approval (gate 013 PASS). Left on the dev DB: test paper "TEST ONLY: MA3 Autumn 2024 English (browser check)", admins-only, no questions, two revoked test grants.
+
+---
+
+## Earlier: 2026-11-21, T-307 daily session cookie refresh (Claude Code, Opus 5.5, same session)
 
 - T-604 committed as `0f6b1a2`. T-307 committed on `develop`.
 - First middleware in the app: `src/middleware.ts`. Cookie rules live in `src/lib/auth/cookie.ts` (edge-safe; keep Node-only imports out of it).

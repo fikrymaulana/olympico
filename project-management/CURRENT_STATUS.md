@@ -278,3 +278,18 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - `src/middleware.ts` re-seals the session cookie at most once a day on page requests, so an active user is no longer signed out 30 days after signing in. The database still decides when a session ends.
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 147/147 (19 files); `npm run lint` 0 errors; `npm run build` pass. Probed on the dev server with locally sealed test cookies (fake token, no database access): old cookie refreshed, fresh, garbage and missing cookies left alone.
 - Not tested: the production build behind Caddy (`secure` cookies need HTTPS; same settings as iron-session).
+
+## 3v. T-602b source papers and rights grants (2026-11-21, on `develop`, committed `3367544`)
+
+- `/admin/papers`: list of original papers with whether students may see them; record a paper (subject, grade, year, season, language, practice or past paper).
+- `/admin/papers/[id]`: grants with their state (current, not started yet, expired, revoked), record a grant, revoke a grant with a reason. Grants are never edited or deleted. A grant wider than internal review needs a known right, a rights holder and evidence (CONTENT_RIGHTS.md).
+- Fixed: grant start dates are now respected everywhere students' visibility is decided.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 152/152 (20 files); `npm run lint` 0 errors; `npm run build` pass. Full browser click-through with an owner-approved test paper and grants (gate 013 PASS). The test paper stays on the dev DB, admins-only, with no questions.
+- Not done: evidence documents are described in text, not uploaded (no object storage yet); papers cannot be deleted.
+
+## 3w. T-308 owner answers (2026-11-21, on `develop`, committed)
+
+- KI-070: migration 0004 is applied on the dev DB (found already applied); random-mode practice works.
+- KI-058: sign-up with a registered email now shows a clear error and sends nothing (ADR 0012).
+- KI-078: finished mock exam answers update review schedules and topic mastery, not the adaptive level (ADR 0013).
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 153/153; `npm run lint` 0 errors; `npm run build` pass; browser check of all three.

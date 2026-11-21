@@ -5,7 +5,8 @@ import { createTestDb, type TestDb } from '@/lib/test/db';
 import { seedReferenceData } from '@/lib/db/seeds/reference';
 import { seedSampleContent } from '@/lib/db/seeds/sample-content';
 import { seedSampleExams } from '@/lib/db/seeds/sample-exams';
-import { answerKeys, examAttempts, examPapers, users } from '@/lib/db/schema';
+import { answerKeys, difficultyAdjustments, examAttempts, examPapers, questionChoices, spacedRepetitionSchedules, userMastery, users } from '@/lib/db/schema';
+import { getWeakQuestionIds } from '@/lib/learning/state';
 import { MemoryMailer } from '@/lib/email/mailer';
 import { registerParent, verifyEmail, type AuthContext, type SessionUser } from '@/lib/auth/service';
 import { inviteChild, acceptInvitation } from '@/lib/family/service';
@@ -172,5 +173,35 @@ describe('mock exams', () => {
     expect(await getExamState(ctx, other.id, sessionId)).toBeNull();
     expect(await submitExam(ctx, other.id, sessionId)).toEqual({ ok: false });
     expect(await getExamState(ctx, owner.id, 'not-a-uuid')).toBeNull();
+  });
+
+  it('counts finished exam answers toward review and mastery, but not skipped ones or the adaptive level (ADR 0013)', async () => {
+    const student = await newStudent();
+    const maths = await examFor(student, 'Mathematics');
+    const state = (await getExamState(ctx, student.id, maths.sessionId))!;
+    // Answer 1 and 2 correctly, 3 wrongly, skip 4 and 5.
+    await answerAllCorrectly(student, maths.sessionId, 2);
+    const third = await testDb.db.query.examAttempts.findFirst({ where: eq(examAttempts.id, state.questions[2].attemptId) });
+    const key = await testDb.db.query.answerKeys.findFirst({ where: eq(answerKeys.questionId, third!.questionId) });
+    const choices = await testDb.db.select().from(questionChoices).where(eq(questionChoices.questionId, third!.questionId));
+    const wrongLabel = choices.find((c) => !key!.correctChoiceLabels?.includes(c.label))?.label;
+    expect(await saveExamAnswer(ctx, student.id, maths.sessionId, third!.id, key!.correctChoiceLabels ? { choiceLabel: wrongLabel! } : { value: '-1' })).toEqual({ ok: true });
+
+    // Nothing is recorded while the exam is still running.
+    expect(await testDb.db.select().from(spacedRepetitionSchedules).where(eq(spacedRepetitionSchedules.userId, student.id))).toHaveLength(0);
+
+    await submitExam(ctx, student.id, maths.sessionId);
+    const schedules = await testDb.db.select().from(spacedRepetitionSchedules).where(eq(spacedRepetitionSchedules.userId, student.id));
+    expect(schedules).toHaveLength(3); // the two skipped questions are not counted
+    expect(await getWeakQuestionIds(testDb.db, student.id, new Date())).toEqual([third!.questionId]);
+
+    const mastery = await testDb.db.select().from(userMastery).where(eq(userMastery.userId, student.id));
+    expect(mastery.reduce((sum, m) => sum + m.totalAttempts, 0)).toBe(3);
+    expect(mastery.reduce((sum, m) => sum + m.correctAttempts, 0)).toBe(2);
+    expect(await testDb.db.select().from(difficultyAdjustments).where(eq(difficultyAdjustments.userId, student.id))).toHaveLength(0);
+
+    // Submitting again changes nothing.
+    await submitExam(ctx, student.id, maths.sessionId);
+    expect(await testDb.db.select().from(spacedRepetitionSchedules).where(eq(spacedRepetitionSchedules.userId, student.id))).toHaveLength(3);
   });
 });

@@ -90,7 +90,7 @@ export default async function ChildProgressPage({ params }: { params: { childId:
               <summary className="inline-flex min-h-[44px] items-center font-medium underline decoration-2 underline-offset-4">How the topic level is worked out</summary>
               <div className="mt-2 flex flex-col gap-2 text-base leading-relaxed">
                 <p>
-                  The level uses {child.firstName}&apos;s last 20 answers in a topic: mostly how many were right, then how hard the
+                  The level uses {child.firstName}&apos;s last 20 answers in a topic, from practice and finished mock exams: mostly how many were right, then how hard the
                   questions were, and how often they were answered without a hint. It needs at least 5 answers before it shows.
                 </p>
                 <p>

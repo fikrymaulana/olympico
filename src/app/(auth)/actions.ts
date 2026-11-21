@@ -34,6 +34,14 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
     if (result.code === 'VALIDATION_FAILED') {
       return { status: 'error', message: 'Please check the highlighted fields.', fields: result.fields, values };
     }
+    if (result.code === 'EMAIL_IN_USE') {
+      return {
+        status: 'error',
+        message: 'We could not register this email address because it already has a JISMO account. Sign in instead, or use "Forgot your password?" on the sign-in page.',
+        fields: { email: 'Unable to register with this email address.' },
+        values,
+      };
+    }
     return { status: 'error', message: `Too many sign-up attempts. Please try again in ${minutes(result.retryAfterSeconds)}.`, values };
   } catch (error) {
     logFailure('register', error);

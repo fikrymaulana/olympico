@@ -88,7 +88,7 @@ export default async function StudentProgressPage() {
         <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">Your <span className="highlight">progress</span></h1>
 
         <section aria-labelledby="week-heading" className="mt-8">
-          <h2 id="week-heading" className="text-2xl">This week</h2>
+          <h2 id="week-heading" className="text-2xl">This week in practice</h2>
           {week.questionsAnswered === 0 ? (
             <p className="mt-2 text-lg">No practice in the last 7 days. Since you joined you have answered {plural(progress.allTime.questionsAnswered, 'question', 'questions')}.</p>
           ) : (
@@ -105,7 +105,7 @@ export default async function StudentProgressPage() {
           ) : (
             <>
               <p className="mt-2 text-lg">
-                {plural(progress.reviewDue, 'question is', 'questions are')} waiting: ones you got wrong, and ones that are due to come back.
+                {plural(progress.reviewDue, 'question is', 'questions are')} waiting: ones you got wrong in practice or a mock exam, and ones that are due to come back.
               </p>
               <Link href="/student/practice/new?mode=weak" className="piece-press mt-4 inline-flex min-h-[52px] items-center bg-tangerine px-5 text-lg font-medium">
                 Practise {progress.reviewDue === 1 ? 'it' : 'them'} now
@@ -116,7 +116,7 @@ export default async function StudentProgressPage() {
 
         <section aria-labelledby="topics-heading" className="mt-12">
           <h2 id="topics-heading" className="text-2xl">Your topics</h2>
-          <p className="mt-1 text-base text-ink-soft">This uses your last 20 answers in each topic, so it changes as you practise.</p>
+          <p className="mt-1 text-base text-ink-soft">This uses your last 20 answers in each topic, from practice and finished mock exams, so it changes as you go.</p>
           <ul className="mt-6 grid gap-x-6 gap-y-10">
             {subjects.map((subject) => (
               <li key={subject} className="relative pt-8">

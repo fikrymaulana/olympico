@@ -3,12 +3,18 @@
  * adaptive difficulty level, and per-topic mastery. Uses the pure rules in
  * ./algorithms. Called inside the answer transaction so state never drifts
  * from the recorded answers.
+ *
+ * Answers from finished mock exams count too (owner decision 2026-11-21,
+ * ADR 0013): they update review schedules and mastery, but not the adaptive
+ * level, which only belongs to adaptive practice sessions.
  */
 
-import { and, asc, desc, eq, gte, isNotNull, lte, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, lte, or, sql } from 'drizzle-orm';
 import type { Database } from '@/lib/db/types';
 import {
   difficultyAdjustments,
+  examAttempts,
+  examSessions,
   practiceSessionItems,
   practiceSessions,
   questions,
@@ -160,14 +166,28 @@ export async function recordOutcome(db: Database, outcome: Outcome): Promise<{ l
 
   // Mastery for the question's topic, from the most recent attempts.
   if (topicId) {
-    const attempts = await db
-      .select({ isCorrect: practiceSessionItems.isCorrect, difficulty: questions.difficulty, hintsUsed: practiceSessionItems.hintsUsed })
+    const practiceAnswers = await db
+      .select({ isCorrect: practiceSessionItems.isCorrect, difficulty: questions.difficulty, hintsUsed: practiceSessionItems.hintsUsed, at: practiceSessionItems.answeredAt })
       .from(practiceSessionItems)
       .innerJoin(practiceSessions, eq(practiceSessions.id, practiceSessionItems.sessionId))
       .innerJoin(questionTopics, and(eq(questionTopics.questionId, practiceSessionItems.questionId), eq(questionTopics.topicId, topicId)))
       .innerJoin(questions, eq(questions.id, practiceSessionItems.questionId))
-      .where(and(eq(practiceSessions.userId, outcome.userId), isNotNull(practiceSessionItems.answeredAt)))
-      .orderBy(desc(practiceSessionItems.answeredAt));
+      .where(and(eq(practiceSessions.userId, outcome.userId), isNotNull(practiceSessionItems.answeredAt)));
+    // Answered questions from finished mock exams (no hints exist in exams).
+    const examAnswers = await db
+      .select({ isCorrect: examAttempts.isCorrect, difficulty: questions.difficulty, at: examAttempts.answeredAt })
+      .from(examAttempts)
+      .innerJoin(examSessions, eq(examSessions.id, examAttempts.sessionId))
+      .innerJoin(questionTopics, and(eq(questionTopics.questionId, examAttempts.questionId), eq(questionTopics.topicId, topicId)))
+      .innerJoin(questions, eq(questions.id, examAttempts.questionId))
+      .where(and(
+        eq(examSessions.userId, outcome.userId),
+        inArray(examSessions.status, ['completed', 'expired']),
+        isNotNull(examAttempts.answeredAt),
+        isNotNull(examAttempts.isCorrect),
+      ));
+    const attempts = [...practiceAnswers, ...examAnswers.map((a) => ({ ...a, hintsUsed: 0 }))]
+      .sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0));
     const result = masteryFrom(attempts.map((a) => ({ isCorrect: Boolean(a.isCorrect), difficulty: a.difficulty, usedHelp: a.hintsUsed > 0 })));
     const correctCount = attempts.filter((a) => a.isCorrect).length;
     const values = {

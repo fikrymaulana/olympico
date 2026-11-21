@@ -8,8 +8,10 @@
  * Security choices (see docs/SECURITY_AND_PRIVACY.md):
  * - Passwords: argon2id (ADR 0003).
  * - Tokens: random 256-bit secrets; only SHA-256 hashes are stored.
- * - No account enumeration: registration and resend answer the same way
- *   whether or not the email is already registered.
+ * - Registration refuses an email that already has an account with a plain
+ *   error (owner decision 2026-11-21, ADR 0012, US-1.1.1 #6). This tells a
+ *   visitor that the address is registered; the per-IP sign-up limit slows
+ *   anyone trying many addresses. Resend still answers the same either way.
  * - Sign-in errors do not say whether the email exists; unknown emails still
  *   run a password hash so timing does not leak it either.
  * - Rate limits are kept in PostgreSQL.
@@ -55,6 +57,7 @@ const getDummyHash = () => (dummyHash ??= hashPassword(`no-account-${generateTok
 export type RegisterResult =
   | { ok: true }
   | { ok: false; code: 'VALIDATION_FAILED'; fields: FieldErrors }
+  | { ok: false; code: 'EMAIL_IN_USE' }
   | { ok: false; code: 'RATE_LIMITED'; retryAfterSeconds: number };
 
 export async function registerParent(ctx: AuthContext, rawInput: unknown, meta: RequestMeta): Promise<RegisterResult> {
@@ -67,16 +70,8 @@ export async function registerParent(ctx: AuthContext, rawInput: unknown, meta: 
 
   const existing = await ctx.db.query.users.findFirst({ where: eq(users.email, input.email) });
 
-  if (existing) {
-    // Same response as a new registration (no enumeration).
-    if (existing.emailVerified) {
-      await ctx.mailer.send(accountExistsEmail(ctx, input.email));
-    } else {
-      const token = await issueVerificationToken(ctx, existing.id);
-      await ctx.mailer.send(verificationEmail(ctx, input.email, existing.firstName, token));
-    }
-    return { ok: true };
-  }
+  // Any existing account (parent, student or admin, confirmed or not): refuse, send nothing (ADR 0012).
+  if (existing) return { ok: false, code: 'EMAIL_IN_USE' };
 
   const passwordHash = await hashPassword(input.password);
   const token = await ctx.db.transaction(async (tx) => {
@@ -279,20 +274,6 @@ function verificationEmail(ctx: AuthContext, to: string, firstName: string, toke
       link,
       '',
       `The link works for ${VERIFICATION_TTL_HOURS} hours. If you did not create an account, you can ignore this email.`,
-    ].join('\n'),
-  };
-}
-
-function accountExistsEmail(ctx: AuthContext, to: string) {
-  return {
-    to,
-    subject: 'You already have a JISMO account',
-    text: [
-      'Someone tried to create a JISMO account with this email address, but you already have one.',
-      '',
-      `Sign in here: ${ctx.appUrl}/signin`,
-      '',
-      'If this was not you, you can ignore this email. Your account has not changed.',
     ].join('\n'),
   };
 }
