@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: Owner decisions, git init, design proposal (Claude Code, Opus 5.5)
+
+- `git init` (branch `main`); `JISMO/` added to `.gitignore`; first commit `fccda64` of the recovered state, approved by the owner. Not pushed (no remote).
+- Added ADRs 0001 to 0006 in `docs/DECISIONS/` (importer out of scope with dummy data, content internal-only, argon2id, PostgreSQL instead of Redis, Science P2 to P6, Anti-Slop DURING) and updated the ADR index.
+- `DESIGN.md`: Anti-Slop mode set to DURING; section 3 holds the "Cut-Paper Workbook" direction, approved by the owner later the same day and logged in section 6. Palette contrast computed with a WCAG script. Added T-110 (apply tokens).
+- Updated `TASKS.md` (T-101 done, T-102 cancelled, T-106 to T-109 added), `KNOWN_ISSUES.md` (KI-001 resolved), `NEXT_STEPS.md`, `CURRENT_STATUS.md`, `HANDOVER.md`.
+- No application code changed. These doc changes are **uncommitted**.
+
 ---
 
 ## 2026-11-21: Recovery and handover system (Claude Code, Opus 5.5)

@@ -11,13 +11,13 @@
 |---|---|
 | Importer (`../jismo-paper-importer`) | **Working.** 534/534 tests pass. Git clean on `main` at `e74d016` (2026-09-12). |
 | Importer data (`data/jismo.db`, `output/`) | Present. **Not in git** (gitignored). No backup known. |
-| New app (`olympico`) | **Scaffold only.** Does not build. No git repository. No migrations. No UI beyond a placeholder home page. |
+| New app (`olympico`) | **Scaffold only.** Does not build. Git initialized 2026-11-21 (`main`, first commit `fccda64`, no remote). No migrations. No UI beyond a placeholder home page. |
 | PostgreSQL | Never created from this repo. No `drizzle/` migrations folder. Docker is not installed on this machine. |
 | Handover docs | Created in this session (see CHANGELOG). |
 
 ## 2. olympico: verified facts
 
-- **Not a git repository.** `git status` returns "not a git repository". All work exists only on disk. Every file is dated 2026-11-21 between 11:39 and 12:46, which suggests the previous agent generated the whole scaffold in a single session on that day.
+- **Git:** initialized 2026-11-21 after recovery (`fccda64`, `JISMO/` excluded). Before that it was not a repository, so there is no earlier history. Every file is dated 2026-11-21 between 11:39 and 12:46, which suggests the previous agent generated the whole scaffold in a single session on that day.
 - **Implemented code** (all under `src/`):
   - `app/page.tsx`: static placeholder with links to `/login` and `/register`. **Both routes do not exist** (404).
   - `app/layout.tsx`, `app/globals.css`: root layout, Inter font, Tailwind.

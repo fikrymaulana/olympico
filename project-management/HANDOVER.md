@@ -4,7 +4,17 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, recovery session (Claude Code, Opus 5.5)
+## Latest: 2026-11-21, owner decisions (Claude Code, Opus 5.5, same session)
+
+- Owner answered the open questions; all recorded as ADRs 0001 to 0006 (see `NEXT_STEPS.md` table).
+- **Important scope rule:** do not touch `../jismo-paper-importer` or its data. Use dummy data in the web app (ADR 0001).
+- olympico is now a git repo: `main`, first commit `fccda64` (state as recovered, `JISMO/` excluded). Doc updates after that commit are **uncommitted**, pending owner approval.
+- `DESIGN.md` section 3: "Cut-Paper Workbook" direction, **approved by the owner 2026-11-21** (logged in section 6). Logo, mascot and dark mode remain open.
+- No application code changed. Next recommended task: T-103 + T-106 + T-107 (compile on the decided stack). Needs approval.
+
+---
+
+## Earlier: 2026-11-21, recovery session (Claude Code, Opus 5.5)
 
 ### Context
 

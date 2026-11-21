@@ -7,8 +7,8 @@ Do not delete resolved items; mark them.
 
 | ID | Severity | Status | Issue |
 |---|---|---|---|
-| KI-001 | CRITICAL | OPEN | `olympico` is not under version control. Any accidental overwrite is unrecoverable. Needs `git init` and a first commit (requires user approval). Note `.gitignore` excludes `*.db`, `*.sqlite*`, `.env`; confirm `JISMO/` (241 MB of PDFs) should also be excluded before the first commit. |
-| KI-002 | CRITICAL | OPEN | Importer data `jismo-paper-importer/data/jismo.db` and `output/` (Question Pack, 42 AI enrichments, crops) are gitignored and have no known backup. |
+| KI-001 | CRITICAL | RESOLVED 2026-11-21 (git initialized, commit `fccda64`, `JISMO/` excluded) | `olympico` is not under version control. Any accidental overwrite is unrecoverable. Needs `git init` and a first commit (requires user approval). Note `.gitignore` excludes `*.db`, `*.sqlite*`, `.env`; confirm `JISMO/` (241 MB of PDFs) should also be excluded before the first commit. |
+| KI-002 | CRITICAL | OPEN (user-owned; importer out of scope per ADR 0001) | Importer data `jismo-paper-importer/data/jismo.db` and `output/` (Question Pack, 42 AI enrichments, crops) are gitignored and have no known backup. |
 | KI-003 | MEDIUM | OPEN | Importer stores diverge: `ai-enrichment.json` has 42 entries, SQLite `ai_enrichments` has 0; `review.json` has 5 entries, SQLite `reviews` has 1. Source of truth undefined. |
 
 ## Build and tooling (olympico)
