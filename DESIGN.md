@@ -67,6 +67,7 @@ Core palette = Pool Blue + Plum + Sunshine; accent = Tangerine. Feedback colours
 - Numbers in timers, scores and tables use `font-variant-numeric: tabular-nums` so they don't jitter.
 - Minimum body size 18px on student screens (young readers), 16px on parent screens.
 - Both are Google Fonts loaded through `next/font`, which self-hosts them at build time (fits the self-hosted requirement).
+  - 2026-11-21 update (KI-066): the font files are now committed in `src/app/fonts/` (variable, Latin subset, SIL OFL) and loaded with `next/font/local`, so builds no longer download from Google. Source and checksums: `src/app/fonts/README.md`.
 
 ### Identity motif: cut-paper pieces
 - Cards, choices and buttons: 2px Ink outline + hard offset shadow `4px 4px 0 Ink`. On press, the piece moves down into its shadow (translate 4px, shadow 0). The shadow is the elevation cue **and** the "this can be pressed" affordance (R-12 reason).

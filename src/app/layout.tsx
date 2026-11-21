@@ -1,19 +1,20 @@
 import type { Metadata } from 'next';
-import { Fredoka, Lexend } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
 // Fredoka: friendly rounded display face. Lexend: built for reading fluency,
-// with clear numerals for maths. next/font self-hosts both at build time.
-const fredoka = Fredoka({
-  subsets: ['latin'],
-  weight: ['500', '600'],
+// with clear numerals for maths. Both are variable fonts kept in ./fonts
+// (Latin subset, SIL OFL), so no build or page load depends on Google (KI-066).
+const fredoka = localFont({
+  src: './fonts/fredoka-latin-variable.woff2',
+  weight: '300 700',
   variable: '--font-fredoka',
   display: 'swap',
 });
 
-const lexend = Lexend({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const lexend = localFont({
+  src: './fonts/lexend-latin-variable.woff2',
+  weight: '100 900',
   variable: '--font-lexend',
   display: 'swap',
 });

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-115 self-hosted fonts (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- Downloaded with owner approval: `@fontsource-variable/fredoka@5.3.0` and `@fontsource-variable/lexend@5.3.0` (npm), unpacked outside the repo. Committed only `src/app/fonts/{fredoka,lexend}-latin-variable.woff2`, `OFL-Fredoka.txt`, `OFL-Lexend.txt` and a `README.md` with source and SHA-256. No new package dependency.
+- `src/app/layout.tsx` uses `next/font/local` instead of `next/font/google`. DESIGN.md typography note annotated.
+- Verification: tsc 0; vitest 133/133; lint 0 errors; build pass, and the built font files are byte-identical to the committed ones (the only Google URLs in the build are Next.js internal constants). Browser: both fonts `loaded`, body in Lexend and headings in Fredoka, zero requests to Google, × ÷ … render; the dev server no longer logs "Failed to download Lexend".
+
 ## 2026-11-21: T-305 student progress view (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

@@ -76,7 +76,7 @@ Do not delete resolved items; mark them.
 | KI-063 | LOW | OPEN | PostgreSQL truncates identifiers to 63 characters; 2 generated foreign-key names were shortened. drizzle-kit's snapshot keeps the long names, so a future diff may try to drop and recreate those constraints. Check any future migration that touches them. |
 | KI-064 | MEDIUM | OPEN | Development database role `fikry` is a superuser and the connection is unencrypted (`ssl = false`) across subnets 192.168.18.x and 192.168.3.x. Acceptable for development only; production must use a least-privilege role and TLS. |
 | KI-065 | LOW | OPEN | `.env` (contains the database password) is readable by other macOS users (`-rw-r--r--`). Run `chmod 600 .env`. |
-| KI-066 | LOW | OPEN | `next build` downloads Fredoka and Lexend from Google Fonts (`next/font/google`); a network blip failed one build on 2026-11-21. Self-host the font files (`next/font/local`) to make builds offline-safe. |
+| KI-066 | LOW | RESOLVED 2026-11-21 (T-115 fonts in `src/app/fonts/`) | `next build` downloads Fredoka and Lexend from Google Fonts (`next/font/google`); a network blip failed one build on 2026-11-21. Self-host the font files (`next/font/local`) to make builds offline-safe. |
 | KI-067 | MEDIUM | OPEN | Consent withdrawal (ADR 0009 lifecycle) is not implemented yet; consent can only be granted. |
 | KI-068 | LOW | OPEN | A parent cannot resend an invitation (only cancel and invite again), edit a child's grade, or remove a child yet. |
 | KI-069 | LOW | OPEN | Consent is a single checkbox covering three purposes (data collection, learning analytics, progress reports), recorded as three rows. Whether purposes must be separately optional is a question for the legal review. |

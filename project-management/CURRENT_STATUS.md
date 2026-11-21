@@ -247,3 +247,9 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Same data and rules as the parent view (ADR 0008); level words are friendlier (for example "Growing" for developing).
 - Checks: `npx tsc --noEmit` 0 errors; `npx vitest run` 133/133 (16 files); `npm run lint` 0 errors, 11 warnings; `npm run build` pass.
 - Browser click-through as test child `dewi.three@example.test` (Primary 3, owner-approved, created through the real invite flow): empty state, filled state after three Maths sessions, level bar, review link, 375px. Gate 010 PASS.
+
+## 3q. T-115 self-hosted fonts (2026-11-21, on `develop`, committed)
+
+- Fredoka and Lexend are committed as variable Latin WOFF2 files in `src/app/fonts/` (SIL OFL licences included) and loaded with `next/font/local`. Builds and the dev server no longer contact Google Fonts.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 133/133; `npm run lint` 0 errors; `npm run build` pass; browser shows both fonts loaded with no Google requests.
+- Not tested: a build with the network fully switched off (the build output was checked for Google font downloads instead).

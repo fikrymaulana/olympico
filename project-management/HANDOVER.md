@@ -4,7 +4,14 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-305 student progress view (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-115 self-hosted fonts (Claude Code, Opus 5.5, same session)
+
+- T-305 committed as `be6a930`. T-115 committed on `develop`.
+- Fonts now live in `src/app/fonts/` and load through `next/font/local`; see the README there for source and checksums. The downloaded packages stayed outside the repo (session scratchpad).
+
+---
+
+## Earlier: 2026-11-21, T-305 student progress view (Claude Code, Opus 5.5, same session)
 
 - T-304 committed as `b7d070c`. T-305 committed on `develop`.
 - `/student/progress` reuses `src/lib/family/progress.ts` (`getOwnProgress`). Link from `/student`.
