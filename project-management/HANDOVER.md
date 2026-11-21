@@ -4,9 +4,29 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-601 mock exams (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-602c admin mock exam builder (Claude Code, Opus 5.5, same session)
 
-- The owner fast-forwarded `main` to `ebbf4b8` outside the session; work continues on `develop`. T-601 **uncommitted**.
+- T-602a and T-602c committed together on `develop` (owner-approved).
+- `src/lib/admin/exams.ts` holds the rules: drafts only are editable; publish needs at least one question and every question visible to students; back to draft only if no session exists; copy makes a new draft. The student list (`listExams`) already hides an exam if any question stops being visible.
+- Pages `/admin/exams` and `/admin/exams/[id]`; forms in `src/components/admin/exam-forms.tsx`.
+- Done: tests, typecheck, lint, build, full browser click-through (gate 008 PASS). Two draft Maths P3 test exams were left on the dev DB (invisible to children); archive them or keep them for later testing.
+
+---
+
+## Earlier: 2026-11-21, T-602a admin question bank (Claude Code, Opus 5.5, same session)
+
+- T-601 committed as `7c9821c`. T-602a is **uncommitted** on `develop`.
+- Admins are created only by `npm run admin:create -- --email ... --first ... --last ...` (password asked on the terminal, or `ADMIN_PASSWORD`). No admin sign-up page.
+- `/admin/questions`: list with subject, grade, status and text filters, 25 per page. `/admin/questions/[id]`: edit stem, choices, correct answer or accepted answers, difficulty, topic, hint, explanation, tutorial steps; status steps draft, in review, approved, published, withdrawn (reason required).
+- Rules in `src/lib/admin/questions.ts`: editing an approved or published question sends it back to review; approve and publish need complete content, a verified answer, and (for source-paper questions) a current rights grant for students; every edit writes a `question_versions` snapshot (and an `answer_key_versions` row when the answer changes); every change goes to `audit_logs`.
+- Dev DB (owner-approved): test admin `admin.one@example.test` (password = `PASSWORD` in `src/lib/auth/service.test.ts`). The Science P4 freezing-point sample question went through every status and ends Published at version 3, content unchanged.
+- Browser click-through done; gate 007 PASS. Three fixes made during it (divider, stale form messages, phone order).
+
+---
+
+## Earlier: 2026-11-21, T-601 mock exams (Claude Code, Opus 5.5, same session)
+
+- The owner fast-forwarded `main` to `ebbf4b8` outside the session; work continues on `develop`. Committed later as `7c9821c`.
 - `src/lib/exams/service.ts` (list, start/resume, state, save, flag, pause, resume, submit, review; server clock and pause reconciliation) + 8 tests with a controlled clock. `src/lib/db/seeds/sample-exams.ts` (11 exams; called from `seed.ts`). Pages under `src/app/student/exams/`; `src/components/exams/exam-runner.tsx`.
 - Dev DB: sample exams seeded and one exam taken by the test child (owner-approved). Gate 006 PASS.
 - If port 3000 is busy, the preview server moves to 3001; email links still use APP_URL (3000).

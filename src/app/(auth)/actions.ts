@@ -48,7 +48,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     const result = await authenticate(getAuthContext(), input, getRequestMeta());
     if (result.ok) {
       await startSession(result.userId);
-      destination = result.role === 'student' ? '/student' : '/account';
+      destination = result.role === 'student' ? '/student' : result.role === 'admin' ? '/admin' : '/account';
     } else if (result.code === 'VALIDATION_FAILED') {
       return { status: 'error', message: 'Please check the highlighted fields.', fields: result.fields, values };
     } else if (result.code === 'INVALID_CREDENTIALS') {

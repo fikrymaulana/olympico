@@ -2,9 +2,32 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-602c admin mock exam builder (Claude Code, Opus 5.5)
+
+On `develop`. Committed together with T-602a (owner-approved).
+
+- New `src/lib/admin/exams.ts` (listExamPapers, createExam, getExamForEdit, updateExamSettings, setExamQuestions, transitionExam, duplicateExam, allowedExamActions) + `exams.test.ts` (8 tests). `rightsForStudents` exported from `src/lib/admin/questions.ts`.
+- UI: `src/app/admin/exams/page.tsx`, `src/app/admin/exams/[examId]/page.tsx`, `src/app/admin/exam-actions.ts`, `src/components/admin/exam-forms.tsx`; "Mock exams" link in `admin-shell.tsx`; exam status labels in `status.ts`; neutral wording in `src/app/admin/{loading,error}.tsx`.
+- No schema change, no migration. Exam changes go to `audit_logs` (resource type `exam_paper`).
+- Verification: tsc 0; vitest 123/123 (15 files); lint 0 errors (11 old warnings); build pass. Browser click-through on the dev DB (owner-approved): gate 008 PASS; two fixes during it (back-to-draft hidden once started, named Add buttons).
+- Dev DB: draft exams "Browser test exam: Maths P3" and "Copy of Browser test exam: Maths P3" (Maths P3, 2 questions each). Both are drafts, so no child sees them.
+- Docs: `anti-slop/gate-008-2026-11-21.md`, CURRENT_STATUS 3n, TASKS, KNOWN_ISSUES (KI-080 resolved, KI-088 to KI-090), NEXT_STEPS, HANDOVER.
+
+## 2026-11-21: T-602a admin question bank (Claude Code, Opus 5.5)
+
+On `develop`. Committed together with T-602c (owner-approved).
+
+- New `src/lib/admin/questions.ts` (createAdmin, listQuestions, getQuestionForEdit, updateQuestion, transitionQuestion, publishProblems, allowedActions) + `questions.test.ts` (16 tests); `src/lib/admin/cli.ts` and `npm run admin:create`.
+- Sign-in sends admins to `/admin`; `/account` redirects admins there. `src/app/(auth)/actions.ts`, `src/app/account/page.tsx`, `package.json`.
+- UI: `src/app/admin/{page,loading,error,actions}.tsx|ts`, `src/app/admin/questions/page.tsx`, `src/app/admin/questions/[questionId]/page.tsx`, `src/components/admin/{admin-shell,question-editor,status-actions,status}.tsx|ts`.
+- No schema change, no migration. Admin changes are written to `audit_logs`; `admin_actions` is unused (KI-082).
+- Docs: `anti-slop/gate-007-2026-11-21.md`, AGENTS.md project-state row, CURRENT_STATUS 3m, TASKS (T-602 split), KNOWN_ISSUES (KI-082 to KI-087), NEXT_STEPS, HANDOVER, DEVELOPMENT_WORKFLOW (admin command).
+- Verification: tsc 0; vitest 115/115 (14 files); lint 0 errors (11 old warnings); build pass. Browser click-through on the dev DB with an owner-approved test admin: gate 007 PASS (three layout and message fixes made during it).
+- Dev DB: admin `admin.one@example.test` created; sample question "At what temperature does pure water freeze?" (Science P4) edited (no content change, now version 3) and moved through every status; it ends Published.
+
 ## 2026-11-21: T-601 mock exams (Claude Code, Opus 5.5)
 
-On `develop`. Uncommitted pending approval.
+On `develop`. Committed as `7c9821c`.
 
 - New `src/lib/exams/service.ts` + `service.test.ts` (8 tests); `src/lib/db/seeds/sample-exams.ts`; `seed.ts` seeds sample exams; `sampleId` exported from `sample-content.ts`.
 - UI: `src/app/student/exams/{actions.ts,page.tsx,[sessionId]/page.tsx,[sessionId]/review/page.tsx}`, `src/components/exams/exam-runner.tsx`, mock exams section on `/student`.

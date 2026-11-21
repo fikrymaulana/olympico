@@ -213,3 +213,22 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Whether the previous agent intended more files that were never written (README lists `components/`, `types/`, `e2e/`, route groups; none exist).
 - Docker Compose stack behavior (Docker not installed here).
 - Which of `review.json` / SQLite `reviews` is the intended source of truth.
+
+## 3m. T-602a admin question bank (2026-11-21, on `develop`, committed)
+
+- Admin accounts: created only from the command line (`npm run admin:create`); verified, role `admin`, logged to `audit_logs` without the password. Sign-in sends admins to `/admin`.
+- `/admin/questions`: filters (subject, grade, status, text), paging, empty state. `/admin/questions/[id]`: content editor, status steps, history.
+- Workflow: draft, in review, approved, published, withdrawn (reason required), back to draft. Approve and publish check: question text, choices and correct answer (or accepted answers), verified answer, and a current student rights grant when the question comes from a source paper. Editing approved or published content sends it back to review.
+- Versions: `question_versions` snapshot per edit (plus the state before the first edit); `answer_key_versions` when the answer changes; an admin-set answer is recorded as `human_review` verification.
+- Checks: `npx tsc --noEmit` 0 errors; `npx vitest run` 115/115 (14 files; 16 admin tests); `npm run lint` 0 errors, 11 warnings (none new); `npm run build` pass.
+- Browser click-through on the dev DB as test admin `admin.one@example.test` (owner-approved): filters, paging, empty results, edit validation, save, every status step, withdraw reason, keyboard, 375px layout, sign-out. Gate 007 PASS. One sample question (Science P4, freezing point) was edited without content change and ends Published at version 3.
+- Checked by tests or code only: approve refused for an unverified answer or a missing rights grant, loading and error pages, number-answer editing.
+
+## 3n. T-602c admin mock exam builder (2026-11-21, on `develop`, committed)
+
+- `/admin/exams`: create a draft custom exam (title, subject, grade; refused where the subject is not offered, ADR 0005) and list all custom exams with question count, time and how often they were started.
+- `/admin/exams/[id]`: while a draft, edit rules (title, description, instructions, countdown minutes or no limit, pausing not allowed / limited with count and total minutes / any time, review mode) and choose and order questions of the same subject and grade. Status steps: publish (needs at least one question and every question visible to students), archive, back to draft (only if nobody has started it), make a copy.
+- Published and archived exams are fixed; the page shows their rules and questions read-only.
+- Checks: `npx tsc --noEmit` 0 errors; `npx vitest run` 123/123 (15 files; 8 exam builder tests); `npm run lint` 0 errors, 11 warnings (none new); `npm run build` pass.
+- Browser click-through on the dev DB as the test admin (owner-approved): create (with both refusals), rules validation and save, add, reorder, remove and save questions, publish, archive, back to draft, copy, keyboard, 375px. Gate 008 PASS. Left on the dev DB: two draft Maths P3 test exams (not visible to children).
+- Checked by tests only: publish refused for a hidden question; student list hiding an exam after a question is withdrawn.

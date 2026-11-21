@@ -2,7 +2,7 @@
 
 This file is the entry point for **any** AI coding agent (Claude Code, Codex, Cursor, Kilo, Gemini, Copilot, or a human contractor) working on JISMO. It is tool-agnostic on purpose. Agent-specific files (`CLAUDE.md`, `GEMINI.md`, `.cursorrules`) may exist, but they must point here and must not contradict this file.
 
-Last reviewed: 2026-11-21.
+Last reviewed: 2026-11-21 (project-state table updated after T-601).
 
 ---
 
@@ -12,7 +12,7 @@ JISMO is a self-hosted Mathematics and Science learning platform for Primary 1 t
 
 | Codebase | Path | Role | State |
 |---|---|---|---|
-| **olympico** (this folder) | `/Users/fikry/Devbox/olympico` | New learning web app (Next.js, PostgreSQL) | Early scaffold. Does not build. **Not a git repository yet.** |
+| **olympico** (this folder) | `/Users/fikry/Devbox/olympico` | New learning web app (Next.js, PostgreSQL) | Git repository; active branch `develop`. Builds and tests pass. Parent and child accounts, practice, learning state, parent progress and mock exams work on sample content. See `CURRENT_STATUS.md` for verified detail. (Updated 2026-11-21; at recovery it did not build and had no git.) |
 | **jismo-paper-importer** | `/Users/fikry/Devbox/jismo-paper-importer` | Python importer: PDF to reviewed Question Pack, SQLite store | Working, 534 tests passing, git-tracked |
 
 Read `project-management/CURRENT_STATUS.md` for the verified state before believing anything else, including the rest of this repo's documentation.

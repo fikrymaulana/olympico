@@ -90,5 +90,14 @@ Do not delete resolved items; mark them.
 | KI-077 | LOW | OPEN | Students cannot see their own progress or mastery yet; only parents can. |
 | KI-078 | LOW | OPEN | Mock exam answers do not update spaced repetition, adaptive level or mastery (only practice does). Decide whether exams should count. |
 | KI-079 | MEDIUM | OPEN | Original-paper mock exams are not possible yet: they need JISMO papers imported with recorded rights (ADR 0002). Only custom exams exist. |
-| KI-080 | LOW | OPEN | No admin screens to create or edit custom exams (T-602); the 11 sample exams are seeded. |
+| KI-080 | LOW | RESOLVED 2026-11-21 (T-602c admin exam builder) | No admin screens to create or edit custom exams (T-602); the 11 sample exams are seeded. |
 | KI-081 | LOW | OPEN | While paused, "Pause time left" is shown but does not count down on screen (the server enforces it correctly). |
+| KI-082 | LOW | OPEN | `admin_actions.admin_id` is NOT NULL with `ON DELETE SET NULL`, so deleting an admin user would fail. Not used by new code (admin changes go to `audit_logs`); fix the column when `admin_actions` is needed. |
+| KI-083 | LOW | OPEN | Withdrawing or editing a question does not touch practice or exam sessions already in progress: items already handed out keep the question. New sessions only pick published questions. UNVERIFIED in a browser. |
+| KI-084 | LOW | OPEN | Admin accounts have no password reset, no second factor and no admin-management screen; the command line is the only way to create one. |
+| KI-085 | LOW | OPEN | The admin editor cannot add or remove choices, change the question type, attach pictures, or edit other languages (English only). |
+| KI-086 | LOW | OPEN | Question history on the edit page shows the last 20 audit entries only. |
+| KI-087 | LOW | OPEN | The site has no favicon, so every page logs a 404 for `/favicon.ico`. Needs the owner's logo or icon (R-23); not invented. |
+| KI-088 | LOW | OPEN | The exam builder uses one section and 1 point per question; it cannot make several sections, per-question points or a pass mark, although the schema has columns for them. |
+| KI-089 | LOW | OPEN | Draft and archived exams cannot be deleted, only archived. |
+| KI-090 | LOW | OPEN | Leaving the exam page with unsaved question changes gives no warning; the changes are lost. |

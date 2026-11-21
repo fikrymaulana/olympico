@@ -46,7 +46,10 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 | T-401 | Practice engine: subject, topic and random modes; lengths; Easy/Medium/Hard; feedback modes; hints, explanations, tutorials; summary; expiry | DONE (not browser-tested) | 2026-11-21, committed `b8ea61e` on `task/T-401-practice-engine`. Migration 0004 not applied to dev DB (owner choice). Gate 004 R-35 FAIL. |
 | T-402 | Learning-state engine: adaptive difficulty, spaced repetition, weak-question mode, mastery updates (ADR 0008 rules) | DONE (not browser-tested) | 2026-11-21, committed `e4b7fff` on `task/T-402-learning-state`. No migration. |
 | T-601 | Mock exams for students: timer, pause rules, flags, review modes; sample custom exams | DONE | 2026-11-21 on `develop`. Gate 006 PASS. Original-paper exams blocked on rights (KI-079). |
-| T-602 | Admin screens to create and publish custom mock exams (ADR 0010) | TODO | Needs an admin sign-in path first |
+| T-602 | Admin screens to create and publish custom mock exams (ADR 0010) | SPLIT | Split 2026-11-21 into T-602a, T-602b, T-602c. |
+| T-602a | Admin bootstrap (command line), admin sign-in routing, question bank list and editor, publication workflow, versions, audit log | DONE | 2026-11-21 on `develop`, committed. 16 service tests. Gate 007 PASS (browser click-through on the dev DB). |
+| T-602b | Admin screens for source papers and content rights grants | TODO | Publishing a question from a source paper already checks for a grant (T-602a). |
+| T-602c | Admin builder for custom mock exams (ADR 0010) | DONE | 2026-11-21 on `develop`, committed. 8 service tests. Gate 008 PASS (browser click-through on the dev DB). |
 | T-501 | Parent dashboard: each child's practice activity and per-topic mastery, with plain-language limitations | DONE | 2026-11-21, branch `task/T-501-parent-dashboard`. Gate 005 PASS (filled-in view tests only). |
 | T-403 | More sample content so sessions can reach 5 to 30 questions | DONE (partly) | 2026-11-21 on `develop`: 55 questions, 5 per subject and grade. Longer sessions need more content. Committed `2c17087`; seeded into the dev DB. |
 | T-114 | Merge the stacked task branches into `main` (fast-forward) | DONE | 2026-11-21, owner-approved: `main` = `1e361c6`. Task branches kept. |

@@ -19,6 +19,7 @@ export default async function AccountPage() {
   const user = await getCurrentUser();
   if (!user) redirect('/signin');
   if (user.role === 'student') redirect('/student');
+  if (user.role === 'admin') redirect('/admin');
 
   const { children, pending } = await getFamilyOverview(getAuthContext(), user.id);
 
