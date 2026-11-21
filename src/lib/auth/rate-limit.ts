@@ -19,6 +19,8 @@ export const RATE_LIMITS = {
   signInPerIp: { limit: 20, windowSeconds: 60 },
   resendPerEmail: { limit: 3, windowSeconds: 60 * 60 },
   verifyPerIp: { limit: 20, windowSeconds: 60 * 60 },
+  invitePerParent: { limit: 20, windowSeconds: 60 * 60 },
+  acceptInvitePerIp: { limit: 20, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export async function consumeRateLimit(db: Database, key: string, rule: RateLimitRule): Promise<RateLimitResult> {

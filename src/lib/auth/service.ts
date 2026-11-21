@@ -158,7 +158,7 @@ export async function resendVerification(ctx: AuthContext, rawEmail: unknown): P
 // ==================== Sign-in ====================
 
 export type SignInResult =
-  | { ok: true; userId: string }
+  | { ok: true; userId: string; role: SessionUser['role'] }
   | { ok: false; code: 'VALIDATION_FAILED'; fields: FieldErrors }
   | { ok: false; code: 'INVALID_CREDENTIALS' | 'EMAIL_NOT_VERIFIED' | 'ACCOUNT_DISABLED' }
   | { ok: false; code: 'RATE_LIMITED'; retryAfterSeconds: number };
@@ -185,7 +185,7 @@ export async function authenticate(ctx: AuthContext, rawInput: unknown, meta: Re
   if (!user.emailVerified) return { ok: false, code: 'EMAIL_NOT_VERIFIED' };
 
   await ctx.db.update(users).set({ lastLoginAt: now(ctx) }).where(eq(users.id, user.id));
-  return { ok: true, userId: user.id };
+  return { ok: true, userId: user.id, role: user.role };
 }
 
 // ==================== Sessions ====================

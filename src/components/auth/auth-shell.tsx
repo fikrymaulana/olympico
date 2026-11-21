@@ -2,14 +2,26 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 /** Page frame for the parent account screens: calm, one card, one action. */
-export function AuthShell({ title, intro, children, footer }: { title: string; intro?: ReactNode; children: ReactNode; footer?: ReactNode }) {
+export function AuthShell({
+  title,
+  intro,
+  children,
+  footer,
+  label = 'Parent account',
+}: {
+  title: string;
+  intro?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+  label?: string;
+}) {
   return (
     <div className="mx-auto flex min-h-screen max-w-xl flex-col px-4 sm:px-6">
       <header className="flex items-baseline justify-between py-6">
         <Link href="/" className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-tight">
           JISMO
         </Link>
-        <p className="text-sm text-ink-soft">Parent account</p>
+        <p className="text-sm text-ink-soft">{label}</p>
       </header>
       <main className="flex-1 pb-12 pt-2 sm:pt-8">
         <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{title}</h1>

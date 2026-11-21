@@ -43,12 +43,12 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const input = { email: String(formData.get('email') ?? ''), password: String(formData.get('password') ?? '') };
   const values = { email: input.email };
-  let signedIn = false;
+  let destination: string | null = null;
   try {
     const result = await authenticate(getAuthContext(), input, getRequestMeta());
     if (result.ok) {
       await startSession(result.userId);
-      signedIn = true;
+      destination = result.role === 'student' ? '/student' : '/account';
     } else if (result.code === 'VALIDATION_FAILED') {
       return { status: 'error', message: 'Please check the highlighted fields.', fields: result.fields, values };
     } else if (result.code === 'INVALID_CREDENTIALS') {
@@ -64,7 +64,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     logFailure('sign-in', error);
     return { status: 'error', message: GENERIC_ERROR, values };
   }
-  if (signedIn) redirect('/account'); // outside try: redirect works by throwing
+  if (destination) redirect(destination); // outside try: redirect works by throwing
   return { status: 'idle' };
 }
 

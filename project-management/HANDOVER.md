@@ -4,11 +4,22 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, development database connected (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-302 child invitations (Claude Code, Opus 5.5, same session)
+
+- `main` fast-forwarded to `1e361c6` (owner-approved). Work continues on `task/T-302-child-invitations`, **uncommitted**.
+- Migration 0003 (invitation consent columns, `cancelled` status) applied to the dev DB after a backup, with owner approval.
+- New `src/lib/family/service.ts` (+8 tests): ensureParentFamily (free plan), inviteChild (consent held on the invitation), cancelInvitation, previewInvitation, acceptInvitation (creates student, membership, student profile, consent rows; claims the invitation atomically), getFamilyOverview, getStudentHome.
+- UI: `/account` children + waiting list + invite form; `/join`; `/student`; sign-in redirects by role. Gate 003 PASS.
+- Test accounts: see CURRENT_STATUS 3g (no passwords in the repo).
+- Next: owner chooses T-401 (practice, recommended) or T-303 (consent withdrawal).
+
+---
+
+## Earlier: 2026-11-21, development database connected (Claude Code, Opus 5.5, same session)
 
 - Database machine 192.168.3.9, PostgreSQL 16.14, database `jismo_training` (development only). `.env` has the URL; never print it.
 - Backed up (`backups/jismo_training_20261121_1503_pre_migration.dump`), migrated 0000 to 0002, seeded. Verified counts in CURRENT_STATUS 3f.
-- T-301 fully browser-tested against it; gate 002 addendum = PASS. Fix found: sign-out pending state (`src/components/auth/sign-out-button.tsx`). These changes are **uncommitted**.
+- T-301 fully browser-tested against it; gate 002 addendum = PASS. Fix found: sign-out pending state (`src/components/auth/sign-out-button.tsx`). Committed as `1e361c6`.
 - Test account in the dev DB: `parent.one@example.test` (verified).
 - Next: owner approvals (commit, branch integration, KI-058), then T-302.
 

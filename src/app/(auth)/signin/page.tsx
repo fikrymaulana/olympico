@@ -9,6 +9,7 @@ export default function SignInPage({ searchParams }: { searchParams: { signed_ou
   return (
     <AuthShell
       title="Sign in"
+      label="Parents and students"
       footer={
         <p>
           New to JISMO?{' '}

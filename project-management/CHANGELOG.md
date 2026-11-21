@@ -2,7 +2,19 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-302 child invitations, joining and consent (Claude Code, Opus 5.5)
+
+Branch `task/T-302-child-invitations` (from `main` = `1e361c6`, fast-forwarded with owner approval). Uncommitted pending approval.
+
+- Schema: `families.ts` invitation consent columns and `cancelled` status; migration `0003_invitation_consent.sql`, applied to the dev DB after backup.
+- Services: `src/lib/family/service.ts` + `service.test.ts` (8 tests); `authenticate` returns the role; rate limits for invites and joins.
+- UI: `src/app/account/{page.tsx,actions.ts}`, `src/components/family/invite-form.tsx`, `src/app/join/*`, `src/app/student/page.tsx`, role redirect in `src/app/(auth)/actions.ts`, `AuthShell` label.
+- Docs: `anti-slop/gate-003-2026-11-21.md`, CURRENT_STATUS 3g, KNOWN_ISSUES (KI-066 to KI-069), TASKS, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 54/54; lint 0 errors; build pass; browser click-through on the dev DB.
+
 ## 2026-11-21: Development database connected; T-301 browser test (Claude Code, Opus 5.5)
+
+Committed as `1e361c6`.
 
 - Backed up `jismo_training` on 192.168.3.9, applied migrations 0000 to 0002, seeded; verified schema counts read-only.
 - Browser click-through of every T-301 database path; `anti-slop/gate-002-2026-11-21.md` addendum (PASS).

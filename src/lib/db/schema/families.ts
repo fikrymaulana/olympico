@@ -14,7 +14,7 @@ import { users } from './users';
 export const familyMemberRoleEnum = pgEnum('family_member_role', ['parent', 'child']);
 
 // Invitation status enum
-export const invitationStatusEnum = pgEnum('invitation_status', ['pending', 'accepted', 'rejected', 'expired']);
+export const invitationStatusEnum = pgEnum('invitation_status', ['pending', 'accepted', 'rejected', 'expired', 'cancelled']);
 
 // Consent status enum
 export const consentStatusEnum = pgEnum('consent_status', ['pending', 'granted', 'revoked']);
@@ -55,8 +55,18 @@ export const childInvitations = pgTable('child_invitations', {
   tokenHash: text('token_hash').notNull().unique(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   respondedAt: timestamp('responded_at', { withTimezone: true }),
+  // Parental consent is given by the parent when inviting. The child's user
+  // does not exist yet, so it is held here and copied into parental_consent
+  // rows when the child accepts (docs/SECURITY_AND_PRIVACY.md 2a).
+  consentFormVersion: text('consent_form_version'),
+  consentPurposes: text('consent_purposes').array(),
+  consentGivenAt: timestamp('consent_given_at', { withTimezone: true }),
+  consentIpAddress: text('consent_ip_address'),
+  consentUserAgent: text('consent_user_agent'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => ({
+  familyStatusIdx: index('child_invitations_family_status_idx').on(table.familyId, table.status),
+}));
 
 // ==================== Parental Consent Table ====================
 export const parentalConsent = pgTable('parental_consent', {

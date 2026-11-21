@@ -31,6 +31,13 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
+## 3g. T-302 child invitations (2026-11-21, branch `task/T-302-child-invitations`)
+
+- `main` fast-forwarded to `1e361c6` (owner-approved plan); checks on `main`: tsc 0, vitest 46/46, lint 0, build pass (one transient build failure on the first try, see KI-066).
+- Migration `0003_invitation_consent.sql` (additive) applied to the development database after backup `backups/jismo_training_20261121_1523_pre_0003.dump`, owner-approved. 4 migrations recorded.
+- Checks: tsc 0, vitest 54/54 (7 files; 8 family tests), lint 0 errors, build pass. Browser click-through: `anti-slop/gate-003-2026-11-21.md` (PASS).
+- Development test accounts (local only): parent `parent.one@example.test`; student `citra.one@example.test` (Primary 1). Passwords are not recorded in the repository. Dewi's invitation was cancelled.
+
 ## 3f. Development database connected (2026-11-21)
 
 - Dedicated machine 192.168.3.9 (ADR 0011), PostgreSQL 16.14 on Ubuntu 22.04, database `jismo_training`, development only. Role `fikry` is a superuser; connection not encrypted (`ssl = false`). TimescaleDB extension present (not used by the app).

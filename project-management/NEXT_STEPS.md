@@ -4,40 +4,16 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. **Approve committing** the database-connection docs and the sign-out pending-state fix on `task/T-301-parent-auth`.
-2. **Approve the branch integration plan** below (T-114). T-301 is now fully browser-tested, so merging everything through `task/T-301-parent-auth` is reasonable.
-3. **Confirm duplicate-email behaviour** (KI-058).
-4. Optional hardening of the development setup: `chmod 600 .env` (KI-065); a non-superuser role and TLS on the database machine (KI-064).
+1. **Approve committing** T-302 on `task/T-302-child-invitations` (then fast-forward `main` the same way as before, if you agree).
+2. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
+3. **Choose the next feature:**
+   - **T-401 Practice engine (recommended):** a student starts a 5/10/20/30-question session by subject, topic, year or random, with immediate or end-of-session feedback, hints, explanations and tutorial steps, using the 22 sample questions. This is the first time students can actually learn something.
+   - **T-303 Consent withdrawal:** the parent-side lifecycle from ADR 0009 (still pending legal review of the periods).
+4. Optional development hardening: `chmod 600 .env` (KI-065); non-superuser role and TLS on the database machine (KI-064); self-host fonts (KI-066).
 
-## Branch integration plan (T-114, proposed, not executed)
+## Branch state
 
-Inspected 2026-11-21:
-
-```
-main (31ef663)
- └ task/T-103-compile-baseline (+2: c3344dd, 4b63d4f)
-    └ task/T-104-T-110-config-and-tokens (+1: bdb5b7d)
-       └ task/T-201-schema-reconciliation (+3: a7be90f, d1e0de1, 57e3af6)
-          └ task/T-111-T-109-test-db-and-samples (+1: cfaf1a6)
-             └ task/T-301-parent-auth (+1: c2b77c1)
-```
-
-- **Dependent, not independent:** each branch starts at the tip of the previous one. There are no parallel branches and no duplicate commits on the live branches.
-- **Duplicates exist only in backups:** `refs/original/refs/heads/*` (4 refs) point at the pre-rewrite commits (`fccda64`, `38f2267`, `f27eadc`, `b656048`) with the same file contents. They are not on any branch.
-- **Uncommitted changes:** none on code (T-301 committed as `c2b77c1`); only the ADR 0011 doc updates.
-
-Proposed sequence, after T-301 is committed:
-1. `git switch main`
-2. `git merge --ff-only task/T-301-parent-auth` (main moves forward to the tip; no merge commit, no conflicts possible)
-3. Run typecheck, tests, lint and build on `main`.
-4. Keep the task branches until you confirm; then they can be deleted with `git branch -d` (safe: refuses unmerged branches).
-5. Separately, and only with your approval: delete the `refs/original/` backups.
-
-Risks: low. A fast-forward cannot create conflicts or change history; it fails safely if `main` has moved. The real risk is merging the T-301 code before its database paths are browser-tested; if you prefer, merge only up to `task/T-111-T-109-test-db-and-samples` now and T-301 after the click-through.
-
-## Next task after that (needs approval)
-
-**T-302: child invitations by email, child password setup and parental consent (grant only).** Withdrawal follows in its own task, after the legal review flag is acknowledged.
+`main` = `1e361c6` (fast-forwarded 2026-11-21, owner-approved). `task/T-302-child-invitations` branches from it. Older task branches and `refs/original/` backups are kept until you say otherwise.
 
 ## Answered on 2026-11-21
 

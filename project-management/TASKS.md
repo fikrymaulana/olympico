@@ -41,7 +41,9 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 | T-112 | Connect development to PostgreSQL | DONE | 2026-11-21. 192.168.3.9 `jismo_training`; backed up, migrated (0000 to 0002), seeded. |
 | T-113 | Upgrade drizzle-orm/drizzle-kit to versions that emit CHECK constraints | TODO | KI-051 |
 | T-301 | Parent registration, email verification, sign-in, sign-out | DONE | 2026-11-21, branch `task/T-301-parent-auth`. Service tested on PGlite (17 tests). Database paths need a browser click-through after T-112. Password reset moved out (KI-060). |
-| T-302 | Child invitation by email, child password setup, parental consent | TODO | Next; needs owner approval |
-| T-114 | Merge the stacked task branches into `main` (fast-forward) | TODO | Plan in NEXT_STEPS; needs owner approval |
+| T-302 | Child invitation by email, child password setup, parental consent | DONE | 2026-11-21, branch `task/T-302-child-invitations`. Grant only; withdrawal is T-303. Gate 003 PASS. |
+| T-303 | Parental consent withdrawal (ADR 0009 lifecycle) | TODO | Needs owner approval; legal review flag stays |
+| T-401 | Practice engine: start a session (modes, length, feedback, difficulty) using sample questions | TODO | Candidate next feature |
+| T-114 | Merge the stacked task branches into `main` (fast-forward) | DONE | 2026-11-21, owner-approved: `main` = `1e361c6`. Task branches kept. |
 
 Later phases: tasks to be broken down when the phase is approved (see MASTER_PLAN.md).
