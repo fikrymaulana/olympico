@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-22: T-701 Question Pack import (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- New `src/lib/content/pack.ts` (read and validate a pack: schema 1.0, `pack.json` checksum required, paths kept inside the pack, subject and grade from the paper), `src/lib/content/import.ts` (paper found or created; questions as drafts; skip existing; answers only as "imported"; learning content as drafts; audit log), `src/lib/content/import-cli.ts` and `npm run content:import`; `import.test.ts` (12 tests).
+- New `src/lib/storage/files.ts`: private file store (local folder `storage/`, ignored by git; MinIO in T-702).
+- Docs: ADR 0014 (and 0001 note), TASKS (T-303 deferred, T-701), NEXT_STEPS (pilot path), KNOWN_ISSUES, CURRENT_STATUS 3x, HANDOVER, DEVELOPMENT_WORKFLOW (content import).
+- Verification: tsc 0; vitest 166/166 (21 files); lint 0 errors; build pass. Dry run against a copy of the real pack: 42 questions, 39 images, 0 answers; `questions.json` in that pack was rewritten after export (only importer metadata differs), so it is reported as a warning.
+- Dev DB (owner-approved): imported "JISMO Spring 2026 Math P2" from a scratch copy of the pack: 1 paper, 42 draft questions, 39 images in `storage/`, all answers unknown, no rights grant. A second run skipped all 42. The importer repository was unchanged.
+- PDF ligatures (ﬁ, ﬂ) are now spelled out on import (`cleanText`, keeps ² and ½); the 9 affected imported stems were repaired on the dev DB (audit `content.import_repair`).
+
 ## 2026-11-21: T-308 owner answers on KI-058, KI-070, KI-078 (Claude Code, Opus 5.5)
 
 On `develop`. Committed after T-602b (`3367544`), owner-approved.

@@ -21,7 +21,7 @@ One file per decision: `NNNN-short-title.md`, numbered from `0001`. Never edit a
 
 | ADR | Title | Status |
 |---|---|---|
-| [0001](0001-importer-out-of-scope-dummy-data.md) | Importer out of scope; web app uses dummy data | Accepted 2026-11-21 |
+| [0001](0001-importer-out-of-scope-dummy-data.md) | Importer out of scope; web app uses dummy data | Accepted 2026-11-21; "out of scope" part superseded by 0014 |
 | [0002](0002-jismo-content-internal-only.md) | JISMO content internal-only until rights confirmed | Accepted 2026-11-21 |
 | [0003](0003-argon2id-password-hashing.md) | argon2id for password hashing | Accepted 2026-11-21 |
 | [0004](0004-postgresql-instead-of-redis.md) | Drop Redis; use PostgreSQL | Accepted 2026-11-21 |
@@ -34,6 +34,7 @@ One file per decision: `NNNN-short-title.md`, numbered from `0001`. Never edit a
 | [0011](0011-dedicated-database-machine.md) | Development database on a dedicated machine (supersedes part of 0007) | Accepted 2026-11-21 |
 | [0012](0012-duplicate-email-registration-error.md) | Sign-up with a registered email shows an error (KI-058) | Accepted 2026-11-21 |
 | [0013](0013-exam-answers-count-toward-learning.md) | Mock exam answers count toward review and mastery (KI-078) | Accepted 2026-11-21 |
+| [0014](0014-import-jismo-papers-for-pilot.md) | Use imported JISMO papers for the first pilot (supersedes part of 0001) | Accepted 2026-11-22 |
 
 ## Confirmed requirements not yet written as ADRs
 

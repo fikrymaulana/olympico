@@ -293,3 +293,11 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - KI-058: sign-up with a registered email now shows a clear error and sends nothing (ADR 0012).
 - KI-078: finished mock exam answers update review schedules and topic mastery, not the adaptive level (ADR 0013).
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 153/153; `npm run lint` 0 errors; `npm run build` pass; browser check of all three.
+
+## 3x. T-701 Question Pack import (2026-11-22, on `develop`, committed)
+
+- `npm run content:import -- --pack <folder> [--dry-run] [--subject MA|SC]` imports a Question Pack exported by the importer. The pack is only read; copy it first (AGENTS.md rule 8).
+- Imported questions are drafts linked to their paper. Pack answers become "imported" (never verified); hints and explanations are drafts; images go to the private `storage/` folder. Re-importing skips existing questions.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 165/165 (21 files); `npm run lint` 0 errors; `npm run build` pass. Dry run on a copy of the real pack (JISMO Spring 2026 Math P2): 42 questions, 39 images, 0 answers.
+- Dev DB: "JISMO Spring 2026 Math P2" imported (42 drafts, 39 images, no answers, no grant). Visible in the admin question bank and on Papers and rights as "Not for students".
+- Not done yet: showing images (T-702); answers and topics for the 42 questions (admins, T-703).

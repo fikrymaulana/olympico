@@ -4,7 +4,16 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-308 owner answers (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-22, T-701 Question Pack import (Claude Code, Opus 5.5, same session)
+
+- Owner direction 2026-11-22: get real users onto the platform first (ADR 0014). T-303 deferred.
+- T-701 built, tested and committed. Real pack imported into the dev DB (42 drafts, 39 images in `storage/`). 9 ligature stems repaired.
+- Found KI-095 (JSON values stored as strings on real PostgreSQL); propose fixing before deployment.
+- Next: T-702 images (serve from `storage/` to admins, and to students only for published, rights-cleared questions), T-703 admin finishing (answers, topics, images in the editor), T-704 deployment, T-705 pilot checklist.
+
+---
+
+## Earlier: 2026-11-21, T-308 owner answers (Claude Code, Opus 5.5, same session)
 
 - T-602b committed as `3367544`; T-308 committed right after it on `develop`.
 - KI-070 needed no action: migration 0004 was already applied on the dev DB.

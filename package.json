@@ -17,7 +17,8 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx --env-file=.env src/lib/db/seed.ts",
     "admin:create": "tsx --env-file=.env src/lib/admin/cli.ts",
-    "admin:reset-password": "tsx --env-file=.env src/lib/admin/reset-password-cli.ts"
+    "admin:reset-password": "tsx --env-file=.env src/lib/admin/reset-password-cli.ts",
+    "content:import": "tsx --env-file=.env src/lib/content/import-cli.ts"
   },
   "dependencies": {
     "argon2": "^0.40.0",

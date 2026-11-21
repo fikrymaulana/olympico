@@ -51,6 +51,7 @@ Expected on 2026-11-21: 534 passed.
 - **Seeding:** `npm run db:seed` seeds reference data and, outside production, the sample questions (`is_sample = true`). Set `SEED_SAMPLES=false` to skip samples. Seeds are safe to re-run.
 - **Build and dev server:** stop the dev server before `npm run build`. Both write to `.next`; a build during `npm run dev` makes the dev server fail with "Cannot find module" until it is restarted.
 - **Admin accounts:** `npm run admin:create -- --email <email> --first <name> --last <name>` creates a verified admin. The password is asked for on the terminal and never printed; for scripts, set `ADMIN_PASSWORD` instead. There is no admin sign-up page. A forgotten admin password: `npm run admin:reset-password -- --email <email>` (same hidden prompt or `ADMIN_PASSWORD`); it signs that admin out everywhere. Admins cannot use the email reset.
+- **Importing JISMO papers (ADR 0014):** copy the importer's `output/question-pack` folder somewhere else first (the importer's data has no backup), then `npm run content:import -- --pack <copy> --dry-run`, and without `--dry-run` once the report looks right. Imported questions are drafts; images go to `storage/` (not in git).
 - Seeders and services take a `Database` (`src/lib/db/types.ts`), so the same code runs against production Postgres and PGlite.
 
 - Generate migrations with `npm run db:generate`; read the SQL before applying.

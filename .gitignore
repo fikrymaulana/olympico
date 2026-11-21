@@ -55,3 +55,6 @@ JISMO/
 
 # Local database dumps (docs/LOCAL_DATABASE.md)
 backups/
+
+# Private uploaded and imported files (question images)
+/storage/

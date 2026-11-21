@@ -6,7 +6,14 @@ Updated 2026-11-21 (after owner answers).
 
 1. Committed on `develop`: T-308 owner answers (ADR 0012, 0013), T-602b papers and rights (`3367544`, gate 013 PASS), T-307 daily cookie refresh (`a70461c`), T-604 unsaved-changes warning (`0f6b1a2`, gate 012 PASS), T-603 admin password reset command (`d8b91a6`), T-306 sessions (`cbd3cd8`, gate 011 PASS), T-115 self-hosted fonts (`94770dd`), T-602a and T-602c (`b5e428e`), T-304 password reset (`b7d070c`), T-305 student progress (`be6a930`).
 2. Answered 2026-11-21: KI-070 (already applied), KI-058 (ADR 0012), KI-078 (ADR 0013).
-3. **Next task options:** T-303 consent withdrawal (needs owner approval), or a second sign-in factor for admins (KI-084).
+3. **Focus (owner, 2026-11-22): get real users onto the platform first.** Nice-to-have features come after. Owner answers (ADR 0014): content from imported JISMO papers; hosting on a server the owner provides; no SMTP account yet; first users are a small invited pilot.
+4. **Proposed path to the pilot (awaiting go-ahead):**
+   - T-701 Question Pack import command: done and committed; real pack imported into the dev DB.
+   - T-706 Fix JSON storage on real PostgreSQL (KI-095), with a backup and a one-off repair, before deployment.
+   - T-702 Question images: private storage, shown to admins, and to students only for published, rights-cleared questions.
+   - T-703 Admin finishing work for imported questions: enter answers, create and assign topics, see the images.
+   - T-704 Deployment: fix the Dockerfile (KI-016), production Compose (app, PostgreSQL, Caddy HTTPS), migrations on deploy, backups, step-by-step guide.
+   - T-705 Pilot launch checklist: SMTP options, secrets, first admin, rights grants, a sign-up code so only invited families can register, "Pilot" instead of "Internal preview". Deferred: T-303 consent withdrawal, a second sign-in factor for admins (KI-084).
 
 ## Branch state
 
