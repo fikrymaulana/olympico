@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { AuthShell } from '@/components/auth/auth-shell';
+import { SignOutButton } from '@/components/auth/sign-out-button';
 import { getCurrentUser } from '@/lib/auth/session';
 import { signOutAction } from '../(auth)/actions';
 
@@ -23,9 +24,7 @@ export default async function AccountPage() {
           </p>
         </section>
         <form action={signOutAction}>
-          <button type="submit" className="piece-press min-h-[48px] px-5 py-2 text-base font-medium">
-            Sign out
-          </button>
+          <SignOutButton />
         </form>
       </div>
     </AuthShell>

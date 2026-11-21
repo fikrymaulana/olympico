@@ -4,10 +4,10 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. **Install Postgres.app** and create the local database: `docs/LOCAL_DATABASE.md` steps 1 to 3. Then I verify connectivity, run `db:migrate` and `db:seed`, and finish the T-301 browser click-through (KI-057).
-2. **Approve committing** T-301 on `task/T-301-parent-auth`.
-3. **Approve the branch integration plan** below (T-114).
-4. **Confirm duplicate-email behaviour** (KI-058): keep the privacy-preserving "check your email" answer, or show an explicit "already registered" error as the old spec said.
+1. **Approve committing** the database-connection docs and the sign-out pending-state fix on `task/T-301-parent-auth`.
+2. **Approve the branch integration plan** below (T-114). T-301 is now fully browser-tested, so merging everything through `task/T-301-parent-auth` is reasonable.
+3. **Confirm duplicate-email behaviour** (KI-058).
+4. Optional hardening of the development setup: `chmod 600 .env` (KI-065); a non-superuser role and TLS on the database machine (KI-064).
 
 ## Branch integration plan (T-114, proposed, not executed)
 
@@ -19,12 +19,12 @@ main (31ef663)
     └ task/T-104-T-110-config-and-tokens (+1: bdb5b7d)
        └ task/T-201-schema-reconciliation (+3: a7be90f, d1e0de1, 57e3af6)
           └ task/T-111-T-109-test-db-and-samples (+1: cfaf1a6)
-             └ task/T-301-parent-auth (T-301 work, uncommitted)
+             └ task/T-301-parent-auth (+1: c2b77c1)
 ```
 
 - **Dependent, not independent:** each branch starts at the tip of the previous one. There are no parallel branches and no duplicate commits on the live branches.
 - **Duplicates exist only in backups:** `refs/original/refs/heads/*` (4 refs) point at the pre-rewrite commits (`fccda64`, `38f2267`, `f27eadc`, `b656048`) with the same file contents. They are not on any branch.
-- **Uncommitted changes:** only the T-301 work on `task/T-301-parent-auth`. T-111 and T-109 are committed (`cfaf1a6`).
+- **Uncommitted changes:** none on code (T-301 committed as `c2b77c1`); only the ADR 0011 doc updates.
 
 Proposed sequence, after T-301 is committed:
 1. `git switch main`

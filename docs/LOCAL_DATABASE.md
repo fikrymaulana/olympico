@@ -1,10 +1,85 @@
-# Local Database (Postgres.app)
+# Development Database
 
-ADR 0007: local development uses real PostgreSQL via **Postgres.app** on macOS. Production uses PostgreSQL. PGlite is for automated tests only.
+**Current setup (ADR 0011, 2026-11-21):** development uses PostgreSQL on a **dedicated database machine** on your network. PostgreSQL in production; PGlite only for automated tests. The Postgres.app steps further down remain as an alternative for working without the database machine.
 
-State on 2026-11-21: Postgres.app is **not installed** on the development Mac, and nothing listens on port 5432. The `psql` and `pg_isready` clients are available from Homebrew (`/opt/homebrew/opt/libpq/bin`).
+State on 2026-11-21:
+- Database machine: **192.168.3.9**, development only (owner, 2026-11-21).
+- Development Mac: 192.168.18.21, on a **different subnet**; traffic goes through the router 192.168.18.1. The database machine answers ping (130 to 230 ms) and SSH (port 22), but **port 5432 does not respond**: PostgreSQL is not yet listening on the network, or a firewall blocks it.
+- Because the subnets differ, the address the database machine sees may be 192.168.18.21 (routed) or the router's address (NAT). If a correct `pg_hba.conf` line is still rejected, the server log line `no pg_hba.conf entry for host "..."` shows the address to allow.
+- Verified later on 2026-11-21 (read-only session): port 5432 accepts connections; login works with `DATABASE_URL` from `.env` (database `jismo_training`, role `fikry`). Server: PostgreSQL 16.14 on Ubuntu 22.04. The `public` schema is empty (no tables, no enums); TimescaleDB is installed (its `_timescaledb_*` schemas exist); no `drizzle` migrations table yet; size 10 MB.
+- Open points: the role is a **superuser** (fine for a throwaway dev database, not a pattern for production); the connection is **not encrypted** (`ssl = false`); `.env` is readable by other macOS users (`-rw-r--r--`).
+- The development Mac has the `psql` and `pg_isready` clients (Homebrew libpq).
 
 ---
+
+## A. Dedicated database machine
+
+Placeholders: `DB_HOST` = the database machine's address (IP or hostname), `DEV_MAC_IP` = the development Mac's address on the same network. Match production: PostgreSQL **16** if you can.
+
+### A1. On the database machine (as a PostgreSQL superuser)
+
+Check the version and find the config files:
+
+```bash
+psql -c "select version();" -c "show config_file;" -c "show hba_file;"
+```
+
+Create a dedicated role and database for development. Pick a password that is not used anywhere else:
+
+```bash
+psql -c "CREATE ROLE jismo LOGIN PASSWORD 'choose-a-strong-password';"
+```
+
+```bash
+psql -c "CREATE DATABASE jismo_dev OWNER jismo;"
+```
+
+Let PostgreSQL listen on the network. In the file from `show config_file`, set (then restart PostgreSQL):
+
+```
+listen_addresses = '*'          # or the machine's LAN address only
+password_encryption = scram-sha-256
+```
+
+Allow only the development Mac, with a password. In the file from `show hba_file`, add (use `hostssl` if TLS is set up, `host` if not):
+
+```
+hostssl  jismo_dev  jismo  DEV_MAC_IP/32  scram-sha-256
+```
+
+Apply the change without a restart:
+
+```bash
+psql -c "select pg_reload_conf();"
+```
+
+Firewall: allow TCP 5432 **from DEV_MAC_IP only**. Do not expose 5432 to the internet.
+
+### A2. On the development Mac
+
+In `.env` (never committed). Keep `?sslmode=require` if the server has TLS; remove it only on a trusted home or office network without TLS:
+
+```
+DATABASE_URL=postgresql://jismo:choose-a-strong-password@DB_HOST:5432/jismo_dev?sslmode=require
+```
+
+Verify before anything else:
+
+```bash
+pg_isready -h DB_HOST -p 5432
+```
+
+```bash
+psql "postgresql://jismo:choose-a-strong-password@DB_HOST:5432/jismo_dev?sslmode=require" -c "select version();"
+```
+
+### A3. Back up, migrate, seed (with approval)
+
+The database is on your infrastructure, so migrations are run only with your go-ahead and after a backup (sections 5 and 6 below; `pg_dump` works over the network from the Mac). Always `npm run db:migrate`, never `db:push`.
+
+---
+
+## B. Alternative: Postgres.app on the development Mac
 
 ## 1. Install Postgres.app (once, done by you)
 

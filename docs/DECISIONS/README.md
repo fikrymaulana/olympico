@@ -27,10 +27,11 @@ One file per decision: `NNNN-short-title.md`, numbered from `0001`. Never edit a
 | [0004](0004-postgresql-instead-of-redis.md) | Drop Redis; use PostgreSQL | Accepted 2026-11-21 |
 | [0005](0005-science-scope-p2-p6.md) | Science covers P2 to P6 | Accepted 2026-11-21 |
 | [0006](0006-antislop-during-mode.md) | Anti-Slop in DURING mode | Accepted 2026-11-21 |
-| [0007](0007-local-postgres-app.md) | Postgres.app locally, PostgreSQL in production, PGlite for tests | Accepted 2026-11-21 |
+| [0007](0007-local-postgres-app.md) | Postgres.app locally, PostgreSQL in production, PGlite for tests | Accepted 2026-11-21; local part superseded by 0011 |
 | [0008](0008-learning-algorithms-provisional.md) | Rule-based, configurable, provisional learning algorithms | Accepted 2026-11-21 |
 | [0009](0009-child-data-minimisation-and-consent.md) | No child date of birth; consent lifecycle | Accepted 2026-11-21, legal review pending |
 | [0010](0010-custom-mock-exams-admin-only.md) | Custom mock exams admin-only | Accepted 2026-11-21 |
+| [0011](0011-dedicated-database-machine.md) | Development database on a dedicated machine (supersedes part of 0007) | Accepted 2026-11-21 |
 
 ## Confirmed requirements not yet written as ADRs
 

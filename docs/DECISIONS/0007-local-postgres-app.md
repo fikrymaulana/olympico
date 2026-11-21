@@ -1,6 +1,6 @@
 # 0007: Postgres.app for local development; PostgreSQL in production; PGlite for tests
 
-- Status: Accepted
+- Status: Accepted; the Postgres.app part is superseded by ADR 0011 (dedicated database machine)
 - Date: 2026-11-21
 - Decided by: product owner
 

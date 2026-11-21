@@ -4,12 +4,22 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, owner decisions + T-301 parent auth (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, development database connected (Claude Code, Opus 5.5, same session)
+
+- Database machine 192.168.3.9, PostgreSQL 16.14, database `jismo_training` (development only). `.env` has the URL; never print it.
+- Backed up (`backups/jismo_training_20261121_1503_pre_migration.dump`), migrated 0000 to 0002, seeded. Verified counts in CURRENT_STATUS 3f.
+- T-301 fully browser-tested against it; gate 002 addendum = PASS. Fix found: sign-out pending state (`src/components/auth/sign-out-button.tsx`). These changes are **uncommitted**.
+- Test account in the dev DB: `parent.one@example.test` (verified).
+- Next: owner approvals (commit, branch integration, KI-058), then T-302.
+
+---
+
+## Earlier: 2026-11-21, owner decisions + T-301 parent auth (Claude Code, Opus 5.5, same session)
 
 - Owner decisions recorded: ADR 0007 to 0010, `docs/LEARNING_ALGORITHMS.md` (+ `src/lib/learning/config.ts`), consent lifecycle in `docs/SECURITY_AND_PRIVACY.md` 2a (legal review pending), spec Reconciliation statuses.
-- Local DB guide: `docs/LOCAL_DATABASE.md`. Postgres.app is **not installed**; do not run `db:migrate` until connectivity is verified. Never use `db:push` (skips hand-added CHECKs).
+- Database: the owner uses a **dedicated database machine** (ADR 0011, supersedes the Postgres.app part of 0007). Setup in `docs/LOCAL_DATABASE.md` section A. Its address is not configured yet (`.env` still says localhost). Verify connectivity, back up, and get owner approval before `db:migrate`. Never use `db:push` (skips hand-added CHECKs).
 - Schema reconciled (CURRENT_STATUS 3e); CHECK-drift guard test added.
-- T-301 on branch `task/T-301-parent-auth`, **uncommitted**: migrations 0001/0002 (rate_limits, token hashes), lazy `getDb()`, `src/lib/auth/{tokens,rate-limit,validation,service,session}.ts`, `src/lib/email/mailer.ts`, pages under `src/app/(auth)`, `/account`, `/privacy`, home links. 17 service tests.
+- T-301 on branch `task/T-301-parent-auth`, committed as `c2b77c1`: migrations 0001/0002 (rate_limits, token hashes), lazy `getDb()`, `src/lib/auth/{tokens,rate-limit,validation,service,session}.ts`, `src/lib/email/mailer.ts`, pages under `src/app/(auth)`, `/account`, `/privacy`, home links. 17 service tests.
 - Browser: only non-database paths verified. Gate 002 R-35 partial. After Postgres.app: migrate, seed, register (link appears in the dev server log with MAIL_TRANSPORT=console), verify, sign in, account, sign out; update gate 002.
 - Branch integration plan in NEXT_STEPS (fast-forward only). Nothing merged; `refs/original` kept.
 - Next: T-302 child invitations (after approvals).

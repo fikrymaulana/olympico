@@ -2,9 +2,22 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: Development database connected; T-301 browser test (Claude Code, Opus 5.5)
+
+- Backed up `jismo_training` on 192.168.3.9, applied migrations 0000 to 0002, seeded; verified schema counts read-only.
+- Browser click-through of every T-301 database path; `anti-slop/gate-002-2026-11-21.md` addendum (PASS).
+- New `src/components/auth/sign-out-button.tsx` (pending state); `src/app/account/page.tsx` uses it.
+- Docs: LOCAL_DATABASE (verified state), CURRENT_STATUS 3f, KNOWN_ISSUES (KI-057 resolved; KI-063 to KI-065), TASKS, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 46/46; lint 0 errors; build pass.
+
+## 2026-11-21: Dedicated database machine (Claude Code, Opus 5.5)
+
+- ADR 0011 (supersedes the Postgres.app part of ADR 0007); `docs/LOCAL_DATABASE.md` section A for a remote PostgreSQL; TASKS, KNOWN_ISSUES, NEXT_STEPS, HANDOVER updated; stale "uncommitted" notes for T-301 corrected.
+- No code changed; no database contacted.
+
 ## 2026-11-21: Owner decisions, schema reconciliation, T-301 parent auth (Claude Code, Opus 5.5)
 
-Branch `task/T-301-parent-auth`. Uncommitted pending approval.
+Branch `task/T-301-parent-auth`. Committed as `c2b77c1`.
 
 - Decisions: `docs/DECISIONS/0007` to `0010`; `docs/LEARNING_ALGORITHMS.md`; `src/lib/learning/config.ts`; consent lifecycle in `docs/SECURITY_AND_PRIVACY.md`; spec Reconciliation statuses updated.
 - Database: `docs/LOCAL_DATABASE.md`; `.gitignore` `backups/`; `db:seed` loads `.env`; lazy `getDb()` in `src/lib/db/index.ts`; CHECK-drift guard test.

@@ -31,6 +31,16 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
+## 3f. Development database connected (2026-11-21)
+
+- Dedicated machine 192.168.3.9 (ADR 0011), PostgreSQL 16.14 on Ubuntu 22.04, database `jismo_training`, development only. Role `fikry` is a superuser; connection not encrypted (`ssl = false`). TimescaleDB extension present (not used by the app).
+- Backup before migrating: `backups/jismo_training_20261121_1503_pre_migration.dump` (10.5 KB, gitignored).
+- `npm run db:migrate` applied 0000 to 0002. Verified read-only: 60 tables, 42 enums, 6 CHECK constraints, 122 foreign keys, 91 unique indexes, 3 migration rows, no plaintext token columns. PostgreSQL shortened 2 foreign-key names longer than 63 characters (KI-063).
+- `npm run db:seed`: 2 locales, 2 subjects, 6 grades, 11 available subject-grade pairs, 1 plan, 22 topics, 22 sample questions, 110 learning-content rows.
+- Test data created by the browser test: one verified parent, `parent.one@example.test` (test password used only for local testing).
+- T-301 browser click-through completed against this database; Delivery Gate 002 now PASS (see its addendum).
+- Checks after the sign-out fix: tsc 0, vitest 46/46, lint 0 errors, build pass.
+
 ## 3e. Baseline after T-301 (2026-11-21, branch `task/T-301-parent-auth`)
 
 | Check | Result |
