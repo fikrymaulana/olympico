@@ -43,12 +43,12 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const input = { email: String(formData.get('email') ?? ''), password: String(formData.get('password') ?? '') };
-  const values = { email: input.email };
+  const values = { email: input.email, remember: formData.get('remember') === 'on' ? 'on' : '' };
   let destination: string | null = null;
   try {
     const result = await authenticate(getAuthContext(), input, getRequestMeta());
     if (result.ok) {
-      await startSession(result.userId);
+      await startSession(result.userId, { remember: formData.get('remember') === 'on' });
       destination = result.role === 'student' ? '/student' : result.role === 'admin' ? '/admin' : '/account';
     } else if (result.code === 'VALIDATION_FAILED') {
       return { status: 'error', message: 'Please check the highlighted fields.', fields: result.fields, values };

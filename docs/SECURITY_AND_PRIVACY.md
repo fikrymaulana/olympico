@@ -7,7 +7,7 @@ Last reviewed: 2026-11-21. This is an engineering document, not legal advice. Le
 | Control | State |
 |---|---|
 | Password hashing | **Implemented.** argon2id, OWASP parameters (`src/lib/auth/password.ts`). |
-| Sessions | **Implemented.** Random 256-bit token in an iron-session cookie (httpOnly, SameSite=Lax, Secure in production, 7 days). Database stores only the SHA-256 hash (`sessions.token_hash`). Sign-out deletes the row. |
+| Sessions | **Implemented.** Random 256-bit token in an iron-session cookie (httpOnly, SameSite=Lax, Secure in production, 7 days). Database stores only the SHA-256 hash (`sessions.token_hash`). Sign-out deletes the row. Updated 2026-11-21 (T-306): the session ends after 7 days without activity, or 30 days with "Keep me signed in"; each request moves the end forward (at most one database write per hour); the remember choice is sealed in the cookie; the cookie lives up to 30 days and the database decides. A password reset deletes all sessions. |
 | Session secret | **Implemented.** Fails closed if `SESSION_SECRET` is missing or under 32 characters. |
 | Email verification | **Implemented.** Single-use 24-hour link; token stored as a hash; confirmation needs a button press so link scanners cannot use it. |
 | Account enumeration | **Mitigated.** Registration and "resend link" answer the same way for known and unknown emails; sign-in uses one error for wrong password and unknown email, with a dummy hash to equalise timing. |

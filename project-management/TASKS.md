@@ -45,6 +45,7 @@ Status: TODO, IN PROGRESS, BLOCKED, DONE. Owner is the agent or person currently
 | T-304 | Password reset by email for parents and students (US-1.1.3, KI-060) | DONE | 2026-11-21 on `develop`, committed. 9 service tests. No migration (uses `password_reset_tokens`). Gate 009 PASS. |
 | T-305 | Student view of their own progress (KI-077) | DONE | 2026-11-21 on `develop`, committed. Reuses the T-501 progress data; 1 new test. Gate 010 PASS. |
 | T-115 | Self-host Fredoka and Lexend (KI-066) | DONE | 2026-11-21 on `develop`, committed. Owner-approved download of `@fontsource-variable/fredoka` and `lexend` 5.3.0; only the Latin variable files and licences are committed. |
+| T-306 | Session ends after 7 idle days; "Keep me signed in" for 30 days (US-1.1.2, KI-060) | DONE | 2026-11-21 on `develop`, committed. 3 new tests. No migration. Gate 011 PASS. |
 | T-303 | Parental consent withdrawal (ADR 0009 lifecycle) | TODO | Needs owner approval; legal review flag stays |
 | T-401 | Practice engine: subject, topic and random modes; lengths; Easy/Medium/Hard; feedback modes; hints, explanations, tutorials; summary; expiry | DONE (not browser-tested) | 2026-11-21, committed `b8ea61e` on `task/T-401-practice-engine`. Migration 0004 not applied to dev DB (owner choice). Gate 004 R-35 FAIL. |
 | T-402 | Learning-state engine: adaptive difficulty, spaced repetition, weak-question mode, mastery updates (ADR 0008 rules) | DONE (not browser-tested) | 2026-11-21, committed `e4b7fff` on `task/T-402-learning-state`. No migration. |

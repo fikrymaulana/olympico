@@ -253,3 +253,10 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Fredoka and Lexend are committed as variable Latin WOFF2 files in `src/app/fonts/` (SIL OFL licences included) and loaded with `next/font/local`. Builds and the dev server no longer contact Google Fonts.
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 133/133; `npm run lint` 0 errors; `npm run build` pass; browser shows both fonts loaded with no Google requests.
 - Not tested: a build with the network fully switched off (the build output was checked for Google font downloads instead).
+
+## 3r. T-306 session lifetime and "Keep me signed in" (2026-11-21, on `develop`, committed)
+
+- A session now ends after 7 days without activity (US-1.1.2 criterion 4), or 30 days with "Keep me signed in" (criterion 8). Before this, sessions ended 7 days after sign-in however active the user was.
+- Renewal happens when the signed-in user is looked up, at most one database write per hour per session, and never shortens a session.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 136/136; `npm run lint` 0 errors; `npm run build` pass. Browser: both choices create 30.00 and 7.00 day sessions on the dev DB; sign-out removes the row. Gate 011 PASS.
+- Not done: the cookie itself is not renewed, so a remembered session also ends 30 days after sign-in at the latest (the cookie expires then). Recorded as KI-091.

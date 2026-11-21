@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-306 session lifetime and remember me (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- `src/lib/auth/service.ts`: `createSession(..., { remember })`; `getSessionUser(..., { remember })` renews the session end (7 or 30 days from now, at most one write per hour, never shorter). 3 new tests in `service.test.ts`.
+- `src/lib/auth/session.ts`: the sealed cookie also holds `remember`; cookie lifetime 30 days. `src/app/(auth)/actions.ts` passes the choice; checkbox on `src/app/(auth)/signin/signin-form.tsx`.
+- No schema change, no migration.
+- Docs: SECURITY_AND_PRIVACY sessions row, `anti-slop/gate-011-2026-11-21.md`, CURRENT_STATUS 3r, TASKS (T-306), KNOWN_ISSUES (KI-060 resolved), NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 136/136 (16 files); lint 0 errors; build pass. Browser: sign-in with and without the box (database shows 30.00 and 7.00 day sessions), sign-out removes the row, 375px. Gate 011 PASS.
+
 ## 2026-11-21: T-115 self-hosted fonts (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

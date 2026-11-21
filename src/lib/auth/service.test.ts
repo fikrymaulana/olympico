@@ -230,5 +230,41 @@ describe('parent auth service', () => {
       expect(await getSessionUser(ctx, token)).toBeNull();
       await testDb.db.update(users).set({ isActive: true }).where(eq(users.id, userId));
     });
+
+    const DAY = 24 * 3600_000;
+    const at = (start: number, days: number): AuthContext => ({ ...ctx, now: () => new Date(start + days * DAY) });
+    const endOf = async (token: string) =>
+      (await testDb.db.query.sessions.findFirst({ where: eq(sessions.tokenHash, hashToken(token)) }))!.expiresAt.getTime();
+
+    it('ends after 7 days without activity, but keeps going while the user is active', async () => {
+      const start = Date.now();
+      const { token } = await createSession(at(start, 0), userId, { ip: '192.0.2.203' });
+      // Active every 5 days: never 7 days idle, so still signed in after 20 days.
+      for (const day of [5, 10, 15, 20]) expect(await getSessionUser(at(start, day), token)).not.toBeNull();
+      expect(await endOf(token)).toBe(start + 27 * DAY);
+      // Then 7 idle days: gone.
+      expect(await getSessionUser(at(start, 27.01), token)).toBeNull();
+    });
+
+    it('lasts 30 days with "Remember me", and 7 without', async () => {
+      const start = Date.now();
+      const remembered = await createSession(at(start, 0), userId, { ip: '192.0.2.204' }, { remember: true });
+      const plain = await createSession(at(start, 0), userId, { ip: '192.0.2.205' });
+      expect(await getSessionUser(at(start, 20), remembered.token, { remember: true })).not.toBeNull();
+      expect(await getSessionUser(at(start, 20), plain.token)).toBeNull();
+      // Renewed on day 20, so 30 more days from there.
+      expect(await endOf(remembered.token)).toBe(start + 50 * DAY);
+    });
+
+    it('does not write on every request, and never shortens a session', async () => {
+      const start = Date.now();
+      const { token } = await createSession(at(start, 0), userId, { ip: '192.0.2.206' }, { remember: true });
+      const first = await endOf(token);
+      await getSessionUser({ ...ctx, now: () => new Date(start + 30 * 60_000) }, token, { remember: true }); // 30 minutes later
+      expect(await endOf(token)).toBe(first);
+      // A request that claims no remember (7-day window) must not cut a 30-day session short.
+      await getSessionUser(at(start, 1), token, { remember: false });
+      expect(await endOf(token)).toBe(first);
+    });
   });
 });

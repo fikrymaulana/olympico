@@ -24,7 +24,13 @@ import { generateToken, hashToken } from './tokens';
 import { consumeRateLimit, RATE_LIMITS } from './rate-limit';
 import { registerSchema, signInSchema, emailSchema, fieldErrors, type FieldErrors } from './validation';
 
-export const SESSION_TTL_DAYS = 7; // US-1.1.2
+// US-1.1.2: a session ends after 7 days without activity, or 30 with "Remember me".
+// Each request moves the end forward; the database is written at most once per
+// SESSION_RENEW_AFTER_MINUTES per session so busy pages do not write every time.
+export const SESSION_TTL_DAYS = 7;
+export const REMEMBER_TTL_DAYS = 30;
+export const SESSION_RENEW_AFTER_MINUTES = 60;
+const sessionWindowHours = (remember: boolean) => (remember ? REMEMBER_TTL_DAYS : SESSION_TTL_DAYS) * 24;
 export const VERIFICATION_TTL_HOURS = 24; // US-1.1.1
 
 export type AuthContext = {
@@ -190,9 +196,11 @@ export async function authenticate(ctx: AuthContext, rawInput: unknown, meta: Re
 
 // ==================== Sessions ====================
 
-export async function createSession(ctx: AuthContext, userId: string, meta: RequestMeta): Promise<{ token: string; expiresAt: Date }> {
+export async function createSession(
+  ctx: AuthContext, userId: string, meta: RequestMeta, options: { remember?: boolean } = {},
+): Promise<{ token: string; expiresAt: Date }> {
   const token = generateToken();
-  const expiresAt = addHours(now(ctx), SESSION_TTL_DAYS * 24);
+  const expiresAt = addHours(now(ctx), sessionWindowHours(Boolean(options.remember)));
   await ctx.db.insert(sessions).values({
     userId,
     tokenHash: hashToken(token),
@@ -211,10 +219,19 @@ export type SessionUser = {
   lastName: string;
 };
 
-export async function getSessionUser(ctx: AuthContext, token: string | undefined): Promise<SessionUser | null> {
+/**
+ * The signed-in user for a session token, or null. A valid session is renewed:
+ * its end moves to now + its window (7 days, or 30 with remember). `remember`
+ * comes from the sealed cookie, which the browser cannot change.
+ */
+export async function getSessionUser(
+  ctx: AuthContext, token: string | undefined, options: { remember?: boolean } = {},
+): Promise<SessionUser | null> {
   if (!token) return null;
   const rows = await ctx.db
     .select({
+      sessionId: sessions.id,
+      expiresAt: sessions.expiresAt,
       id: users.id,
       email: users.email,
       role: users.role,
@@ -229,6 +246,13 @@ export async function getSessionUser(ctx: AuthContext, token: string | undefined
     .limit(1);
   const row = rows[0];
   if (!row || !row.isActive || !row.emailVerified) return null;
+
+  const at = now(ctx);
+  const newEnd = addHours(at, sessionWindowHours(Boolean(options.remember)));
+  if (newEnd.getTime() - row.expiresAt.getTime() >= SESSION_RENEW_AFTER_MINUTES * 60_000) {
+    // Only ever moves the end later (never shortens a session).
+    await ctx.db.update(sessions).set({ expiresAt: newEnd }).where(and(eq(sessions.id, row.sessionId), lt(sessions.expiresAt, newEnd)));
+  }
   return { id: row.id, email: row.email, role: row.role, firstName: row.firstName, lastName: row.lastName };
 }
 

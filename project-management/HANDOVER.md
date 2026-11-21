@@ -4,7 +4,15 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-115 self-hosted fonts (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-306 session lifetime and remember me (Claude Code, Opus 5.5, same session)
+
+- T-115 committed as `94770dd`. T-306 committed on `develop`.
+- Sliding expiry lives in `getSessionUser` (`src/lib/auth/service.ts`); the remember choice is sealed in the cookie (`src/lib/auth/session.ts`). No migration.
+- Port 3000 was free this time, so the preview server ran there.
+
+---
+
+## Earlier: 2026-11-21, T-115 self-hosted fonts (Claude Code, Opus 5.5, same session)
 
 - T-305 committed as `be6a930`. T-115 committed on `develop`.
 - Fonts now live in `src/app/fonts/` and load through `next/font/local`; see the README there for source and checksums. The downloaded packages stayed outside the repo (session scratchpad).
