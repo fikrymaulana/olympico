@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-22: T-703 finishing imported questions (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- `src/lib/admin/questions.ts`: choices may stay empty when the question has pictures (editor and publish check); picture descriptions (`imageAlt`) saved to `question_assets.alt_text`; "Or add a new topic" creates a topic with a generated unique code or reuses one with the same name (compared in code because of KI-095); list filters `paper` and `needs` (answer, topic), paper order and positions; `listPaperOptions`; editor data has the paper position, next question and picture descriptions.
+- UI: `src/app/admin/questions/page.tsx` (Paper and Still needs filters, markers), `src/app/admin/questions/[questionId]/page.tsx` (position and next link), `src/components/admin/question-editor.tsx` (descriptions, picture-choice hint, new topic), `src/app/admin/actions.ts`.
+- Docs: `anti-slop/gate-015-2026-11-22.md`, CURRENT_STATUS 3z, TASKS (T-703), KNOWN_ISSUES (KI-094, KI-096 updated), NEXT_STEPS, HANDOVER, a how-to for finishing imported questions in DEVELOPMENT_WORKFLOW.
+- Verification: tsc 0; vitest 175/175 (22 files); lint 0 errors; build pass; browser click-through read-only on the imported paper (gate 015 PASS, one overflow fix).
+
 ## 2026-11-22: T-702 question images (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

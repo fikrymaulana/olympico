@@ -307,3 +307,9 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Question pictures show under the question text in the admin editor, practice, practice results, mock exams and exam review. They are served by `/api/question-images/[id]`: admins any image, students only images of questions they may see (published and rights-cleared), parents and signed-out visitors never. Browsers are told not to store them.
 - Storage: local private folder `storage/` (STORAGE_DIR). An S3/MinIO backend is not built; a single-server deployment can keep the folder on a backed-up volume.
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 170/170 (22 files); `npm run lint` 0 errors; `npm run build` pass. Gate 014 PASS.
+
+## 3z. T-703 finishing imported questions (2026-11-22, on `develop`, committed)
+
+- Admins can work through an imported paper: filter the question bank by paper and by what still needs doing (answer check, topic), follow the paper's order with "Next question in this paper", describe each picture, leave choices empty when the answers are drawn in the picture, and create topics from the editor.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 175/175; `npm run lint` 0 errors; `npm run build` pass. Gate 015 PASS.
+- Still to do by the owner's team on the dev DB: answers, topics and picture descriptions for the 42 imported questions; then a rights grant and publishing.

@@ -4,7 +4,15 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-22, T-702 question images (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-22, T-703 finishing imported questions (Claude Code, Opus 5.5, same session)
+
+- T-702 committed as `70ef9cd`. T-703 committed on `develop`.
+- Admin editor and question bank support working through an imported paper. No answers were entered on the real paper: that is the owner's team's content work.
+- Reminder from KI-095: do not use SQL JSON operators until the JSON storage fix (T-706) is done; compare JSON values in code.
+
+---
+
+## Earlier: 2026-11-22, T-702 question images (Claude Code, Opus 5.5, same session)
 
 - T-701 committed as `73dab29`. T-702 committed on `develop`.
 - Images: `src/lib/content/images.ts`, route `/api/question-images/[id]`, component `QuestionImages`. The student visibility rule now lives in `src/lib/content/visibility.ts`.

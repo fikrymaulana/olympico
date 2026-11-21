@@ -40,6 +40,18 @@ export default async function EditQuestionPage({ params }: { params: { questionI
       <h1 className="mt-2 text-3xl font-semibold">
         {q.subject} · Primary {q.grade.slice(1)}
       </h1>
+      {q.sourcePaper && (
+        <p className="mt-1 flex flex-wrap items-center gap-x-4 text-base">
+          <span>{q.sourcePaper.title}{q.sourcePaper.position ? ` · ${q.sourcePaper.position}` : ''}</span>
+          {q.sourcePaper.nextQuestionId ? (
+            <Link href={`/admin/questions/${q.sourcePaper.nextQuestionId}`} className="inline-flex min-h-[44px] items-center font-medium underline decoration-2 underline-offset-4">
+              Next question in this paper
+            </Link>
+          ) : (
+            <span className="text-ink-soft">Last question in this paper</span>
+          )}
+        </p>
+      )}
       <p className="mt-1 text-base text-ink-soft">
         Version {q.currentVersion}
         {q.isSample && ' · sample question written for development'}

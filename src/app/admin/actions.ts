@@ -20,8 +20,10 @@ async function currentAdmin() {
 export async function saveQuestionAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const questionId = String(formData.get('questionId') ?? '');
   const choices: Record<string, string> = {};
+  const imageAlt: Record<string, string> = {};
   for (const [key, value] of formData.entries()) {
     if (key.startsWith('choice_')) choices[key.slice('choice_'.length)] = String(value);
+    if (key.startsWith('alt_')) imageAlt[key.slice('alt_'.length)] = String(value);
   }
   const input = {
     stem: String(formData.get('stem') ?? ''),
@@ -30,6 +32,8 @@ export async function saveQuestionAction(_prev: FormState, formData: FormData): 
     acceptedAnswers: formData.has('acceptedAnswers') ? String(formData.get('acceptedAnswers')) : undefined,
     difficulty: String(formData.get('difficulty') ?? ''),
     topicId: String(formData.get('topicId') ?? ''),
+    newTopic: String(formData.get('newTopic') ?? ''),
+    imageAlt,
     hint: String(formData.get('hint') ?? ''),
     explanation: String(formData.get('explanation') ?? ''),
     steps: String(formData.get('steps') ?? '').split('\n').map((s) => s.trim()).filter(Boolean),

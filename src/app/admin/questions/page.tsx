@@ -4,13 +4,13 @@ import { redirect } from 'next/navigation';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { STATUS_LABEL, STATUS_STYLE } from '@/components/admin/status';
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
-import { listQuestions, type QuestionFilters } from '@/lib/admin/questions';
+import { listPaperOptions, listQuestions, type QuestionFilters } from '@/lib/admin/questions';
 
 export const metadata: Metadata = { title: 'Question bank · JISMO admin' };
 export const dynamic = 'force-dynamic';
 
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? '';
-const selectClass = 'min-h-[48px] rounded-field border-2 border-ink bg-white px-3 text-base';
+const selectClass = 'min-h-[48px] w-full min-w-0 rounded-field border-2 border-ink bg-white px-3 text-base';
 
 export default async function QuestionBankPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   const user = await getCurrentUser();
@@ -20,12 +20,14 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
   const filters: QuestionFilters = {
     subject: one(searchParams.subject), grade: one(searchParams.grade), status: one(searchParams.status),
     q: one(searchParams.q), page: Number(one(searchParams.page)) || 1,
+    paper: one(searchParams.paper), needs: one(searchParams.needs),
   };
   const result = (await listQuestions(getAuthContext(), user, filters))!;
-  const filtered = Boolean(filters.subject || filters.grade || filters.status || filters.q);
+  const papers = await listPaperOptions(getAuthContext(), user);
+  const filtered = Boolean(filters.subject || filters.grade || filters.status || filters.q || filters.paper || filters.needs);
   const pageHref = (page: number) => {
     const params = new URLSearchParams();
-    for (const key of ['subject', 'grade', 'status', 'q'] as const) if (filters[key]) params.set(key, String(filters[key]));
+    for (const key of ['subject', 'grade', 'status', 'q', 'paper', 'needs'] as const) if (filters[key]) params.set(key, String(filters[key]));
     params.set('page', String(page));
     return `/admin/questions?${params}`;
   };
@@ -37,7 +39,7 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
         Children only see questions marked Published. Editing a published question sends it back to review.
       </p>
 
-      <form method="get" className="mt-6 grid gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)_auto] sm:items-end">
+      <form method="get" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)] lg:items-end">
         <label className="flex flex-col gap-1 text-sm font-medium">
           Subject
           <select name="subject" defaultValue={filters.subject} className={selectClass}>
@@ -64,7 +66,23 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
           Question text contains
           <input type="search" name="q" defaultValue={filters.q} maxLength={100} className={selectClass} />
         </label>
-        <button type="submit" className="piece-press min-h-[48px] bg-tangerine px-5 text-base font-medium">
+        <label className="flex flex-col gap-1 text-sm font-medium lg:col-span-2">
+          Paper
+          <select name="paper" defaultValue={filters.paper} className={selectClass}>
+            <option value="">Any paper, and questions without one</option>
+            {papers.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+            <option value="none">Not from a paper (samples and our own)</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Still needs
+          <select name="needs" defaultValue={filters.needs} className={selectClass}>
+            <option value="">Anything</option>
+            <option value="answer">Answer check</option>
+            <option value="topic">Topic</option>
+          </select>
+        </label>
+        <button type="submit" className="piece-press min-h-[48px] bg-tangerine px-5 text-base font-medium lg:col-start-5 lg:self-end">
           Show questions
         </button>
       </form>
@@ -91,13 +109,18 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
                 href={`/admin/questions/${row.id}`}
                 className="flex flex-col gap-2 rounded-field border-2 border-ink bg-white px-4 py-3 hover:bg-paper sm:flex-row sm:items-center sm:gap-4"
               >
-                <span className="flex-1 text-base">{row.stem}</span>
+                <span className="flex flex-1 flex-col">
+                  {row.position && <span className="text-sm text-ink-soft">{row.position}</span>}
+                  <span className="text-base">{row.stem}</span>
+                </span>
                 <span className="flex flex-wrap items-center gap-2 text-sm">
                   <span className={`rounded-btn border-2 px-2 py-0.5 font-medium ${row.subject === 'Mathematics' ? 'border-maths text-maths' : 'border-science text-science'}`}>
                     {row.subject} {row.grade}
                   </span>
                   {row.difficulty && <span className="text-ink-soft">{row.difficulty}</span>}
                   {row.isSample && <span className="text-ink-soft">sample</span>}
+                  {row.verification !== 'verified' && <span className="rounded-btn border-2 border-dashed border-ink px-2 py-0.5 font-medium">Answer not checked</span>}
+                  {!row.hasTopic && <span className="rounded-btn border-2 border-dashed border-ink px-2 py-0.5 font-medium">No topic</span>}
                   <span className={`rounded-btn border-2 px-2 py-0.5 font-medium ${STATUS_STYLE[row.status]}`}>{STATUS_LABEL[row.status]}</span>
                 </span>
               </Link>

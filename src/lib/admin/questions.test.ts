@@ -5,13 +5,13 @@ import { createTestDb, type TestDb } from '@/lib/test/db';
 import { seedReferenceData } from '@/lib/db/seeds/reference';
 import { sampleId, seedSampleContent } from '@/lib/db/seeds/sample-content';
 import {
-  answerKeys, answerKeyVersions, answerVerification, auditLogs, contentRightsGrants, gradeLevels, questions,
-  questionVersions, sourcePapers, subjects, users,
+  answerKeys, answerKeyVersions, answerVerification, auditLogs, contentRightsGrants, gradeLevels, questionAssets, questionChoices, questions,
+  questionTopics, questionTranslations, questionVersions, sourcePapers, subjects, topics, users,
 } from '@/lib/db/schema';
 import { MemoryMailer } from '@/lib/email/mailer';
 import { authenticate, type AuthContext, type SessionUser } from '@/lib/auth/service';
 import {
-  allowedActions, createAdmin, getQuestionForEdit, listQuestions, publishProblems, transitionQuestion, updateQuestion,
+  allowedActions, createAdmin, getQuestionForEdit, listPaperOptions, listQuestions, publishProblems, transitionQuestion, updateQuestion,
 } from './questions';
 
 const meta = { ip: '100.64.9.1', userAgent: 'vitest' };
@@ -219,7 +219,7 @@ describe('admin question bank', () => {
       expect(await transitionQuestion(ctx, admin, id, 'approve', undefined, meta)).toEqual({ ok: true, status: 'approved' });
 
       const detail = (await getQuestionForEdit(ctx, admin, id))!;
-      expect(detail.sourcePaper).toEqual({ title: 'Test paper', rightsForStudents: true });
+      expect(detail.sourcePaper).toMatchObject({ title: 'Test paper', rightsForStudents: true });
     });
 
     it('logs every transition with the admin and the status change', async () => {
@@ -232,6 +232,85 @@ describe('admin question bank', () => {
       expect(publish).toMatchObject({ previousValue: { status: 'approved' }, newValue: { status: 'published' }, ipAddress: meta.ip });
       // Admin rows never show up for a regular user lookup by mistake.
       expect((await testDb.db.query.users.findFirst({ where: eq(users.id, admin.id) }))!.role).toBe('admin');
+    });
+  });
+
+  describe('finishing imported questions (T-703)', () => {
+    let paperId: string;
+    const ids: string[] = [];
+
+    beforeAll(async () => {
+      // A small imported-style paper: three P2 maths drafts in paper order, the first with a picture and picture choices.
+      const [ma] = await testDb.db.select().from(subjects).where(eq(subjects.code, 'MA'));
+      const [p2] = await testDb.db.select().from(gradeLevels).where(eq(gradeLevels.code, 'P2'));
+      const [paper] = await testDb.db.insert(sourcePapers).values({ subjectId: ma.id, gradeLevelId: p2.id, year: 2026, season: 'spring', title: 'Imported paper', importerPaperId: 'imp-1' }).returning();
+      paperId = paper.id;
+      for (const [section, number] of [[2, 1], [1, 2], [1, 1]]) {
+        const [q] = await testDb.db.insert(questions).values({
+          subjectId: ma.id, gradeLevelId: p2.id, sourcePaperId: paperId, sourceSectionNumber: section, sourceQuestionNumber: number,
+          importerQuestionId: `s${section}-q${number}`, publicationStatus: 'draft',
+        }).returning();
+        await testDb.db.insert(questionTranslations).values({ questionId: q.id, locale: 'en', stemMd: `Imported ${section}.${number}`, origin: 'imported', reviewStatus: 'draft' });
+        await testDb.db.insert(questionChoices).values(['A', 'B'].map((label, i) => ({ questionId: q.id, label, text: section === 1 && number === 1 ? null : { en: label }, sortOrder: i })));
+        await testDb.db.insert(answerVerification).values({ questionId: q.id, state: 'unknown' });
+        ids.push(q.id);
+      }
+      await testDb.db.insert(questionAssets).values({ questionId: ids[2], assetType: 'image', storageKey: 'question-assets/imp-1/fig.png', mimeType: 'image/png' });
+    });
+
+    const first = () => ids[2]; // section 1, question 1 (inserted last)
+
+    it('lists a paper in its own order with positions, and filters what still needs work', async () => {
+      const list = (await listQuestions(ctx, admin, { paper: paperId }))!;
+      expect(list.rows.map((r) => r.position)).toEqual(['Section 1, question 1', 'Section 1, question 2', 'Section 2, question 1']);
+      expect(list.rows.every((r) => r.verification !== 'verified' && !r.hasTopic)).toBe(true);
+      expect((await listQuestions(ctx, admin, { paper: paperId, needs: 'answer' }))!.total).toBe(3);
+      expect((await listQuestions(ctx, admin, { paper: 'none' }))!.rows.every((r) => r.position === null)).toBe(true);
+      expect(await listPaperOptions(ctx, admin)).toEqual(expect.arrayContaining([{ id: paperId, title: 'Imported paper' }]));
+    });
+
+    it('links to the next question of the paper', async () => {
+      expect((await getQuestionForEdit(ctx, admin, first()))!.sourcePaper).toMatchObject({ position: 'Section 1, question 1', nextQuestionId: ids[1] });
+      expect((await getQuestionForEdit(ctx, admin, ids[1]))!.sourcePaper!.nextQuestionId).toBe(ids[0]);
+      expect((await getQuestionForEdit(ctx, admin, ids[0]))!.sourcePaper!.nextQuestionId).toBeNull();
+    });
+
+    it('accepts empty choices when the answers are drawn in the picture, saves a picture description, and creates a topic', async () => {
+      const detail = (await getQuestionForEdit(ctx, admin, first()))!;
+      const assetId = detail.images[0].id;
+      const result = await updateQuestion(ctx, admin, first(), {
+        stem: detail.stem, choices: { A: '', B: '' }, correctLabel: 'B', difficulty: 'easy',
+        newTopic: 'Number patterns (JISMO)', imageAlt: { [assetId]: 'Flowers numbered 101, 94, 87' },
+      }, meta);
+      expect(result).toMatchObject({ ok: true });
+
+      const after = (await getQuestionForEdit(ctx, admin, first()))!;
+      expect(after.imageDescriptions[assetId]).toBe('Flowers numbered 101, 94, 87');
+      expect(after.images[0].alt).toBe('Flowers numbered 101, 94, 87');
+      const topic = await testDb.db.query.topics.findFirst({ where: eq(topics.id, after.topicId!) });
+      expect(topic).toMatchObject({ code: 'MA-P2-NUMBER-PATTERNS-JISMO', name: { en: 'Number patterns (JISMO)' } });
+      expect(await publishProblems(testDb.db, first())).toEqual(['No current rights grant lets students see questions from this paper.']);
+      expect((await listQuestions(ctx, admin, { paper: paperId, needs: 'answer' }))!.total).toBe(2);
+      expect((await listQuestions(ctx, admin, { paper: paperId, needs: 'topic' }))!.total).toBe(2);
+    });
+
+    it('reuses a topic with the same name instead of making a second one', async () => {
+      const detail = (await getQuestionForEdit(ctx, admin, ids[1]))!;
+      expect(await updateQuestion(ctx, admin, ids[1], { stem: detail.stem, choices: { A: 'A', B: 'B' }, correctLabel: 'A', newTopic: '  number PATTERNS (jismo)' }, meta)).toMatchObject({ ok: true });
+      const links = await testDb.db.select().from(questionTopics).where(eq(questionTopics.questionId, ids[1]));
+      const original = (await getQuestionForEdit(ctx, admin, first()))!.topicId;
+      expect(links.map((l) => l.topicId)).toEqual([original]);
+      expect(await testDb.db.select().from(topics).where(eq(topics.code, 'MA-P2-NUMBER-PATTERNS-JISMO-2'))).toHaveLength(0);
+    });
+
+    it('still needs choice text when there is no picture, and refuses odd input', async () => {
+      const detail = (await getQuestionForEdit(ctx, admin, ids[0]))!;
+      const empty = await updateQuestion(ctx, admin, ids[0], { stem: detail.stem, choices: { A: '', B: 'B' }, correctLabel: 'B' }, meta);
+      expect(empty).toMatchObject({ ok: false, code: 'VALIDATION_FAILED', fields: { choice_A: expect.any(String) } });
+      const short = await updateQuestion(ctx, admin, ids[0], { stem: detail.stem, choices: { A: 'A', B: 'B' }, correctLabel: 'B', newTopic: 'ab' }, meta);
+      expect(short).toMatchObject({ ok: false, fields: { newTopic: expect.any(String) } });
+      const foreign = await updateQuestion(ctx, admin, ids[0], { stem: detail.stem, choices: { A: 'A', B: 'B' }, correctLabel: 'B', imageAlt: { '00000000-0000-4000-8000-000000000123': 'x' } }, meta);
+      expect(foreign).toMatchObject({ ok: false, fields: { imageAlt: expect.any(String) } });
     });
   });
 });

@@ -20,6 +20,7 @@ import {
   answerKeyVersions,
   answerVerification,
   auditLogs,
+  questionAssets,
   contentRightsGrants,
   gradeLevels,
   questionChoices,
@@ -87,7 +88,23 @@ const isAdmin = (user: SessionUser | null | undefined): user is SessionUser => u
 
 // ==================== Question list ====================
 
-export type QuestionFilters = { subject?: string; grade?: string; status?: string; q?: string; page?: number };
+export type QuestionFilters = {
+  subject?: string; grade?: string; status?: string; q?: string; page?: number;
+  /** A source paper id, or 'none' for questions without a paper (samples and platform content). */
+  paper?: string;
+  /** 'answer': the answer is not checked yet; 'topic': no topic chosen yet. */
+  needs?: string;
+};
+
+export type PaperOption = { id: string; title: string };
+
+/** Papers that have questions, for the question bank filter. */
+export async function listPaperOptions(ctx: AuthContext, admin: SessionUser): Promise<PaperOption[]> {
+  if (!isAdmin(admin)) return [];
+  return ctx.db.selectDistinct({ id: sourcePapers.id, title: sourcePapers.title })
+    .from(sourcePapers).innerJoin(questions, eq(questions.sourcePaperId, sourcePapers.id))
+    .orderBy(asc(sourcePapers.title));
+}
 
 export type QuestionListRow = {
   id: string;
@@ -98,6 +115,8 @@ export type QuestionListRow = {
   status: PublicationStatus;
   isSample: boolean;
   verification: string | null;
+  hasTopic: boolean;
+  position: string | null; // "Section 1, question 4" for questions from a paper
   updatedAt: Date;
 };
 
@@ -113,7 +132,16 @@ export async function listQuestions(
   }
   const search = filters.q?.trim().slice(0, 100);
   if (search) conditions.push(ilike(questionTranslations.stemMd, `%${search.replace(/[%_\\]/g, (c) => `\\${c}`)}%`));
+  if (filters.paper === 'none') conditions.push(sql`${questions.sourcePaperId} is null`);
+  else if (filters.paper && isUuid(filters.paper)) conditions.push(eq(questions.sourcePaperId, filters.paper));
+  const hasTopic = sql<boolean>`exists (select 1 from ${questionTopics} qt where qt.question_id = ${questions.id})`;
+  if (filters.needs === 'answer') {
+    conditions.push(sql`not exists (select 1 from ${answerVerification} av where av.question_id = ${questions.id} and av.state = 'verified')`);
+  } else if (filters.needs === 'topic') {
+    conditions.push(sql`not ${hasTopic}`);
+  }
   const where = conditions.length ? and(...conditions) : undefined;
+  const byPaper = Boolean(filters.paper && filters.paper !== 'none');
 
   const base = () => ctx.db
     .select({ id: questions.id })
@@ -129,7 +157,8 @@ export async function listQuestions(
     .select({
       id: questions.id, stem: questionTranslations.stemMd, subject: subjects.name, grade: gradeLevels.code,
       difficulty: questions.difficulty, status: questions.publicationStatus, isSample: questions.isSample,
-      verification: answerVerification.state, updatedAt: questions.updatedAt,
+      verification: answerVerification.state, updatedAt: questions.updatedAt, hasTopic,
+      section: questions.sourceSectionNumber, number: questions.sourceQuestionNumber,
     })
     .from(questions)
     .innerJoin(subjects, eq(subjects.id, questions.subjectId))
@@ -137,12 +166,18 @@ export async function listQuestions(
     .leftJoin(questionTranslations, and(eq(questionTranslations.questionId, questions.id), eq(questionTranslations.locale, LOCALE)))
     .leftJoin(answerVerification, eq(answerVerification.questionId, questions.id))
     .where(where)
-    .orderBy(asc(subjects.sortOrder), asc(gradeLevels.level), desc(questions.updatedAt))
+    // Within one paper, follow the paper's own order so admins can work through it question by question.
+    .orderBy(...(byPaper
+      ? [asc(questions.sourceSectionNumber), asc(questions.sourceQuestionNumber)]
+      : [asc(subjects.sortOrder), asc(gradeLevels.level), desc(questions.updatedAt)]))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
 
   return {
-    rows: rows.map((r) => ({ ...r, stem: r.stem ?? '(no text)', subject: r.subject.en })),
+    rows: rows.map(({ section, number, ...r }) => ({
+      ...r, stem: r.stem ?? '(no text)', subject: r.subject.en, hasTopic: Boolean(r.hasTopic),
+      position: section && number ? `Section ${section}, question ${number}` : null,
+    })),
     total: Number(total), page, pages,
   };
 }
@@ -160,6 +195,8 @@ export type QuestionDetail = {
   currentVersion: number;
   stem: string;
   images: QuestionImage[];
+  /** The written description of each picture (empty when none), keyed by image id. */
+  imageDescriptions: Record<string, string>;
   choices: { label: string; text: string }[];
   correctLabels: string[];
   acceptedAnswers: string[];
@@ -168,7 +205,11 @@ export type QuestionDetail = {
   hint: string;
   explanation: string;
   steps: string[];
-  sourcePaper: null | { title: string; rightsForStudents: boolean };
+  sourcePaper: null | {
+    id: string; title: string; rightsForStudents: boolean;
+    position: string | null; // "Section 1, question 4"
+    nextQuestionId: string | null; // the next question of the same paper, in paper order
+  };
   approvedAt: Date | null;
   publishedAt: Date | null;
   withdrawnReason: string | null;
@@ -184,6 +225,19 @@ export async function rightsForStudents(db: Database, sourcePaperId: string): Pr
     sql`(${contentRightsGrants.validTo} is null or ${contentRightsGrants.validTo} >= current_date)`,
   ));
   return Number(row.n) > 0;
+}
+
+/** The next question of a paper after (section, number), in the paper's order. */
+async function nextInPaper(db: Database, paperId: string, section: number | null, number: number | null): Promise<string | null> {
+  if (section === null || number === null) return null;
+  const [next] = await db.select({ id: questions.id }).from(questions)
+    .where(and(
+      eq(questions.sourcePaperId, paperId),
+      sql`(${questions.sourceSectionNumber}, ${questions.sourceQuestionNumber}) > (${section}, ${number})`,
+    ))
+    .orderBy(asc(questions.sourceSectionNumber), asc(questions.sourceQuestionNumber))
+    .limit(1);
+  return next?.id ?? null;
 }
 
 export async function getQuestionForEdit(ctx: AuthContext, admin: SessionUser, questionId: string): Promise<QuestionDetail | null> {
@@ -218,6 +272,10 @@ export async function getQuestionForEdit(ctx: AuthContext, admin: SessionUser, q
     status: question.publicationStatus, isSample: question.isSample, currentVersion: question.currentVersion,
     stem: stem?.stemMd ?? '',
     images: (await loadQuestionImages(ctx.db, [questionId])).get(questionId) ?? [],
+    imageDescriptions: Object.fromEntries(
+      (await ctx.db.select({ id: questionAssets.id, alt: questionAssets.altText }).from(questionAssets).where(eq(questionAssets.questionId, questionId)))
+        .map((a) => [a.id, a.alt?.en ?? '']),
+    ),
     choices: choices.map((c) => ({ label: c.label, text: c.text?.en ?? '' })),
     correctLabels: key?.correctChoiceLabels ?? [],
     acceptedAnswers: key?.acceptedAnswers ?? [],
@@ -226,7 +284,11 @@ export async function getQuestionForEdit(ctx: AuthContext, admin: SessionUser, q
     hint: learning.find((l) => l.kind === 'hint')?.bodyMd ?? '',
     explanation: learning.find((l) => l.kind === 'explanation')?.bodyMd ?? '',
     steps: learning.filter((l) => l.kind === 'tutorial_step').map((l) => l.bodyMd),
-    sourcePaper: paper ? { title: paper.title, rightsForStudents: await rightsForStudents(ctx.db, paper.id) } : null,
+    sourcePaper: paper ? {
+      id: paper.id, title: paper.title, rightsForStudents: await rightsForStudents(ctx.db, paper.id),
+      position: question.sourceSectionNumber && question.sourceQuestionNumber ? `Section ${question.sourceSectionNumber}, question ${question.sourceQuestionNumber}` : null,
+      nextQuestionId: await nextInPaper(ctx.db, paper.id, question.sourceSectionNumber, question.sourceQuestionNumber),
+    } : null,
     approvedAt: question.approvedAt, publishedAt: question.publishedAt, withdrawnReason: question.withdrawnReason,
     history: history.map((h) => ({ action: h.action, at: h.at, by: h.by, reason: (h.metadata as { reason?: string } | null)?.reason ?? null })),
   };
@@ -241,6 +303,10 @@ const editSchema = z.object({
   acceptedAnswers: z.string().max(300).optional(), // comma-separated
   difficulty: z.enum(['easy', 'medium', 'hard', '']).default(''),
   topicId: z.string().uuid().or(z.literal('')).default(''),
+  // Typed in the editor to create a topic (or reuse one with the same name) for this subject and grade.
+  newTopic: z.string().trim().max(80, 'Keep the topic name under 80 characters.').default(''),
+  // Description of each picture for screen readers, keyed by asset id.
+  imageAlt: z.record(z.string().trim().max(300, 'Keep picture descriptions under 300 characters.')).default({}),
   hint: z.string().trim().max(1000).default(''),
   explanation: z.string().trim().max(2000).default(''),
   steps: z.array(z.string().trim().max(500)).max(10).default([]),
@@ -259,11 +325,33 @@ async function snapshot(db: Database, questionId: string) {
   const learning = await db.select({ kind: questionLearningContent.kind, position: questionLearningContent.position, bodyMd: questionLearningContent.bodyMd })
     .from(questionLearningContent).where(eq(questionLearningContent.questionId, questionId)).orderBy(asc(questionLearningContent.kind), asc(questionLearningContent.position));
   const [topic] = await db.select({ topicId: questionTopics.topicId }).from(questionTopics).where(eq(questionTopics.questionId, questionId));
+  const imageAlt = await db.select({ id: questionAssets.id, alt: questionAssets.altText }).from(questionAssets).where(eq(questionAssets.questionId, questionId)).orderBy(asc(questionAssets.sortOrder));
   return {
     stem: stem?.stemMd ?? '', difficulty: q?.difficulty ?? null, status: q?.publicationStatus, choices,
     correctChoiceLabels: key?.correctChoiceLabels ?? null, acceptedAnswers: key?.acceptedAnswers ?? null,
-    learning, topicId: topic?.topicId ?? null,
+    learning, topicId: topic?.topicId ?? null, imageAlt,
   };
+}
+
+/** A topic with this name for the subject and grade (case ignored), or a new one with a generated unique code. */
+async function findOrCreateTopic(db: Database, subjectId: string, gradeLevelId: string, name: string): Promise<string> {
+  // Compared in code, not with SQL JSON operators: on the real PostgreSQL, JSON values are stored as strings (KI-095).
+  const existing = await db.select({ id: topics.id, name: topics.name }).from(topics)
+    .where(and(eq(topics.subjectId, subjectId), eq(topics.gradeLevelId, gradeLevelId)));
+  const same = existing.find((t) => t.name.en?.trim().toLowerCase() === name.toLowerCase());
+  if (same) return same.id;
+  const [subject] = await db.select({ code: subjects.code }).from(subjects).where(eq(subjects.id, subjectId));
+  const [grade] = await db.select({ code: gradeLevels.code }).from(gradeLevels).where(eq(gradeLevels.id, gradeLevelId));
+  const slug = name.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'TOPIC';
+  const base = `${subject.code}-${grade.code}-${slug}`;
+  for (let n = 1; n < 100; n++) {
+    const code = n === 1 ? base : `${base}-${n}`;
+    const taken = await db.select({ id: topics.id }).from(topics).where(eq(topics.code, code)).limit(1);
+    if (taken.length) continue;
+    const [created] = await db.insert(topics).values({ subjectId, gradeLevelId, code, name: { en: name } }).returning({ id: topics.id });
+    return created.id;
+  }
+  throw new Error('Could not find a free topic code.');
 }
 
 export async function updateQuestion(
@@ -278,13 +366,15 @@ export async function updateQuestion(
 
   // Answer must make sense for the question type.
   const existingChoices = await ctx.db.select().from(questionChoices).where(eq(questionChoices.questionId, questionId));
+  const assets = await ctx.db.select({ id: questionAssets.id }).from(questionAssets).where(eq(questionAssets.questionId, questionId));
   const isChoice = question.questionType === 'single_choice' || question.questionType === 'multiple_select';
   const fields: FieldErrors = {};
   let correctLabels: string[] | null = null;
   let accepted: string[] | null = null;
   if (isChoice) {
+    // A choice may be left empty only when the question has pictures (choices drawn in the picture, as on many JISMO papers).
     for (const choice of existingChoices) {
-      if (!(input.choices[choice.label] ?? '').trim()) fields[`choice_${choice.label}`] = `Choice ${choice.label} needs text.`;
+      if (!(input.choices[choice.label] ?? '').trim() && assets.length === 0) fields[`choice_${choice.label}`] = `Choice ${choice.label} needs text.`;
     }
     if (!input.correctLabel || !existingChoices.some((c) => c.label === input.correctLabel)) fields.correctLabel = 'Choose the correct answer.';
     else correctLabels = [input.correctLabel];
@@ -292,9 +382,13 @@ export async function updateQuestion(
     accepted = (input.acceptedAnswers ?? '').split(',').map((a) => a.trim()).filter(Boolean);
     if (accepted.length === 0) fields.acceptedAnswers = 'Enter at least one accepted answer.';
   }
-  if (input.topicId) {
+  if (input.topicId && !input.newTopic) {
     const topic = await ctx.db.query.topics.findFirst({ where: eq(topics.id, input.topicId) });
     if (!topic || topic.subjectId !== question.subjectId || topic.gradeLevelId !== question.gradeLevelId) fields.topicId = 'Choose a topic for this subject and grade.';
+  }
+  if (input.newTopic && input.newTopic.length < 3) fields.newTopic = 'Give the new topic a name of at least 3 characters.';
+  for (const assetId of Object.keys(input.imageAlt)) {
+    if (!assets.some((a) => a.id === assetId)) fields.imageAlt = 'A picture description does not belong to this question. Reload the page.';
   }
   if (Object.keys(fields).length) return { ok: false, code: 'VALIDATION_FAILED', fields };
 
@@ -314,7 +408,13 @@ export async function updateQuestion(
     await db.update(questionTranslations).set({ stemMd: input.stem, origin: 'human', reviewStatus: 'approved', updatedAt: at })
       .where(and(eq(questionTranslations.questionId, questionId), eq(questionTranslations.locale, LOCALE)));
     for (const choice of existingChoices) {
-      if (isChoice) await db.update(questionChoices).set({ text: { en: input.choices[choice.label].trim() } }).where(eq(questionChoices.id, choice.id));
+      if (!isChoice) continue;
+      const text = (input.choices[choice.label] ?? '').trim();
+      await db.update(questionChoices).set({ text: text ? { en: text } : null }).where(eq(questionChoices.id, choice.id));
+    }
+    for (const [assetId, alt] of Object.entries(input.imageAlt)) {
+      await db.update(questionAssets).set({ altText: alt ? { en: alt } : null })
+        .where(and(eq(questionAssets.id, assetId), eq(questionAssets.questionId, questionId)));
     }
 
     const key = await db.query.answerKeys.findFirst({ where: eq(answerKeys.questionId, questionId) });
@@ -349,9 +449,10 @@ export async function updateQuestion(
       await upsert('tutorial_step', i + 1, steps[i] ?? '');
     }
 
-    if (input.topicId) {
+    const topicId = input.newTopic ? await findOrCreateTopic(db, question.subjectId, question.gradeLevelId, input.newTopic) : input.topicId;
+    if (topicId) {
       await db.delete(questionTopics).where(eq(questionTopics.questionId, questionId));
-      await db.insert(questionTopics).values({ questionId, topicId: input.topicId, isPrimary: true });
+      await db.insert(questionTopics).values({ questionId, topicId, isPrimary: true });
     }
 
     // Changing approved or published content sends it back for review.
@@ -408,7 +509,8 @@ export async function publishProblems(db: Database, questionId: string): Promise
   if (q.questionType === 'single_choice' || q.questionType === 'multiple_select') {
     const choices = await db.select().from(questionChoices).where(eq(questionChoices.questionId, questionId));
     if (choices.length < 2) problems.push('A choice question needs at least two choices.');
-    if (choices.some((c) => !c.text?.en?.trim() && !c.imageAssetId)) problems.push('Every choice needs text or a picture.');
+    const [pictures] = await db.select({ n: count() }).from(questionAssets).where(eq(questionAssets.questionId, questionId));
+    if (choices.some((c) => !c.text?.en?.trim() && !c.imageAssetId) && Number(pictures.n) === 0) problems.push('Every choice needs text or a picture.');
     if (!key?.correctChoiceLabels?.length || !key.correctChoiceLabels.every((l) => choices.some((c) => c.label === l))) problems.push('The correct answer is missing or is not one of the choices.');
   } else if (!key?.acceptedAnswers?.length) {
     problems.push('The question has no accepted answer.');

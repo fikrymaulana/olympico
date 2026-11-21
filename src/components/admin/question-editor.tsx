@@ -13,6 +13,7 @@ export type EditorQuestion = {
   type: 'single_choice' | 'multiple_select' | 'numeric' | 'short_text';
   stem: string;
   images: QuestionImage[];
+  imageDescriptions: Record<string, string>;
   choices: { label: string; text: string }[];
   correctLabels: string[];
   acceptedAnswers: string[];
@@ -78,10 +79,23 @@ export function QuestionEditor({ question, published }: { question: EditorQuesti
 
       <TextArea label="Question" name="stem" defaultValue={question.stem} rows={3} error={fields.stem} required />
       {question.images.length > 0 && (
-        <div>
-          <p className="text-base font-medium">Pictures (shown under the question; not editable here)</p>
-          <QuestionImages images={question.images} className="mt-2" />
-        </div>
+        <fieldset className="flex flex-col gap-4">
+          <legend className="text-base font-medium">Pictures (shown under the question)</legend>
+          {question.images.map((image, index) => (
+            <div key={image.id} className="flex flex-col gap-2">
+              <QuestionImages images={[image]} />
+              <label className="flex flex-col gap-1.5 text-sm font-medium">
+                Description of picture {index + 1}, read aloud to children using a screen reader
+                <input
+                  name={`alt_${image.id}`} defaultValue={question.imageDescriptions[image.id] ?? ''} maxLength={300}
+                  placeholder="For example: flowers numbered 101, 94, 87, 80, 73 in a row"
+                  className={`${inputClass(fields.imageAlt)} min-h-[44px]`}
+                />
+              </label>
+            </div>
+          ))}
+          <FieldError id={`${ids}-alt`} error={fields.imageAlt} />
+        </fieldset>
       )}
 
       {isChoice ? (
@@ -98,6 +112,7 @@ export function QuestionEditor({ question, published }: { question: EditorQuesti
                   </label>
                   <input
                     name={`choice_${choice.label}`} defaultValue={choice.text} aria-label={`Choice ${choice.label} text`}
+                    placeholder={question.images.length > 0 ? 'Leave empty if this choice is drawn in the picture' : undefined}
                     aria-invalid={error ? true : undefined} className={`${inputClass(error)} min-h-[44px]`}
                   />
                 </div>
@@ -131,6 +146,12 @@ export function QuestionEditor({ question, published }: { question: EditorQuesti
             {question.topicOptions.map((topic) => <option key={topic.id} value={topic.id}>{topic.name}</option>)}
           </select>
           <FieldError id={`${ids}-topic`} error={fields.topicId} />
+        </label>
+        <label className="flex flex-col gap-1.5 text-base font-medium sm:col-start-2">
+          Or add a new topic
+          <input name="newTopic" maxLength={80} aria-invalid={fields.newTopic ? true : undefined} className={`${inputClass(fields.newTopic)} min-h-[48px]`} />
+          <span className="text-sm font-normal text-ink-soft">Used instead of the list. A topic with the same name is reused, not doubled.</span>
+          <FieldError id={`${ids}-newtopic`} error={fields.newTopic} />
         </label>
       </div>
 
