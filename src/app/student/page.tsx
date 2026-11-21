@@ -39,10 +39,13 @@ export default async function StudentHomePage() {
               <li key={subject.code} className="relative pt-8">
                 <span className={`subject-tab absolute left-4 top-0 ${subject.code === 'MA' ? 'bg-maths' : 'bg-science'}`}>{subject.name}</span>
                 <div className="piece p-5">
-                  <p className="text-lg font-medium">Practice is being built</p>
-                  <p className="mt-1 text-base text-ink-soft">
-                    Soon you can practise {subject.name} here, with hints and step-by-step help.
-                  </p>
+                  <p className="text-base text-ink-soft">Practise {subject.name} with hints and step-by-step help.</p>
+                  <Link
+                    href={`/student/practice/new?subject=${subject.code}`}
+                    className="piece-press mt-4 inline-flex min-h-[52px] items-center px-5 text-lg font-medium"
+                  >
+                    Practise {subject.name}
+                  </Link>
                 </div>
               </li>
             ))}

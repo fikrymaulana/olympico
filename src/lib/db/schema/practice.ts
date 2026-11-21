@@ -35,7 +35,8 @@ export const practiceSessions = pgTable('practice_sessions', {
 
   // What to practise
   mode: practiceModeEnum('mode').notNull(),
-  subjectId: uuid('subject_id').notNull().references(() => subjects.id, { onDelete: 'restrict' }),
+  // Null only for random mode, which mixes all subjects offered at the grade.
+  subjectId: uuid('subject_id').references(() => subjects.id, { onDelete: 'restrict' }),
   gradeLevelId: uuid('grade_level_id').notNull().references(() => gradeLevels.id, { onDelete: 'restrict' }),
   topicId: uuid('topic_id').references(() => topics.id, { onDelete: 'set null' }), // mode = topic
   paperYear: smallint('paper_year'), // mode = year
@@ -57,6 +58,7 @@ export const practiceSessions = pgTable('practice_sessions', {
   lengthCheck: check('practice_sessions_length_check', sql`${table.questionCount} in (5, 10, 20, 30)`),
   topicModeCheck: check('practice_sessions_topic_mode_check', sql`${table.mode} <> 'topic' or ${table.topicId} is not null`),
   yearModeCheck: check('practice_sessions_year_mode_check', sql`${table.mode} <> 'year' or ${table.paperYear} is not null`),
+  subjectModeCheck: check('practice_sessions_subject_mode_check', sql`${table.mode} = 'random' or ${table.subjectId} is not null`),
   userStatusIdx: index('practice_sessions_user_status_idx').on(table.userId, table.status),
 }));
 

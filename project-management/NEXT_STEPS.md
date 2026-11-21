@@ -4,16 +4,15 @@ Updated 2026-11-21 (after owner answers).
 
 ## Waiting on the owner
 
-1. **Approve committing** T-302 on `task/T-302-child-invitations` (then fast-forward `main` the same way as before, if you agree).
-2. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
-3. **Choose the next feature:**
-   - **T-401 Practice engine (recommended):** a student starts a 5/10/20/30-question session by subject, topic, year or random, with immediate or end-of-session feedback, hints, explanations and tutorial steps, using the 22 sample questions. This is the first time students can actually learn something.
-   - **T-303 Consent withdrawal:** the parent-side lifecycle from ADR 0009 (still pending legal review of the periods).
-4. Optional development hardening: `chmod 600 .env` (KI-065); non-superuser role and TLS on the database machine (KI-064); self-host fonts (KI-066).
+1. **Approve committing** T-401 on `task/T-401-practice-engine`.
+2. **Migration 0004 on the development database** (KI-070): until applied, random-mode practice fails there and the practice UI cannot be browser-tested (gate 004).
+3. **Fast-forward `main`** to include T-302 and T-401 (same safe `--ff-only` as before), if you want `main` current.
+4. **Confirm duplicate-email behaviour** at parent sign-up (KI-058).
+5. **Choose the next task:** T-402 learning-state engine (adaptive, spaced repetition, weak questions, mastery), T-403 more sample content, or T-303 consent withdrawal.
 
 ## Branch state
 
-`main` = `1e361c6` (fast-forwarded 2026-11-21, owner-approved). `task/T-302-child-invitations` branches from it. Older task branches and `refs/original/` backups are kept until you say otherwise.
+`main` = `1e361c6` (fast-forwarded 2026-11-21, owner-approved). `task/T-302-child-invitations` (`cfc5117`) branches from it, and `task/T-401-practice-engine` from that. Older task branches and `refs/original/` backups are kept until you say otherwise.
 
 ## Answered on 2026-11-21
 

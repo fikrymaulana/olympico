@@ -31,6 +31,14 @@
 - **Not implemented** (despite README claims): registration, login, family/invitation flows, practice, quizzes, mock exams, adaptive learning, analytics, admin, rate limiting, CSRF enforcement, Zod validation, any UI components, `e2e/` tests, `public/`, `drizzle/` migrations.
 - **Infrastructure files exist but are untested:** `docker-compose.yml`, `docker-compose.dev.yml`, `Dockerfile`, `Dockerfile.dev`, `Caddyfile`.
 
+## 3h. T-401 practice engine (2026-11-21, branch `task/T-401-practice-engine`)
+
+- T-302 committed as `cfc5117` on `task/T-302-child-invitations`; `main` not moved (still `1e361c6`).
+- Practice: subject, topic and random modes; 5/10/20/30; Easy/Medium/Hard with nearest-level fill; immediate or end-of-session feedback; hints, explanations, step-by-step tutorials (usage recorded); summary; 24-hour expiry; only published, rights-cleared questions.
+- Migration `0004_random_mode_subject.sql` (subject optional only in random mode, hand-added CHECK). **Not applied to the development database** (owner chose tests only). Until it is, random mode fails there; subject and topic modes work.
+- Checks: tsc 0, vitest 70/70 (9 files; 16 practice tests), lint 0 errors, build pass.
+- Browser: **not run** (owner decision). Delivery Gate 004 records R-35 as FAIL until a click-through.
+
 ## 3g. T-302 child invitations (2026-11-21, branch `task/T-302-child-invitations`)
 
 - `main` fast-forwarded to `1e361c6` (owner-approved plan); checks on `main`: tsc 0, vitest 46/46, lint 0, build pass (one transient build failure on the first try, see KI-066).

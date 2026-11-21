@@ -4,9 +4,18 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-21, T-302 child invitations (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-21, T-401 practice engine (Claude Code, Opus 5.5, same session)
 
-- `main` fast-forwarded to `1e361c6` (owner-approved). Work continues on `task/T-302-child-invitations`, **uncommitted**.
+- T-302 committed `cfc5117`. T-401 on `task/T-401-practice-engine`, **uncommitted**.
+- `src/lib/practice/logic.ts` (grading, selection; 6 tests) and `service.ts` (options, start, view, hint, answer, tutorial progress, summary, expiry, rights filter; 10 tests). Pages under `src/app/student/practice/`, components in `src/components/practice/`.
+- Migration 0004 generated (with hand-added CHECK) but **not applied** to the dev DB by owner choice: random mode fails there; no browser test; gate 004 R-35 FAIL.
+- Scope notes: adaptive/weak/year modes and learning-state updates are T-402.
+
+---
+
+## Earlier: 2026-11-21, T-302 child invitations (Claude Code, Opus 5.5, same session)
+
+- `main` fast-forwarded to `1e361c6` (owner-approved). T-302 committed as `cfc5117` on `task/T-302-child-invitations`.
 - Migration 0003 (invitation consent columns, `cancelled` status) applied to the dev DB after a backup, with owner approval.
 - New `src/lib/family/service.ts` (+8 tests): ensureParentFamily (free plan), inviteChild (consent held on the invitation), cancelInvitation, previewInvitation, acceptInvitation (creates student, membership, student profile, consent rows; claims the invitation atomically), getFamilyOverview, getStudentHome.
 - UI: `/account` children + waiting list + invite form; `/join`; `/student`; sign-in redirects by role. Gate 003 PASS.

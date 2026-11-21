@@ -80,3 +80,7 @@ Do not delete resolved items; mark them.
 | KI-067 | MEDIUM | OPEN | Consent withdrawal (ADR 0009 lifecycle) is not implemented yet; consent can only be granted. |
 | KI-068 | LOW | OPEN | A parent cannot resend an invitation (only cancel and invite again), edit a child's grade, or remove a child yet. |
 | KI-069 | LOW | OPEN | Consent is a single checkbox covering three purposes (data collection, learning analytics, progress reports), recorded as three rows. Whether purposes must be separately optional is a question for the legal review. |
+| KI-070 | HIGH | OPEN | Migration 0004 is not applied to the development database (owner chose tests only). Random-mode practice fails there with a generic error until it is applied. Practice UI has no browser click-through (gate 004 R-35 FAIL). |
+| KI-071 | MEDIUM | OPEN | Only 2 sample questions per subject and grade (1 per topic), so practice sessions are 1 to 4 questions long. More sample or approved content is needed for meaningful 5 to 30 question sessions. |
+| KI-072 | LOW | OPEN | `practice_sessions.question_count` stores the requested length; the actual number of items can be lower when fewer questions exist. Reports must count items, not this column. |
+| KI-073 | LOW | OPEN | Not in T-401: adaptive difficulty mode, weak-question mode, year mode, spaced-repetition and mastery updates (planned T-402); time spent per question is not recorded yet. |

@@ -2,9 +2,19 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-21: T-401 practice engine (Claude Code, Opus 5.5)
+
+Branch `task/T-401-practice-engine` (from `cfc5117`). Uncommitted pending approval.
+
+- Schema: `practice_sessions.subject_id` nullable for random mode + CHECK; migration `0004_random_mode_subject.sql` (CHECK hand-added). Not applied to the dev DB (owner choice).
+- Logic and services: `src/lib/practice/{logic,service}.ts` with 16 tests.
+- UI: `src/app/student/practice/{actions.ts,new,[sessionId],[sessionId]/summary}`, `src/components/practice/{setup-form,question-runner}.tsx`, practice links on `/student`.
+- Docs: `anti-slop/gate-004-2026-11-21.md` (R-35 FAIL: no browser run), CURRENT_STATUS 3h, KNOWN_ISSUES (KI-070 to KI-073), TASKS, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 70/70; lint 0 errors; build pass; no browser test.
+
 ## 2026-11-21: T-302 child invitations, joining and consent (Claude Code, Opus 5.5)
 
-Branch `task/T-302-child-invitations` (from `main` = `1e361c6`, fast-forwarded with owner approval). Uncommitted pending approval.
+Branch `task/T-302-child-invitations` (from `main` = `1e361c6`). Committed as `cfc5117`.
 
 - Schema: `families.ts` invitation consent columns and `cancelled` status; migration `0003_invitation_consent.sql`, applied to the dev DB after backup.
 - Services: `src/lib/family/service.ts` + `service.test.ts` (8 tests); `authenticate` returns the role; rate limits for invites and joins.
