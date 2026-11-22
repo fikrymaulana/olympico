@@ -1,5 +1,9 @@
 # JISMO Learning Platform - Development Docker Compose Override
 # Use this file for local development: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# Note (T-704, 2026-11-22): day-to-day development does not use Docker (the
+# database runs on a dedicated machine, ADR 0011). MinIO was removed here and
+# from docker-compose.yml (ADR 0015). The base file needs DOMAIN, ACME_EMAIL
+# and the secrets set even for this override. UNVERIFIED: not run, no Docker.
 
 services:
   # PostgreSQL Database (Development)
@@ -7,17 +11,12 @@ services:
     ports:
       - "5432:5432"
 
-  # MinIO (Development)
-  minio:
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-
   # Next.js Application (Development)
   app:
     build:
       context: .
       dockerfile: Dockerfile.dev
+      target: !reset null
     volumes:
       - .:/app
       - /app/node_modules
@@ -25,11 +24,8 @@ services:
     environment:
       NODE_ENV: development
       DATABASE_URL: postgresql://${POSTGRES_USER:-jismo}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-jismo}
-      MINIO_ENDPOINT: minio
-      MINIO_PORT: 9000
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-jismo-admin}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
-      MINIO_USE_SSL: "false"
+      MAIL_TRANSPORT: console
+      STORAGE_DIR: /app/storage
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
       CSRF_SECRET: ${CSRF_SECRET:?CSRF_SECRET is required}
       SMTP_HOST: ${SMTP_HOST:-}

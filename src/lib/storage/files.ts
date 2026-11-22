@@ -7,7 +7,7 @@
  * who is asking (T-702). Original PDFs are never stored here.
  */
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, constants, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 export interface FileStore {
@@ -47,4 +47,18 @@ export class LocalFileStore implements FileStore {
 
 export function createFileStoreFromEnv(env: Record<string, string | undefined> = process.env): FileStore {
   return new LocalFileStore(path.resolve(env.STORAGE_DIR || 'storage'));
+}
+
+/**
+ * Health check (T-704): the storage folder exists and the app can read it.
+ * In Docker it is the /data/storage volume; a missing volume means every
+ * question picture would fail, so the app reports itself unhealthy.
+ */
+export async function isFileStoreReady(env: Record<string, string | undefined> = process.env): Promise<boolean> {
+  try {
+    await access(path.resolve(env.STORAGE_DIR || 'storage'), constants.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
 }

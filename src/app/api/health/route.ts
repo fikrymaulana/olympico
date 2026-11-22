@@ -6,7 +6,7 @@
 
 import { NextResponse } from 'next/server';
 import { checkDatabaseConnection } from '@/lib/db';
-import { checkMinIOConnection } from '@/lib/storage/minio';
+import { isFileStoreReady } from '@/lib/storage/files';
 
 // Health must be checked per request; never prerender or cache it at build time.
 export const dynamic = 'force-dynamic';
@@ -29,8 +29,8 @@ export async function GET() {
   }
 
   try {
-    // Check MinIO
-    health.services.storage = await checkMinIOConnection() ? 'healthy' : 'unhealthy';
+    // Question images are on local disk (T-701); MinIO is not used (ADR 0015).
+    health.services.storage = await isFileStoreReady() ? 'healthy' : 'unhealthy';
   } catch {
     health.services.storage = 'unhealthy';
   }

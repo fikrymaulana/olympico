@@ -63,7 +63,7 @@ Expected on 2026-11-21: 534 passed.
 
 ## Local services
 
-`docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d` starts Postgres, MinIO and the app. Docker was not installed on the recovery machine, so this is **unverified**.
+`docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d` starts Postgres, MinIO and the app. Docker was not installed on the recovery machine, so this is **unverified**. Updated 2026-11-22 (T-704): MinIO was removed (ADR 0015) and `docker-compose.yml` is now the production stack; deploying is described in `docs/DEPLOYMENT.md`.
 
 ## Environment variables
 

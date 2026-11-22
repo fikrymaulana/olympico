@@ -27,7 +27,7 @@ Read `project-management/CURRENT_STATUS.md` for the verified state before believ
 6. Do not reset databases, migrations, Git history, or project files.
 7. Do not commit, push, deploy, or change production infrastructure without user approval.
 8. **Preserve the importer and its SQLite data.** `jismo-paper-importer/data/jismo.db` and `jismo-paper-importer/output/` are gitignored, so they have **no version-control backup**. Never write to them from olympico work. Read them from a copy.
-9. The application must stay self-hosted (own auth, PostgreSQL, S3-compatible object storage). No hosted auth or BaaS.
+9. The application must stay self-hosted (own auth, PostgreSQL, S3-compatible object storage). No hosted auth or BaaS. (Note 2026-11-22: for the pilot, question images are kept on a local Docker volume instead of object storage; see ADR 0015.)
 10. The old SQLite schema must not dictate the PostgreSQL design. Map from it; do not mirror it.
 11. Never print or commit secrets. `.env` exists locally; read key names only.
 12. Students must never receive original PDFs or answer keys before submission.

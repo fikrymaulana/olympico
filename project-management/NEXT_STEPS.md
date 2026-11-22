@@ -1,6 +1,8 @@
 # Next Steps
 
-Updated 2026-11-21 (after owner answers).
+Updated 2026-11-22 (after T-704).
+
+**Next recommended task: T-705 pilot launch checklist.** It must solve KI-097 first: in production nobody can sign in until SMTP is configured.
 
 ## Waiting on the owner
 
@@ -12,7 +14,7 @@ Updated 2026-11-21 (after owner answers).
    - T-706 JSON storage fix (KI-095): done and committed; dev DB repaired.
    - T-702 Question images: done and committed, gate 014 PASS.
    - T-703 Admin finishing work for imported questions: done and committed, gate 015 PASS. Then the owner's team enters answers, topics and picture descriptions.
-   - T-704 Deployment: fix the Dockerfile (KI-016), production Compose (app, PostgreSQL, Caddy HTTPS), migrations on deploy, backups, step-by-step guide.
+   - T-704 Deployment: done and committed on `develop`; UNVERIFIED in Docker (KI-098). Guide `docs/DEPLOYMENT.md`. ADR 0015 accepted by the owner (images on a local volume, no MinIO). First real test is the owner's server.
    - T-705 Pilot launch checklist: SMTP options, secrets, first admin, rights grants, a sign-up code so only invited families can register, "Pilot" instead of "Internal preview". Deferred: T-303 consent withdrawal, a second sign-in factor for admins (KI-084).
 
 ## Branch state

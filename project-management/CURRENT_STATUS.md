@@ -318,3 +318,12 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 
 - New JSON writes are stored as real objects (driver fix in `src/lib/db/index.ts`). The app reads both old and new forms.
 - Migration 0005 repaired the 473 existing values on the dev DB (backup taken first); 0 string values remain. Production starts clean.
+
+## 3ab. T-704 deployment (2026-11-22, on `develop`, committed)
+
+- `Dockerfile` rewritten (KI-016, KI-019): Node 24; full install for the build; `tools` target (source and packages, runs `src/lib/db/migrate.ts` by default) and `runner` target (standalone server, user `node`, images at `/data/storage`). New `.dockerignore` keeps `.env`, `JISMO/`, `backups/`, `storage/` and dumps out of images.
+- `docker-compose.yml` is now the production stack: `postgres`, `tools` (migrations and reference data, then exits), `app` (starts only after `tools` succeeds), `caddy` (HTTPS for `DOMAIN`). MinIO removed (ADR 0015, accepted). `Caddyfile` rewritten with `{$DOMAIN}`, HSTS.
+- `next.config.js`: Content Security Policy (no `unsafe-eval` in production); argon2's native binaries added to build tracing. Without that fix the standalone server could not hash passwords.
+- Health check reports the local image folder instead of MinIO. New `deploy/backup.sh`, `deploy/update.sh`, `deploy/production.env.example`; guide `docs/DEPLOYMENT.md`.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 178/178 (24 files); `npm run lint` 0 errors (11 warnings, none new); production build in a clean copy with no `.env` passed. The built standalone server, run locally against the dev DB: health 200 (database and storage healthy), CSP header present, fonts load, admin sign-in works (argon2), an imported question's picture loads, React hydrates, no console errors.
+- **Not run:** `docker build`, `docker compose up`, the migration runner against real PostgreSQL, backup and restore (KI-098). In production, sign-in needs SMTP settings (KI-097).

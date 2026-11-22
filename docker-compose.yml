@@ -1,11 +1,36 @@
-# JISMO Learning Platform - Docker Compose Configuration
-# Production-ready infrastructure with health checks
+# JISMO Learning Platform - production on one server (T-704, 2026-11-22)
+#
+# Services:
+#   postgres  the database; not reachable from outside the server
+#   tools     applies migrations and reference data, then exits; also runs
+#             the admin and import commands (docker compose run --rm tools ...)
+#   app       the web app; starts only after `tools` finished without error
+#   caddy     HTTPS with an automatic certificate for DOMAIN
+#
+# Settings come from .env next to this file (start from
+# deploy/production.env.example). Step-by-step guide: docs/DEPLOYMENT.md
+#
+# MinIO was removed from this file: the app keeps question images on a local
+# volume (app_storage) and never used MinIO (ADR 0015).
+
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://${POSTGRES_USER:-jismo}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-jismo}
+  SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
+  CSRF_SECRET: ${CSRF_SECRET:?CSRF_SECRET is required}
+  APP_URL: https://${DOMAIN:?DOMAIN is required}
+  TRUST_PROXY: "true"
+  STORAGE_DIR: /data/storage
+  MAIL_TRANSPORT: ${MAIL_TRANSPORT:-smtp}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  EMAIL_FROM: ${EMAIL_FROM:-}
 
 services:
-  # PostgreSQL Database
   postgres:
     image: postgres:16-alpine
-    container_name: jismo-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-jismo}
@@ -19,76 +44,45 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    networks:
-      - jismo-network
 
-  # MinIO Object Storage
-  minio:
-    image: minio/minio:latest
-    container_name: jismo-minio
-    restart: unless-stopped
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-jismo-admin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
+  tools:
+    build:
+      context: .
+      target: tools
+    image: jismo-tools
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: *app-env
     volumes:
-      - minio_data:/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 30s
-      timeout: 20s
-      retries: 3
-      start_period: 30s
-    networks:
-      - jismo-network
+      - app_storage:/data/storage
 
-  # Next.js Application
   app:
     build:
       context: .
-      dockerfile: Dockerfile
-      args:
-        NODE_ENV: production
-    container_name: jismo-app
+      target: runner
+    image: jismo-app
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
-      minio:
-        condition: service_healthy
-    environment:
-      NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-jismo}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-jismo}
-      MINIO_ENDPOINT: minio
-      MINIO_PORT: 9000
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-jismo-admin}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
-      MINIO_USE_SSL: "false"
-      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
-      CSRF_SECRET: ${CSRF_SECRET:?CSRF_SECRET is required}
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASS: ${SMTP_PASS:-}
-      EMAIL_FROM: ${EMAIL_FROM:-noreply@jismo.id}
-      APP_URL: ${APP_URL:-https://jismo.id}
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-    networks:
-      - jismo-network
+      tools:
+        condition: service_completed_successfully
+    environment: *app-env
+    volumes:
+      - app_storage:/data/storage
 
-  # Caddy Reverse Proxy
   caddy:
     image: caddy:2-alpine
-    container_name: jismo-caddy
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN is required}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is required}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -96,24 +90,9 @@ services:
     depends_on:
       app:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "caddy", "validate", "--config", "/etc/caddy/Caddyfile"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    networks:
-      - jismo-network
-
-networks:
-  jismo-network:
-    driver: bridge
 
 volumes:
   postgres_data:
-    driver: local
-  minio_data:
-    driver: local
+  app_storage:
   caddy_data:
-    driver: local
   caddy_config:
-    driver: local

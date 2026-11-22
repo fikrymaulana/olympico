@@ -16,7 +16,7 @@ Last reviewed: 2026-11-21. This is an engineering document, not legal advice. Le
 | Input validation | **Implemented** with Zod for auth forms (`src/lib/auth/validation.ts`). |
 | Error handling | **Implemented.** Users see generic messages; logs record error name and code only, never emails, names or form values. |
 | Security headers | Set in `next.config.js` (X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy). |
-| CSP | Only a commented block in `Caddyfile`. Not active. |
+| CSP | Only a commented block in `Caddyfile`. Not active. Updated 2026-11-22 (T-704): **set in `next.config.js`** for every page: everything from the site's own address, inline scripts and styles allowed (Next.js needs them), `unsafe-eval` only in development, `frame-ancestors 'none'`, `object-src 'none'`. Caddy adds HSTS in production. |
 | Password reset, remember-me | Not implemented (outside T-301). |
 
 ## 2. Accounts and children

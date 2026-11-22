@@ -4,7 +4,18 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-22, T-706 JSON storage fix (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-22, T-704 deployment (Claude Code, Opus 5.5, same session)
+
+- T-706 committed as `c97f92e`. T-704 committed on `develop` (owner-approved).
+- Production stack: `Dockerfile` (targets `tools`, `runner`), `docker-compose.yml` (postgres, tools, app, caddy), `Caddyfile`, `deploy/` scripts, guide `docs/DEPLOYMENT.md`. ADR 0015 is **accepted** by the owner: images on a local volume, MinIO removed.
+- Found and fixed: the standalone build lacked argon2's native binaries (`outputFileTracingIncludes` in `next.config.js`).
+- Not verified: anything in Docker (no Docker on the Mac), the migration runner on real PostgreSQL, backup and restore (KI-098).
+- Blocker for the pilot: sign-in needs SMTP in production (KI-097). Start T-705 with that.
+- How it was checked: clean copy (rsync with `.dockerignore` patterns), `npm run build` with an empty environment, then the standalone server run with dev DB settings on port 3005. Anchor root-only ignore patterns with `/`; rsync matches unanchored names at any depth.
+
+---
+
+## Earlier: 2026-11-22, T-706 JSON storage fix (Claude Code, Opus 5.5, same session)
 
 - T-703 committed as `6814f99`. T-706 committed on `develop`.
 - Driver fix in `src/lib/db/index.ts` (`passJsonThrough`); repair migration `drizzle/0005_json_values_as_objects.sql`.

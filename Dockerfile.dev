@@ -1,7 +1,7 @@
 # JISMO Learning Platform - Development Dockerfile
 # For hot-reload development with volume mounts
 
-FROM node:20-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 

@@ -2,6 +2,22 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-22: T-704 deployment (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- `Dockerfile`: rewritten. Node 24; full `npm ci` for the build (KI-016); no `public/` copy from source; `tools` target for migrations and commands; `runner` target as user `node` with `/data/storage`; health check with `wget` (Alpine has no curl).
+- New `.dockerignore`: secrets, `JISMO/`, `backups/`, `storage/`, dumps and local build output stay out of images.
+- `docker-compose.yml`: production stack (postgres, tools, app, caddy); MinIO removed; shared app settings; `APP_URL` from `DOMAIN`; `TRUST_PROXY=true`; images on volume `app_storage`.
+- `docker-compose.dev.yml`, `Dockerfile.dev`: MinIO removed, Node 24 (unverified, not used day to day).
+- `Caddyfile`: production site for `{$DOMAIN}`, HSTS, no MinIO console.
+- `next.config.js`: Content Security Policy; argon2 prebuilt binaries added to output tracing (the standalone output lacked them).
+- New `src/lib/db/migrate.ts`: migrations plus reference data, safe to repeat.
+- `src/lib/storage/files.ts`: `isFileStoreReady`; `src/app/api/health/route.ts` uses it instead of MinIO. New `src/lib/storage/files.test.ts` (1 test).
+- New `deploy/backup.sh`, `deploy/update.sh`, `deploy/production.env.example`, `docs/DEPLOYMENT.md`, ADR 0015 (accepted).
+- Docs: TASKS, CURRENT_STATUS 3ab, KNOWN_ISSUES (KI-016, 018, 019 resolved; KI-097, KI-098 new), SECURITY_AND_PRIVACY (CSP), DEVELOPMENT_WORKFLOW, DECISIONS README, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 178/178 (24 files); lint 0 errors; clean-copy production build without `.env` passed; standalone server checked in the browser (health, CSP, sign-in, picture, hydration). Docker build and Compose not run (no Docker).
+
 ## 2026-11-22: T-706 JSON storage fix (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).
