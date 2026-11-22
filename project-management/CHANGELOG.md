@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-22: T-706 JSON storage fix (Claude Code, Opus 5.5)
+
+On `develop`. Committed (owner-approved).
+
+- Cause: drizzle-orm 0.31 sends json/jsonb as JSON text and postgres-js stringified it again (its json serializer for OIDs 114 and 3802), so objects were stored as JSON strings. drizzle already passes date types through; later drizzle versions do the same for JSON.
+- `src/lib/db/index.ts`: `passJsonThrough` makes the postgres-js json/jsonb serializers pass values through. Proven on the dev DB inside a rolled-back transaction: new values are stored as objects and `->>` works.
+- New migration `drizzle/0005_json_values_as_objects.sql` (custom, via `drizzle-kit generate --custom`): converts string values that hold an object or array, in every json/jsonb column; idempotent; no-op on an empty database.
+- New `src/lib/db/json-repair.test.ts` (2 tests).
+- Dev DB before repair (read-only count): 473 values in 9 columns stored as strings, all holding objects or arrays.
+- Verification: tsc 0; vitest 177/177 (23 files); lint 0 errors; build pass.
+- Dev DB (owner-approved): backup `backups/jismo_training_20261122_0716_pre_0005.dump` (277 KB; pg_dump warnings were only about TimescaleDB's internal tables), then `npm run db:migrate` applied 0005 (6 migrations recorded). Re-count: 0 string values left in all 9 columns; SQL reads inside JSON (subject names, topics, audit values). Admin editor choices and the parent progress page display correctly; server log clean.
+- Small fix on the parent child-progress page: scores rounded ("56 of 100") and a real space between topic and subject.
+
 ## 2026-11-22: T-703 finishing imported questions (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

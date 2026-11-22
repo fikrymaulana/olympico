@@ -313,3 +313,8 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Admins can work through an imported paper: filter the question bank by paper and by what still needs doing (answer check, topic), follow the paper's order with "Next question in this paper", describe each picture, leave choices empty when the answers are drawn in the picture, and create topics from the editor.
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 175/175; `npm run lint` 0 errors; `npm run build` pass. Gate 015 PASS.
 - Still to do by the owner's team on the dev DB: answers, topics and picture descriptions for the 42 imported questions; then a rights grant and publishing.
+
+## 3aa. T-706 JSON storage fix (2026-11-22, on `develop`, committed; dev DB repaired)
+
+- New JSON writes are stored as real objects (driver fix in `src/lib/db/index.ts`). The app reads both old and new forms.
+- Migration 0005 repaired the 473 existing values on the dev DB (backup taken first); 0 string values remain. Production starts clean.

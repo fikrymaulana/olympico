@@ -9,7 +9,7 @@ Updated 2026-11-21 (after owner answers).
 3. **Focus (owner, 2026-11-22): get real users onto the platform first.** Nice-to-have features come after. Owner answers (ADR 0014): content from imported JISMO papers; hosting on a server the owner provides; no SMTP account yet; first users are a small invited pilot.
 4. **Proposed path to the pilot (awaiting go-ahead):**
    - T-701 Question Pack import command: done and committed; real pack imported into the dev DB.
-   - T-706 Fix JSON storage on real PostgreSQL (KI-095), with a backup and a one-off repair, before deployment.
+   - T-706 JSON storage fix (KI-095): done and committed; dev DB repaired.
    - T-702 Question images: done and committed, gate 014 PASS.
    - T-703 Admin finishing work for imported questions: done and committed, gate 015 PASS. Then the owner's team enters answers, topics and picture descriptions.
    - T-704 Deployment: fix the Dockerfile (KI-016), production Compose (app, PostgreSQL, Caddy HTTPS), migrations on deploy, backups, step-by-step guide.

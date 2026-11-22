@@ -77,11 +77,11 @@ export default async function ChildProgressPage({ params }: { params: { childId:
               {progress.topics.map((t) => (
                 <li key={`${t.subject}-${t.topic}`} className="flex flex-col rounded-field border-2 border-ink px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <span>
-                    <span className="text-lg font-medium">{t.topic}</span>
-                    <span className="ml-2 text-base text-ink-soft">{t.subject}</span>
+                    <span className="text-lg font-medium">{t.topic}</span>{' '}
+                    <span className="ml-1 text-base text-ink-soft">{t.subject}</span>
                   </span>
                   <span className="text-base">
-                    {t.level ? `${levelName(t.level)} (${t.score} of 100)` : `Not enough practice yet: ${t.attempts} of 5 answers`}
+                    {t.level ? `${levelName(t.level)} (${Math.round(t.score ?? 0)} of 100)` : `Not enough practice yet: ${t.attempts} of 5 answers`}
                   </span>
                 </li>
               ))}

@@ -4,7 +4,15 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-22, T-703 finishing imported questions (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-22, T-706 JSON storage fix (Claude Code, Opus 5.5, same session)
+
+- T-703 committed as `6814f99`. T-706 committed on `develop`.
+- Driver fix in `src/lib/db/index.ts` (`passJsonThrough`); repair migration `drizzle/0005_json_values_as_objects.sql`.
+- Dev DB backed up and migrated (0005 applied, 0 string JSON values left). SQL JSON operators are safe again.
+
+---
+
+## Earlier: 2026-11-22, T-703 finishing imported questions (Claude Code, Opus 5.5, same session)
 
 - T-702 committed as `70ef9cd`. T-703 committed on `develop`.
 - Admin editor and question bank support working through an imported paper. No answers were entered on the real paper: that is the owner's team's content work.
