@@ -49,7 +49,7 @@ describe('parent auth service', () => {
         { firstName: ' Ana ', lastName: 'Putri', email: 'Ana.Putri@Example.com', password: PASSWORD },
         freshIp(),
       );
-      expect(result).toEqual({ ok: true });
+      expect(result).toMatchObject({ ok: true, emailConfirmed: false });
 
       const user = await testDb.db.query.users.findFirst({ where: eq(users.email, 'ana.putri@example.com') });
       expect(user).toMatchObject({ role: 'parent', emailVerified: false, firstName: 'Ana' });

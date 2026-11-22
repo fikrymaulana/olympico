@@ -43,7 +43,8 @@ export async function requestPasswordReset(ctx: AuthContext, rawEmail: unknown, 
   }
 
   const user = await ctx.db.query.users.findFirst({ where: eq(users.email, email) });
-  if (user && user.isActive && user.passwordHash && (user.role === 'parent' || user.role === 'student')) {
+  // With email turned off (ADR 0016) nothing is sent; the page tells people to ask an admin.
+  if (ctx.mailer && user && user.isActive && user.passwordHash && (user.role === 'parent' || user.role === 'student')) {
     const token = generateToken();
     await ctx.db.transaction(async (tx) => {
       // One live link per account: an older link stops working.

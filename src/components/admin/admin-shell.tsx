@@ -8,9 +8,11 @@ const NAV = [
   { href: '/admin/questions', label: 'Question bank', key: 'questions' },
   { href: '/admin/exams', label: 'Mock exams', key: 'exams' },
   { href: '/admin/papers', label: 'Papers and rights', key: 'papers' },
+  { href: '/admin/invitations', label: 'Sign-up codes', key: 'invitations' },
+  { href: '/admin/accounts', label: 'Accounts', key: 'accounts' },
 ] as const;
 
-export function AdminShell({ email, current, children }: { email: string; current: 'questions' | 'exams' | 'papers'; children: ReactNode }) {
+export function AdminShell({ email, current, children }: { email: string; current: (typeof NAV)[number]['key']; children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 sm:px-8">
       <header className="flex flex-wrap items-center justify-between gap-3 py-5">

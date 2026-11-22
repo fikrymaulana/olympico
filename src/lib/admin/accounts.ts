@@ -7,10 +7,12 @@
  */
 
 import { eq } from 'drizzle-orm';
+import { z } from 'zod';
 import type { Database } from '@/lib/db/types';
 import { auditLogs, passwordResetTokens, sessions, users } from '@/lib/db/schema';
 import { hashPassword } from '@/lib/auth/password';
 import { emailSchema, passwordSchema } from '@/lib/auth/validation';
+import { generateToken, hashToken } from '@/lib/auth/tokens';
 
 export type ResetAdminResult =
   | { ok: true }
@@ -38,4 +40,59 @@ export async function resetAdminPassword(db: Database, rawEmail: unknown, rawPas
     });
   });
   return { ok: true };
+}
+
+// ==================== Pilot without email (T-705, ADR 0016) ====================
+
+export const ADMIN_RESET_TTL_HOURS = 24;
+
+export type AccountSummary = {
+  id: string; email: string; role: 'parent' | 'student' | 'admin'; firstName: string; lastName: string;
+  isActive: boolean; emailVerified: boolean; createdAt: Date; lastLoginAt: Date | null;
+};
+
+/** One account by its exact email address. Admins look accounts up one at a time; there is no list of all families. */
+export async function findAccountByEmail(db: Database, admin: { role: string }, rawEmail: unknown): Promise<AccountSummary | null> {
+  if (admin.role !== 'admin') return null;
+  const email = emailSchema.safeParse(rawEmail);
+  if (!email.success) return null;
+  const user = await db.query.users.findFirst({ where: eq(users.email, email.data) });
+  if (!user) return null;
+  return {
+    id: user.id, email: user.email, role: user.role, firstName: user.firstName, lastName: user.lastName,
+    isActive: user.isActive, emailVerified: user.emailVerified, createdAt: user.createdAt, lastLoginAt: user.lastLoginAt,
+  };
+}
+
+export type AdminResetLinkResult =
+  | { ok: true; link: string; expiresAt: Date }
+  | { ok: false; code: 'NOT_FOUND' | 'NOT_ALLOWED' };
+
+/**
+ * A password reset link an admin passes on to a parent or student (by phone or
+ * in person) when email is turned off. It works once, for ADMIN_RESET_TTL_HOURS,
+ * and replaces any older link. Admin accounts are reset on the server only.
+ * Making a link is written to audit_logs; the link itself is never stored.
+ */
+export async function createAdminResetLink(
+  db: Database, admin: { id: string; role: string }, userId: string,
+  options: { appUrl: string; ip?: string; userAgent?: string; now?: () => Date },
+): Promise<AdminResetLinkResult> {
+  if (admin.role !== 'admin') return { ok: false, code: 'NOT_ALLOWED' };
+  if (!z.string().uuid().safeParse(userId).success) return { ok: false, code: 'NOT_FOUND' };
+  const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
+  if (!user) return { ok: false, code: 'NOT_FOUND' };
+  if (user.role === 'admin' || !user.isActive) return { ok: false, code: 'NOT_ALLOWED' };
+
+  const token = generateToken();
+  const expiresAt = new Date((options.now ? options.now() : new Date()).getTime() + ADMIN_RESET_TTL_HOURS * 3600_000);
+  await db.transaction(async (tx) => {
+    await tx.delete(passwordResetTokens).where(eq(passwordResetTokens.userId, user.id));
+    await tx.insert(passwordResetTokens).values({ userId: user.id, tokenHash: hashToken(token), expiresAt });
+    await tx.insert(auditLogs).values({
+      actorId: admin.id, actorType: 'admin', action: 'user.password_reset_link', resourceType: 'user', resourceId: user.id,
+      metadata: { via: 'admin', validHours: ADMIN_RESET_TTL_HOURS }, ipAddress: options.ip, userAgent: options.userAgent?.slice(0, 300),
+    });
+  });
+  return { ok: true, link: `${options.appUrl}/reset-password?token=${encodeURIComponent(token)}`, expiresAt };
 }

@@ -17,8 +17,9 @@ import 'server-only';
 import { getIronSession, type SessionOptions } from 'iron-session';
 import { cookies, headers } from 'next/headers';
 import { getDb } from '../db';
-import { createMailerFromEnv } from '../email/mailer';
-import { getSessionSecret } from './config';
+import { appMailer } from '../email/mailer';
+import { getSessionSecret, signupNeedsInvite } from './config';
+
 import {
   createSession,
   getSessionUser,
@@ -47,7 +48,8 @@ export const getSessionOptions = (): SessionOptions => ({
 export function getAuthContext(): AuthContext {
   return {
     db: getDb(),
-    mailer: createMailerFromEnv(),
+    mailer: appMailer(),
+    inviteRequired: signupNeedsInvite(),
     appUrl: process.env.APP_URL || 'http://localhost:3000',
   };
 }

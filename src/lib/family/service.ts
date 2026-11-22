@@ -121,7 +121,8 @@ export async function getFamilyOverview(ctx: AuthContext, parentId: string): Pro
 // ==================== Invite ====================
 
 export type InviteResult =
-  | { ok: true }
+  /** joinLink is set only when email is turned off (ADR 0016): the parent passes it on. */
+  | { ok: true; joinLink?: string }
   | { ok: false; code: 'VALIDATION_FAILED'; fields: FieldErrors }
   | { ok: false; code: 'NOT_A_PARENT' | 'EMAIL_IN_USE' | 'ALREADY_INVITED' | 'TOO_MANY_PENDING' }
   | { ok: false; code: 'RATE_LIMITED'; retryAfterSeconds: number };
@@ -166,6 +167,10 @@ export async function inviteChild(ctx: AuthContext, parent: SessionUser, rawInpu
     consentUserAgent: meta.userAgent?.slice(0, 300),
   });
 
+  const joinLink = `${ctx.appUrl}/join?token=${encodeURIComponent(token)}`;
+  // Email turned off: the parent sees the link once and opens it on the child's device.
+  if (!ctx.mailer) return { ok: true, joinLink };
+
   await ctx.mailer.send({
     to: input.email,
     subject: `${parent.firstName} invited you to JISMO`,
@@ -174,7 +179,7 @@ export async function inviteChild(ctx: AuthContext, parent: SessionUser, rawInpu
       '',
       `${parent.firstName} ${parent.lastName} set up a JISMO account for you to practise ${subjectsForGrade(input.gradeCode)}.`,
       'Open this link to choose your password and start:',
-      `${ctx.appUrl}/join?token=${encodeURIComponent(token)}`,
+      joinLink,
       '',
       `The link works for ${INVITATION_TTL_DAYS} days.`,
     ].join('\n'),

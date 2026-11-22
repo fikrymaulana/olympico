@@ -6,6 +6,7 @@ import { SignOutButton } from '@/components/auth/sign-out-button';
 import { InviteForm } from '@/components/family/invite-form';
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { getFamilyOverview } from '@/lib/family/service';
+import { isEmailEnabled } from '@/lib/email/mailer';
 import { signOutAction } from '../(auth)/actions';
 import { cancelInvitationAction } from './actions';
 
@@ -95,7 +96,7 @@ export default async function AccountPage() {
             Invite a child
           </h2>
           <div className="mt-3">
-            <InviteForm />
+            <InviteForm emailEnabled={isEmailEnabled()} />
           </div>
         </section>
 

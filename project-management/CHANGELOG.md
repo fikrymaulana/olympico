@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-11-22: T-705 pilot without email, sign-up codes (Claude Code, Opus 5.5)
+
+On `develop`. Not committed (awaiting owner approval).
+
+- `src/lib/email/mailer.ts`: `isEmailEnabled`, `LazyMailer`, `appMailer` (null when `MAIL_TRANSPORT=off`).
+- `src/lib/auth/config.ts`: `signupNeedsInvite`. `src/lib/auth/session.ts`: auth context uses them.
+- `src/lib/db/schema/users.ts`: table `signup_invitations`; new migration `drizzle/0006_signup_invitations.sql` (snapshot and journal).
+- New `src/lib/auth/signup-invitations.ts`; `src/lib/auth/service.ts` (sign-up needs a code, confirms at once with email off), `password-reset.ts`, `src/lib/family/service.ts` (join link), `src/lib/admin/accounts.ts` (find account, admin reset link).
+- Pages and forms: `src/app/(auth)/actions.ts`, `register/page.tsx`, `register/register-form.tsx`, `forgot-password/page.tsx`, `reset-password/page.tsx`, `src/app/account/actions.ts`, `src/app/account/page.tsx`, `src/components/family/invite-form.tsx`, new `src/components/ui/copy-value.tsx`, new `src/app/admin/pilot-actions.ts`, `src/components/admin/pilot-forms.tsx`, `src/app/admin/invitations/page.tsx`, `src/app/admin/accounts/page.tsx`, `src/components/admin/admin-shell.tsx`, `src/app/page.tsx`, `src/components/auth/auth-shell.tsx`.
+- Tests: new `src/lib/auth/pilot.test.ts` (13); `service.test.ts`, `src/lib/test/db.test.ts` adjusted.
+- Settings: `docker-compose.yml`, `deploy/production.env.example`, `.env.example`. Docs: `docs/DEPLOYMENT.md`, new `docs/PILOT_LAUNCH.md`, ADR 0016, DECISIONS README, SECURITY_AND_PRIVACY, TASKS, CURRENT_STATUS 3ac, KNOWN_ISSUES (KI-097 resolved; KI-099 to KI-101), NEXT_STEPS, HANDOVER, `anti-slop/gate-016-2026-11-22.md`.
+- Verification: tsc 0; vitest 191/191 (25 files); lint 0 errors; browser check with email off on the dev DB after migration 0006 (gate 016 PASS); `npm run build` passed.
+
 ## 2026-11-22: T-704 deployment (Claude Code, Opus 5.5)
 
 On `develop`. Committed (owner-approved).

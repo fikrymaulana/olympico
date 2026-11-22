@@ -24,6 +24,7 @@ import type { Mailer } from '@/lib/email/mailer';
 import { hashPassword, verifyPassword } from './password';
 import { generateToken, hashToken } from './tokens';
 import { consumeRateLimit, RATE_LIMITS } from './rate-limit';
+import { claimInviteCode, isInviteCodeUsable } from './signup-invitations';
 import { registerSchema, signInSchema, emailSchema, fieldErrors, type FieldErrors } from './validation';
 
 // US-1.1.2: a session ends after 7 days without activity, or 30 with "Remember me".
@@ -37,8 +38,11 @@ export const VERIFICATION_TTL_HOURS = 24; // US-1.1.1
 
 export type AuthContext = {
   db: Database;
-  mailer: Mailer;
+  /** null when email is turned off (MAIL_TRANSPORT=off, ADR 0016). */
+  mailer: Mailer | null;
   appUrl: string;
+  /** Parents need a sign-up code from an admin (ADR 0016). Off unless set. */
+  inviteRequired?: boolean;
   now?: () => Date;
 };
 
@@ -55,18 +59,34 @@ const getDummyHash = () => (dummyHash ??= hashPassword(`no-account-${generateTok
 // ==================== Registration ====================
 
 export type RegisterResult =
-  | { ok: true }
+  | { ok: true; userId: string; emailConfirmed: boolean }
   | { ok: false; code: 'VALIDATION_FAILED'; fields: FieldErrors }
+  | { ok: false; code: 'INVITE_INVALID' }
   | { ok: false; code: 'EMAIL_IN_USE' }
   | { ok: false; code: 'RATE_LIMITED'; retryAfterSeconds: number };
 
+class InviteTaken extends Error {}
+
+/**
+ * Sign-up codes (ADR 0016): when ctx.inviteRequired is set, or a code is given,
+ * the code is checked before anything else, so a visitor without one learns
+ * nothing (not even whether an email is registered). With email turned off
+ * (ctx.mailer null) the account is confirmed straight away: the code, handed
+ * over by an admin, stands in for the confirmation email.
+ */
 export async function registerParent(ctx: AuthContext, rawInput: unknown, meta: RequestMeta): Promise<RegisterResult> {
   const parsed = registerSchema.safeParse(rawInput);
   if (!parsed.success) return { ok: false, code: 'VALIDATION_FAILED', fields: fieldErrors(parsed.error) };
   const input = parsed.data;
+  const rawCode = (rawInput as { inviteCode?: unknown } | null)?.inviteCode;
+  const inviteCode = typeof rawCode === 'string' ? rawCode.trim().slice(0, 40) : '';
+  const needsCode = Boolean(ctx.inviteRequired) || inviteCode !== '';
+  if (ctx.inviteRequired && !inviteCode) return { ok: false, code: 'VALIDATION_FAILED', fields: { inviteCode: 'Enter the sign-up code you were given.' } };
 
   const limit = await consumeRateLimit(ctx.db, `register:ip:${meta.ip}`, RATE_LIMITS.registerPerIp);
   if (!limit.allowed) return { ok: false, code: 'RATE_LIMITED', retryAfterSeconds: limit.retryAfterSeconds };
+
+  if (needsCode && !(await isInviteCodeUsable(ctx, inviteCode))) return { ok: false, code: 'INVITE_INVALID' };
 
   const existing = await ctx.db.query.users.findFirst({ where: eq(users.email, input.email) });
 
@@ -74,23 +94,35 @@ export async function registerParent(ctx: AuthContext, rawInput: unknown, meta: 
   if (existing) return { ok: false, code: 'EMAIL_IN_USE' };
 
   const passwordHash = await hashPassword(input.password);
-  const token = await ctx.db.transaction(async (tx) => {
-    const [user] = await tx
-      .insert(users)
-      .values({
-        email: input.email,
-        passwordHash,
-        role: 'parent',
-        firstName: input.firstName,
-        lastName: input.lastName,
-        emailVerified: false,
-      })
-      .returning({ id: users.id });
-    return issueVerificationToken({ ...ctx, db: tx as unknown as Database }, user.id);
-  });
+  const emailConfirmed = ctx.mailer === null;
+  let created: { userId: string; token: string | null };
+  try {
+    created = await ctx.db.transaction(async (tx) => {
+      const db = tx as unknown as Database;
+      const [user] = await db
+        .insert(users)
+        .values({
+          email: input.email,
+          passwordHash,
+          role: 'parent',
+          firstName: input.firstName,
+          lastName: input.lastName,
+          emailVerified: emailConfirmed,
+          emailVerifiedAt: emailConfirmed ? now(ctx) : null,
+        })
+        .returning({ id: users.id });
+      // Another sign-up used the code a moment ago: undo this account.
+      if (needsCode && !(await claimInviteCode(db, ctx, inviteCode, user.id))) throw new InviteTaken();
+      const token = emailConfirmed ? null : await issueVerificationToken({ ...ctx, db }, user.id);
+      return { userId: user.id, token };
+    });
+  } catch (error) {
+    if (error instanceof InviteTaken) return { ok: false, code: 'INVITE_INVALID' };
+    throw error;
+  }
 
-  await ctx.mailer.send(verificationEmail(ctx, input.email, input.firstName, token));
-  return { ok: true };
+  if (ctx.mailer && created.token) await ctx.mailer.send(verificationEmail(ctx, input.email, input.firstName, created.token));
+  return { ok: true, userId: created.userId, emailConfirmed };
 }
 
 async function issueVerificationToken(ctx: AuthContext, userId: string): Promise<string> {
@@ -149,7 +181,7 @@ export async function resendVerification(ctx: AuthContext, rawEmail: unknown): P
   if (!limit.allowed) return { ok: false, code: 'RATE_LIMITED', retryAfterSeconds: limit.retryAfterSeconds };
 
   const user = await ctx.db.query.users.findFirst({ where: eq(users.email, email) });
-  if (user && !user.emailVerified && user.isActive) {
+  if (ctx.mailer && user && !user.emailVerified && user.isActive) {
     const token = await issueVerificationToken(ctx, user.id);
     await ctx.mailer.send(verificationEmail(ctx, email, user.firstName, token));
   }

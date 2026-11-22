@@ -1,6 +1,6 @@
 # Current Status
 
-**Last verified:** 2026-11-21 by Claude Code (Opus 5.5), recovery session.
+**Last verified:** 2026-11-21 by Claude Code (Opus 5.5), recovery session. Newest section: 3ac (2026-11-22, T-705).
 **Method:** direct inspection of files, read-only SQLite inspection (on a copy), and the commands listed below. Nothing in this file is copied from earlier documentation without being checked.
 
 ---
@@ -327,3 +327,15 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Health check reports the local image folder instead of MinIO. New `deploy/backup.sh`, `deploy/update.sh`, `deploy/production.env.example`; guide `docs/DEPLOYMENT.md`.
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 178/178 (24 files); `npm run lint` 0 errors (11 warnings, none new); production build in a clean copy with no `.env` passed. The built standalone server, run locally against the dev DB: health 200 (database and storage healthy), CSP header present, fonts load, admin sign-in works (argon2), an imported question's picture loads, React hydrates, no console errors.
 - **Not run:** `docker build`, `docker compose up`, the migration runner against real PostgreSQL, backup and restore (KI-098). In production, sign-in needs SMTP settings (KI-097).
+
+## 3ac. T-705 pilot without email, sign-up codes (2026-11-22, on `develop`, NOT committed)
+
+- Owner answers: pilot without email; one sign-up code per family (ADR 0016, accepted).
+- `MAIL_TRANSPORT=off` turns email off, also in production; the mailer is otherwise built only when a message is sent (KI-097 resolved). `SIGNUP_MODE=invite` (default) needs a sign-up code; `open` does not.
+- New table `signup_invitations`, migration `drizzle/0006_signup_invitations.sql` (additive). Codes are 12 characters, stored only as a hash, work once, expire after 7, 14 or 30 days, can be cancelled, and are claimed with a conditional update so two sign-ups cannot share one.
+- With email off: sign-up with a code confirms the parent and signs them in; adding a child shows the join link on screen; forgot-password shows guidance; admins make a 24-hour one-time reset link on the new Accounts page (not for admins). New admin pages: Sign-up codes, Accounts. "Internal preview" now reads "Pilot for invited families".
+- `docs/PILOT_LAUNCH.md`: launch checklist, including adding email later.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 191/191 (25 files; 13 new in `src/lib/auth/pilot.test.ts`); `npm run lint` 0 errors (11 warnings, none new).
+- Dev DB: backed up (`backups/jismo_training_20261122_1420_pre_0006.dump`), migration 0006 applied with owner approval. Test rows made by the browser check: one code ("Test family (browser check)"), parent `tari.pilot@example.test`, child `bima.pilot@example.test`.
+- Browser check with email off (gate 016 PASS): make a code, sign up with it, add a child and join by the link, forgot-password guidance, admin reset link used to set a new password, a wrong code refused, 375px on the new pages.
+- `npm run build` passed after T-705 (22 pages). **Not run:** Docker (KI-098). Not clicked in the browser: cancelling a code, expired codes (tests only).

@@ -27,7 +27,10 @@ export async function inviteAction(_prev: FormState, formData: FormData): Promis
     const result = await inviteChild(getAuthContext(), parent, input, getRequestMeta());
     if (result.ok) {
       revalidatePath('/account');
-      return { status: 'success', values: { email: input.email.trim().toLowerCase(), firstName: input.firstName.trim() } };
+      return {
+        status: 'success',
+        values: { email: input.email.trim().toLowerCase(), firstName: input.firstName.trim(), ...(result.joinLink ? { joinLink: result.joinLink } : {}) },
+      };
     }
     switch (result.code) {
       case 'VALIDATION_FAILED':

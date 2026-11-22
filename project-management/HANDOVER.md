@@ -4,7 +4,19 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-22, T-704 deployment (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-22, T-705 pilot without email (Claude Code, Opus 5.5, same session)
+
+- T-704 committed as `8bc14bb`. T-705 is written on `develop` and **not committed** (waiting for owner approval).
+- Owner answers: pilot without email; one sign-up code per family (ADR 0016, accepted).
+- What it does: `MAIL_TRANSPORT=off` and `SIGNUP_MODE=invite`; sign-up codes (`src/lib/auth/signup-invitations.ts`, table `signup_invitations`, migration 0006); join links on screen; admin pages Sign-up codes and Accounts (reset links); "Pilot for invited families" label; `docs/PILOT_LAUNCH.md`.
+- Dev DB: backed up to `backups/jismo_training_20261122_1420_pre_0006.dump`, migration 0006 applied (owner-approved). Browser-check test rows: code "Test family (browser check)", parent `tari.pilot@example.test`, child `bima.pilot@example.test` (test passwords as in `src/lib/auth/service.test.ts` / `pilot.test.ts`).
+- Checks: tsc 0, vitest 191/191, lint 0 errors, gate 016 PASS, `npm run build` passed.
+- To run the dev server with email off: `MAIL_TRANSPORT=off npm run dev` (variables set in the shell override `.env`).
+- Open: KI-099 (last sign-in not set by sign-up or join), KI-100 and KI-101 accepted for the pilot, KI-098 Docker unverified.
+
+---
+
+## Earlier: 2026-11-22, T-704 deployment (Claude Code, Opus 5.5, same session)
 
 - T-706 committed as `c97f92e`. T-704 committed on `develop` (owner-approved).
 - Production stack: `Dockerfile` (targets `tools`, `runner`), `docker-compose.yml` (postgres, tools, app, caddy), `Caddyfile`, `deploy/` scripts, guide `docs/DEPLOYMENT.md`. ADR 0015 is **accepted** by the owner: images on a local volume, MinIO removed.

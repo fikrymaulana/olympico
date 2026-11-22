@@ -26,13 +26,13 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   return (
     <AuthShell title="Choose a new password" label="Parents and students">
       {!token ? (
-        <AskAgain message="This page needs the link from your reset email. Open the email and use the link in it." />
+        <AskAgain message="This page needs a password reset link. Open the whole link you were given." />
       ) : check?.ok ? (
         <ResetPasswordForm token={token} />
       ) : check?.code === 'RATE_LIMITED' ? (
         <p className="text-lg">Too many attempts from this connection. Please try again in an hour.</p>
       ) : (
-        <AskAgain message="This link has expired or was already used. Links work once, for 60 minutes." />
+        <AskAgain message="This link has expired or was already used. Each link works once, for a limited time." />
       )}
     </AuthShell>
   );

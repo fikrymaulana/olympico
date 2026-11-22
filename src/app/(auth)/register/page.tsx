@@ -1,15 +1,26 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AuthShell } from '@/components/auth/auth-shell';
+import { signupNeedsInvite } from '@/lib/auth/config';
+import { isEmailEnabled } from '@/lib/email/mailer';
 import { RegisterForm } from './register-form';
 
 export const metadata: Metadata = { title: 'Create a parent account · JISMO' };
+export const dynamic = 'force-dynamic';
 
-export default function RegisterPage() {
+export default function RegisterPage({ searchParams }: { searchParams: { code?: string } }) {
+  const inviteRequired = signupNeedsInvite();
+  const emailEnabled = isEmailEnabled();
+  const code = typeof searchParams.code === 'string' ? searchParams.code.slice(0, 40) : '';
   return (
     <AuthShell
       title="Create a parent account"
-      intro={<p>Parents sign up first. After that you can invite each child by email, and they choose their own password.</p>}
+      intro={
+        <p>
+          {inviteRequired ? 'JISMO is open to invited families during the pilot. ' : ''}
+          Parents sign up first. After that you can add each child, and they choose their own password.
+        </p>
+      }
       footer={
         <p>
           Already have an account?{' '}
@@ -19,7 +30,7 @@ export default function RegisterPage() {
         </p>
       }
     >
-      <RegisterForm />
+      <RegisterForm inviteRequired={inviteRequired} emailEnabled={emailEnabled} initialCode={code} />
     </AuthShell>
   );
 }

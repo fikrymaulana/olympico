@@ -22,7 +22,7 @@ describe('test database harness', () => {
     const tables = await testDb.db.execute(
       sql`select count(*)::int as n from information_schema.tables where table_schema = 'public'`,
     );
-    expect(tables.rows[0]).toEqual({ n: 60 });
+    expect(tables.rows[0]).toEqual({ n: 61 });
 
     const checks = await testDb.db.execute(
       sql`select conname from pg_constraint where contype = 'c' and conname like '%_check' order by conname`,

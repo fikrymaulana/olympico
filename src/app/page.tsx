@@ -6,7 +6,7 @@ export default function Home() {
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 sm:px-8">
       <header className="flex items-baseline justify-between py-6">
         <p className="font-display text-2xl font-semibold tracking-tight">JISMO</p>
-        <p className="text-sm text-ink-soft">Internal preview</p>
+        <p className="text-sm text-ink-soft">Pilot</p>
       </header>
 
       <main className="flex-1 pb-12 pt-4 sm:pt-10">
@@ -54,7 +54,7 @@ export default function Home() {
 
       <footer className="border-t-2 border-ink py-5 text-sm text-ink-soft">
         <p>
-          Internal preview. The sample question was written for this page; no JISMO paper content
+          Pilot for invited families. The sample question was written for this page; no JISMO paper content
           is shown.
         </p>
       </footer>

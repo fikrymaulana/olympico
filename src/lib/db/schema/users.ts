@@ -66,6 +66,23 @@ export const passwordResetTokens = pgTable('password_reset_tokens', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ==================== Sign-up codes (T-705, ADR 0016) ====================
+// An admin makes one code per invited family. It works once, until it expires
+// or is cancelled. Only its SHA-256 hash is stored; the admin sees the code
+// once, when it is made. Status is derived: used, cancelled, expired, waiting.
+export const signupInvitations = pgTable('signup_invitations', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  codeHash: text('code_hash').notNull().unique(),
+  // Who the code is for, in the admin's words ("Pilot family 3"); optional.
+  note: text('note'),
+  createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+  usedBy: uuid('used_by').references(() => users.id, { onDelete: 'set null' }),
+  cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 // ==================== Relations ====================
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),

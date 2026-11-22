@@ -5,6 +5,7 @@ import type { FormState } from '@/components/auth/form-parts';
 import { authenticate, registerParent, resendVerification, verifyEmail } from '@/lib/auth/service';
 import { endSession, getAuthContext, getRequestMeta, startSession } from '@/lib/auth/session';
 import { requestPasswordReset, resetPassword } from '@/lib/auth/password-reset';
+import { isEmailEnabled } from '@/lib/email/mailer';
 
 const GENERIC_ERROR = 'Something went wrong on our side. Please try again in a moment.';
 
@@ -26,27 +27,43 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
     lastName: String(formData.get('lastName') ?? ''),
     email: String(formData.get('email') ?? ''),
     password: String(formData.get('password') ?? ''),
+    inviteCode: String(formData.get('inviteCode') ?? ''),
   };
-  const values = { firstName: input.firstName, lastName: input.lastName, email: input.email };
+  const values = { firstName: input.firstName, lastName: input.lastName, email: input.email, inviteCode: input.inviteCode };
+  let signedIn = false;
   try {
     const result = await registerParent(getAuthContext(), input, getRequestMeta());
-    if (result.ok) return { status: 'success', values: { email: input.email.trim().toLowerCase() } };
-    if (result.code === 'VALIDATION_FAILED') {
+    if (result.ok && result.emailConfirmed) {
+      // Email turned off (ADR 0016): the sign-up code confirmed the account, so sign straight in.
+      await startSession(result.userId);
+      signedIn = true;
+    } else if (result.ok) {
+      return { status: 'success', values: { email: input.email.trim().toLowerCase() } };
+    } else if (result.code === 'INVITE_INVALID') {
+      return {
+        status: 'error',
+        message: 'That sign-up code does not work. It may be mistyped, already used, cancelled or expired. Ask the person who invited you for a new one.',
+        fields: { inviteCode: 'This code does not work.' },
+        values,
+      };
+    } else if (result.code === 'VALIDATION_FAILED') {
       return { status: 'error', message: 'Please check the highlighted fields.', fields: result.fields, values };
-    }
-    if (result.code === 'EMAIL_IN_USE') {
+    } else if (result.code === 'EMAIL_IN_USE') {
       return {
         status: 'error',
         message: 'We could not register this email address because it already has a JISMO account. Sign in instead, or use "Forgot your password?" on the sign-in page.',
         fields: { email: 'Unable to register with this email address.' },
         values,
       };
+    } else {
+      return { status: 'error', message: `Too many sign-up attempts. Please try again in ${minutes(result.retryAfterSeconds)}.`, values };
     }
-    return { status: 'error', message: `Too many sign-up attempts. Please try again in ${minutes(result.retryAfterSeconds)}.`, values };
   } catch (error) {
     logFailure('register', error);
     return { status: 'error', message: GENERIC_ERROR, values };
   }
+  if (signedIn) redirect('/account'); // outside try: redirect works by throwing
+  return { status: 'idle' };
 }
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -63,6 +80,9 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     } else if (result.code === 'INVALID_CREDENTIALS') {
       return { status: 'error', message: 'That email and password do not match an account.', values };
     } else if (result.code === 'EMAIL_NOT_VERIFIED') {
+      if (!isEmailEnabled()) {
+        return { status: 'error', message: 'This account is not confirmed yet. Please ask the person who invited you to JISMO for a password reset link: using it confirms the account.', values };
+      }
       return { status: 'error', message: 'Please confirm your email address first. We can send you a new link.', values: { ...values, unverified: 'true' } };
     } else if (result.code === 'ACCOUNT_DISABLED') {
       return { status: 'error', message: 'This account is turned off. Please contact JISMO support.', values };

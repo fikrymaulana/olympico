@@ -17,3 +17,8 @@ export function getSessionSecret(env: Record<string, string | undefined> = proce
   }
   return secret;
 }
+
+/** Sign-up needs a code from an admin unless SIGNUP_MODE=open (ADR 0016, T-705). */
+export function signupNeedsInvite(env: Record<string, string | undefined> = process.env): boolean {
+  return (env.SIGNUP_MODE ?? '').trim().toLowerCase() !== 'open';
+}

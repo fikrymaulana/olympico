@@ -22,6 +22,9 @@ Last reviewed: 2026-11-21. This is an engineering document, not legal advice. Le
 ## 2. Accounts and children
 
 - Parents self-register and verify email.
+  - Note 2026-11-22 (T-705, ADR 0016): during the pilot email is off (`MAIL_TRANSPORT=off`) and sign-up needs a code an admin made (`SIGNUP_MODE=invite`). A parent with a valid code is confirmed without an email. Codes are stored only as a hash, work once and expire; the code is checked before the email, so a visitor without one cannot learn whether an address is registered.
+  - Child join links are shown once to the parent instead of emailed.
+  - Password reset with email off: an admin looks one account up by email and makes a one-time link valid for 24 hours (not for admin accounts). Each link is audited (`user.password_reset_link`). This lets an admin take over a family account; accepted for a small pilot (KI-100).
 - Children cannot self-register. A child account exists only after a parent invites the child's email and the child accepts and sets a password.
 - The parent is the consenting adult for the child's data. Record consent per purpose with a consent-form version (KI-030).
 - Collect the minimum about children: name or display name, email used for the invitation, grade, learning activity. No photos, no location, no free-text profile.

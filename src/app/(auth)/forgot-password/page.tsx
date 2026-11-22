@@ -1,16 +1,26 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AuthShell } from '@/components/auth/auth-shell';
+import { isEmailEnabled } from '@/lib/email/mailer';
 import { ForgotPasswordForm } from './forgot-form';
 
 export const metadata: Metadata = { title: 'Forgot your password · JISMO' };
 
+export const dynamic = 'force-dynamic';
+
 export default function ForgotPasswordPage() {
+  const emailEnabled = isEmailEnabled();
   return (
     <AuthShell
       title="Forgot your password?"
       label="Parents and students"
-      intro={<p>Enter the email address you sign in with. We will send a link to choose a new password.</p>}
+      intro={
+        emailEnabled ? (
+          <p>Enter the email address you sign in with. We will send a link to choose a new password.</p>
+        ) : (
+          <p>During the pilot, JISMO does not send email. The person who invited you can give you a link to choose a new password.</p>
+        )
+      }
       footer={
         <p>
           Remembered it?{' '}
@@ -20,7 +30,14 @@ export default function ForgotPasswordPage() {
         </p>
       }
     >
-      <ForgotPasswordForm />
+      {emailEnabled ? (
+        <ForgotPasswordForm />
+      ) : (
+        <div className="flex flex-col gap-3 text-lg leading-relaxed">
+          <p>Contact them by the usual way (for example a message or a call) and tell them the email address you sign in with.</p>
+          <p>The link they send you works once, for 24 hours. Children: ask your parent to arrange it.</p>
+        </div>
+      )}
     </AuthShell>
   );
 }

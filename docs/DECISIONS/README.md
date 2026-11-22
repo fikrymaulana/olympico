@@ -35,6 +35,7 @@ One file per decision: `NNNN-short-title.md`, numbered from `0001`. Never edit a
 | [0012](0012-duplicate-email-registration-error.md) | Sign-up with a registered email shows an error (KI-058) | Accepted 2026-11-21 |
 | [0013](0013-exam-answers-count-toward-learning.md) | Mock exam answers count toward review and mastery (KI-078) | Accepted 2026-11-21 |
 | [0014](0014-import-jismo-papers-for-pilot.md) | Use imported JISMO papers for the first pilot (supersedes part of 0001) | Accepted 2026-11-22 |
+| [0016](0016-pilot-without-email-and-signup-codes.md) | Pilot without email: sign-up codes, on-screen join links, admin reset links | Accepted 2026-11-22 |
 | [0015](0015-single-server-docker-local-image-storage.md) | One server with Docker Compose; question images on a local volume, no MinIO, for the pilot | Accepted 2026-11-22 |
 
 ## Confirmed requirements not yet written as ADRs

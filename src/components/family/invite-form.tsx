@@ -5,10 +5,11 @@ import { useEffect, useId, useRef } from 'react';
 import { useFormState } from 'react-dom';
 import { Field, FormAlert, SubmitButton, initialFormState } from '@/components/auth/form-parts';
 import { inviteAction } from '@/app/account/actions';
+import { CopyValue } from '@/components/ui/copy-value';
 
 const GRADES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'] as const;
 
-export function InviteForm() {
+export function InviteForm({ emailEnabled = true }: { emailEnabled?: boolean }) {
   const [state, formAction] = useFormState(inviteAction, initialFormState);
   const formRef = useRef<HTMLFormElement>(null);
   const gradeId = useId();
@@ -21,7 +22,10 @@ export function InviteForm() {
 
   return (
     <form ref={formRef} action={formAction} noValidate className="flex flex-col gap-5">
-      {state.status === 'success' && (
+      {state.status === 'success' && state.values?.joinLink && (
+        <JoinLink firstName={state.values.firstName ?? 'Your child'} link={state.values.joinLink} />
+      )}
+      {state.status === 'success' && !state.values?.joinLink && (
         <p role="status" className="rounded-field border-2 border-correct bg-correct-tint px-4 py-3 text-base text-correct">
           Invitation sent to {state.values?.email}. {state.values?.firstName} can join from the link in that email for 7 days.
         </p>
@@ -36,7 +40,7 @@ export function InviteForm() {
         name="email"
         type="email"
         autoComplete="off"
-        hint="Your child signs in with this address. The invitation link is sent here."
+        hint={emailEnabled ? 'Your child signs in with this address. The invitation link is sent here.' : 'Your child signs in with this address. You get the link to join on this page.'}
         error={state.fields?.email}
         defaultValue={state.status === 'error' ? state.values?.email : undefined}
       />
@@ -99,7 +103,24 @@ export function InviteForm() {
         )}
       </div>
 
-      <SubmitButton pendingText="Sending invitation…">Send invitation</SubmitButton>
+      <SubmitButton pendingText={emailEnabled ? 'Sending invitation…' : 'Making the link…'}>{emailEnabled ? 'Send invitation' : 'Make a join link'}</SubmitButton>
     </form>
+  );
+}
+
+/**
+ * Email turned off (ADR 0016): the parent gets the child's join link here,
+ * once. Opening it on the child's device lets the child choose a password.
+ */
+function JoinLink({ firstName, link }: { firstName: string; link: string }) {
+  return (
+    <div role="status" className="flex flex-col gap-3 rounded-field border-2 border-correct bg-correct-tint px-4 py-4 text-base">
+      <p className="text-lg font-medium text-correct">Link ready for {firstName}</p>
+      <p>
+        Open this link on {firstName}&apos;s device, or send it to them, so they can choose a password. It works once, for 7 days.
+        It is shown only now: copy it before leaving this page.
+      </p>
+      <CopyValue value={link} label="Copy link" />
+    </div>
   );
 }

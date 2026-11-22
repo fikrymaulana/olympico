@@ -5,7 +5,7 @@ import { useFormState } from 'react-dom';
 import { Field, FormAlert, SubmitButton, initialFormState } from '@/components/auth/form-parts';
 import { registerAction } from '../actions';
 
-export function RegisterForm() {
+export function RegisterForm({ inviteRequired, emailEnabled, initialCode }: { inviteRequired: boolean; emailEnabled: boolean; initialCode: string }) {
   const [state, formAction] = useFormState(registerAction, initialFormState);
 
   if (state.status === 'success') {
@@ -30,11 +30,29 @@ export function RegisterForm() {
   return (
     <form action={formAction} noValidate className="flex flex-col gap-5">
       <FormAlert state={state} />
+      {inviteRequired && (
+        <Field
+          label="Sign-up code"
+          name="inviteCode"
+          autoComplete="off"
+          hint="12 letters and numbers from the person who invited you. Dashes and spaces do not matter."
+          error={state.fields?.inviteCode}
+          defaultValue={state.values?.inviteCode ?? initialCode}
+        />
+      )}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="First name" name="firstName" autoComplete="given-name" error={state.fields?.firstName} defaultValue={state.values?.firstName} />
         <Field label="Last name" name="lastName" autoComplete="family-name" error={state.fields?.lastName} defaultValue={state.values?.lastName} />
       </div>
-      <Field label="Email address" name="email" type="email" autoComplete="email" error={state.fields?.email} defaultValue={state.values?.email} />
+      <Field
+        label="Email address"
+        name="email"
+        type="email"
+        autoComplete="email"
+        hint={emailEnabled ? undefined : 'You sign in with this address. Check it carefully: we do not send a confirmation email.'}
+        error={state.fields?.email}
+        defaultValue={state.values?.email}
+      />
       <Field
         label="Password"
         name="password"

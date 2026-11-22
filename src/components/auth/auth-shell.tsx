@@ -31,7 +31,7 @@ export function AuthShell({
       </main>
       <footer className="border-t-2 border-ink py-5 text-sm text-ink-soft">
         <p>
-          Internal preview.{' '}
+          Pilot for invited families.{' '}
           <Link href="/privacy" className="underline decoration-2 underline-offset-2">
             How we handle your data
           </Link>

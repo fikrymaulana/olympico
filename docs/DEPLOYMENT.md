@@ -37,9 +37,9 @@ the first two.
   until it does.
 - **Ports 80 and 443 open** in the server's firewall and your provider's.
   Keep port 5432 closed: the database is not meant to be reached from outside.
-- **An SMTP account** for sending email (the pilot checklist, T-705, lists
-  options). Without one, families cannot verify their email or reset a
-  password, and sign-in fails (KI-097).
+- **Email is optional.** The pilot runs without email (`MAIL_TRANSPORT=off`,
+  ADR 0016). To send email later, see `docs/PILOT_LAUNCH.md`, "Adding email
+  later".
 
 ## 1. Put the code on the server
 
@@ -95,6 +95,8 @@ docker compose logs tools
 `app`, `postgres` and `caddy` should be running, and `app` should say
 `healthy`. Open `https://your-domain/api/health` in a browser: it should show
 `"status":"ok"`.
+
+Before inviting families, work through `docs/PILOT_LAUNCH.md`.
 
 ## 4. Create the first admin
 
@@ -190,7 +192,7 @@ if needed.
 | Site does not load at all | `docker compose ps`; `docker compose logs caddy` (DNS not pointing at the server, or ports 80/443 closed) |
 | `app` never becomes healthy | `docker compose logs app`; `/api/health` shows which part is unhealthy |
 | `app` does not start | `docker compose logs tools`: a migration failed |
-| Sign-in or sign-up shows an error | `docker compose logs app`: usually SMTP settings missing (KI-097) |
+| Sign-up shows an error | `docker compose logs app`; with `MAIL_TRANSPORT=smtp`, check the SMTP settings |
 | Pictures do not show | The `app_storage` volume is empty: import the paper again on the server |
 
 ## Security notes
