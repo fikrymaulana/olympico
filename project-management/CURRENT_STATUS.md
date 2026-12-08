@@ -352,3 +352,4 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - `README.md` is in English again (it was Indonesian in `55d1180`); `.env.example` comments in English.
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 191/191 (25 files); `npm run lint` 0 errors (11 warnings, none new). Browser (gate 017 PASS): home, sign in, register, forgot password, privacy, 404 at 375px.
 - **Not checked:** signed-in pages (admin, student, parent, join). The development database at 192.168.3.9 did not answer on 2026-12-08 (`CONNECT_TIMEOUT`).
+- Rename committed as `e8bc3b9`. Afterwards (not committed): home page text brought up to date; it shows the sign-up code note only when `SIGNUP_MODE=invite` and is now rendered per request. tsc 0, vitest 191/191, lint 0 errors; checked at 375px.

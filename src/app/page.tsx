@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import { SampleQuestion } from '@/components/sample-question';
+import { signupNeedsInvite } from '@/lib/auth/config';
+
+// Read SIGNUP_MODE when the page is requested, not when the app is built.
+export const dynamic = 'force-dynamic';
 
 export default function Home() {
+  const inviteRequired = signupNeedsInvite();
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 sm:px-8">
       <header className="flex items-baseline justify-between py-6">
@@ -17,8 +22,8 @@ export default function Home() {
               <span className="highlight">one question at a time.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed">
-              For pupils in Primary 1 to 6. A parent sets up the family account and invites each
-              child by email, and each child chooses their own password.
+              For pupils in Primary 1 to 6. A parent creates the family account and adds each child,
+              and each child chooses their own password.
             </p>
 
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-8" aria-label="Subjects">
@@ -44,7 +49,9 @@ export default function Home() {
               </Link>
             </div>
             <p className="mt-3 max-w-xl text-base text-ink-soft">
-              Parents sign up first. Inviting children is the next feature being built.
+              {inviteRequired
+                ? 'Parents sign up first, with the sign-up code from the person who invited them. Children cannot sign up on their own.'
+                : 'Parents sign up first. Children cannot sign up on their own.'}
             </p>
           </div>
 

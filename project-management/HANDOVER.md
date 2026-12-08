@@ -9,7 +9,8 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 - Committed earlier: `55d1180` (KI-099 fix, Indonesian README, tidied `.env.example`).
 - Not committed: the app is renamed to Olympico (ADR 0017), README back in English, `.env.example` comments in English, gate 017.
 - Rule for later work: say "Olympico" for the app and "JISMO" only for the competition and its papers. Do not rename the database, its user or the importer without a plan and owner approval.
-- Open: signed-in pages were not checked after the rename because the dev database did not answer. The home page still says children are invited "by email" and that inviting children is "the next feature being built"; both are out of date.
+- Rename committed as `e8bc3b9`. Home page text fixed afterwards (not committed).
+- Open: signed-in pages were not checked after the rename because the dev database did not answer.
 
 ---
 

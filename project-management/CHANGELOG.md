@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-12-08: home page text brought up to date (Claude Code, Opus 5.5)
+
+On `develop`. Not committed.
+
+- `src/app/page.tsx`: no longer says children are invited by email or that inviting children is still being built. Mentions the sign-up code only when `SIGNUP_MODE=invite`; the page is now rendered per request so the setting is read at run time.
+- `anti-slop/gate-017-2026-12-08.md`: follow-up note. CURRENT_STATUS 3ae, HANDOVER.
+- Verification: tsc 0; vitest 191/191; lint 0 errors (11 warnings). Browser: home page at 375px in invite mode.
+
 ## 2026-12-08: app renamed to Olympico; README in English (Claude Code, Opus 5.5)
 
 On `develop`. Not committed.
