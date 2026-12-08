@@ -11,6 +11,8 @@ services.
 > **Status:** ready for a pilot with invited families. The app's screens are
 > in English.
 
+![Olympico home page with a sample question answered](docs/screenshots/home.png)
+
 ---
 
 ## Who it is for, and how it helps
@@ -38,6 +40,35 @@ services.
   permission is recorded.
 - Build mock exams, make sign-up codes for invited families, and help people
   who forgot their password.
+
+---
+
+## What it looks like
+
+The screenshots use made-up sample questions and test accounts.
+
+**Practice.** After a wrong answer the child sees the right one, an
+explanation, and the solution one step at a time.
+
+![A practice question with feedback and the first step of the solution](docs/screenshots/practice.png)
+
+**Mock exam.** A timed test with a countdown, limited pauses, and flags for
+questions to check again.
+
+![A mock exam with the timer, question numbers and answer choices](docs/screenshots/mock-exam.png)
+
+**Parent view.** What a child has practised this week, what is due for review,
+and how each topic is going.
+
+![A parent's view of their child's progress by topic](docs/screenshots/parent-progress.png)
+
+**Admin question bank.** Filter questions and see which are published.
+
+![The admin question bank filtered to sample Mathematics questions](docs/screenshots/admin-questions.png)
+
+**On a phone.** The screens also work on a phone; here, signing up with a code.
+
+<img src="docs/screenshots/register-phone.png" alt="Creating a parent account with a sign-up code on a phone" width="320">
 
 ---
 

@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-12-08: screenshots in the README (Claude Code, Opus 5.5)
+
+On `develop`. Not committed.
+
+- New `docs/screenshots/`: home page, practice feedback, mock exam, parent progress, admin question bank, sign-up on a phone. Captured with Playwright and the installed Chrome at 2x, resized to 1600 px wide (about 1.3 MB in all).
+- `README.md`: home page screenshot under the title and a new "What it looks like" section.
+- Content shown: only made-up sample questions (the admin list is filtered to "Not from a paper") and test accounts (`example.test`). No JISMO paper content.
+- Dev database data added by the capture: the test child `bima.pilot@example.test` finished several sample practice sessions and started the Primary 3 Mathematics sample mock exam (left running; it times out by itself).
+
 ## 2026-12-08: home page text brought up to date (Claude Code, Opus 5.5)
 
 On `develop`. Not committed.

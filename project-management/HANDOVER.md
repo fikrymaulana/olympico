@@ -10,7 +10,8 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 - Not committed: the app is renamed to Olympico (ADR 0017), README back in English, `.env.example` comments in English, gate 017.
 - Rule for later work: say "Olympico" for the app and "JISMO" only for the competition and its papers. Do not rename the database, its user or the importer without a plan and owner approval.
 - Rename committed as `e8bc3b9`. Home page text fixed afterwards (not committed).
-- Open: signed-in pages were not checked after the rename because the dev database did not answer.
+- README screenshots added in `docs/screenshots/` (not committed). Any new screenshot must show only sample questions and test accounts: filter the admin list to "Not from a paper".
+- Signed-in pages were checked after the rename once the dev database answered again.
 
 ---
 
