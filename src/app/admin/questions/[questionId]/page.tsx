@@ -8,7 +8,7 @@ import { STATUS_LABEL, STATUS_STYLE } from '@/components/admin/status';
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { allowedActions, getQuestionForEdit } from '@/lib/admin/questions';
 
-export const metadata: Metadata = { title: 'Edit question · JISMO admin' };
+export const metadata: Metadata = { title: 'Edit question · Olympico admin' };
 export const dynamic = 'force-dynamic';
 
 const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

@@ -18,7 +18,7 @@ export function AdminShell({ email, current, children }: { email: string; curren
       <header className="flex flex-wrap items-center justify-between gap-3 py-5">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
           <Link href="/" className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-tight">
-            JISMO
+            Olympico
           </Link>
           <nav aria-label="Admin" className="flex flex-wrap gap-x-5">
             {NAV.map((item) => (

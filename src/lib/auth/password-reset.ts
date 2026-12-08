@@ -56,11 +56,11 @@ export async function requestPasswordReset(ctx: AuthContext, rawEmail: unknown, 
     const link = `${ctx.appUrl}/reset-password?token=${encodeURIComponent(token)}`;
     await ctx.mailer.send({
       to: email,
-      subject: 'Reset your JISMO password',
+      subject: 'Reset your Olympico password',
       text: [
         `Hi ${user.firstName},`,
         '',
-        'Someone asked to reset the password for this JISMO account. Open this link to choose a new password:',
+        'Someone asked to reset the password for this Olympico account. Open this link to choose a new password:',
         link,
         '',
         `The link works once, for ${RESET_TTL_MINUTES} minutes. If you did not ask for this, ignore this email: your password stays the same.`,

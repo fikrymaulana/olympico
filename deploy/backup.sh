@@ -1,5 +1,5 @@
 #!/bin/sh
-# Back up the JISMO database and question images (T-704).
+# Back up the Olympico database and question images (T-704).
 #
 # Run on the server from anywhere:   sh deploy/backup.sh
 # Daily at 02:30 with cron:          30 2 * * * cd /opt/jismo && sh deploy/backup.sh >> backups/backup.log 2>&1

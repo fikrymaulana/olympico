@@ -4,7 +4,7 @@ import { AuthShell } from '@/components/auth/auth-shell';
 import { isEmailEnabled } from '@/lib/email/mailer';
 import { ForgotPasswordForm } from './forgot-form';
 
-export const metadata: Metadata = { title: 'Forgot your password · JISMO' };
+export const metadata: Metadata = { title: 'Forgot your password · Olympico' };
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
         emailEnabled ? (
           <p>Enter the email address you sign in with. We will send a link to choose a new password.</p>
         ) : (
-          <p>During the pilot, JISMO does not send email. The person who invited you can give you a link to choose a new password.</p>
+          <p>During the pilot, Olympico does not send email. The person who invited you can give you a link to choose a new password.</p>
         )
       }
       footer={

@@ -87,7 +87,7 @@ export function InviteForm({ emailEnabled = true }: { emailEnabled?: boolean }) 
             className="mt-1 h-6 w-6 shrink-0 accent-ink"
           />
           <label htmlFor={consentId} className="text-base leading-relaxed">
-            I am this child&apos;s parent or guardian, and I agree that JISMO may store their name, email, grade and
+            I am this child&apos;s parent or guardian, and I agree that Olympico may store their name, email, grade and
             practice activity to run their account, adapt practice to them, and show me their progress. I can withdraw
             this at any time. (Draft wording, not yet reviewed by a lawyer.{' '}
             <Link href="/privacy" className="underline decoration-2 underline-offset-2">

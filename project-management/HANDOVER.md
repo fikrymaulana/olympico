@@ -4,7 +4,16 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-23, KI-099 last sign-in (Claude Code, Opus 5.5, same session)
+## Latest: 2026-12-08, renamed to Olympico (Claude Code, Opus 5.5, same session)
+
+- Committed earlier: `55d1180` (KI-099 fix, Indonesian README, tidied `.env.example`).
+- Not committed: the app is renamed to Olympico (ADR 0017), README back in English, `.env.example` comments in English, gate 017.
+- Rule for later work: say "Olympico" for the app and "JISMO" only for the competition and its papers. Do not rename the database, its user or the importer without a plan and owner approval.
+- Open: signed-in pages were not checked after the rename because the dev database did not answer. The home page still says children are invited "by email" and that inviting children is "the next feature being built"; both are out of date.
+
+---
+
+## Earlier: 2026-11-23, KI-099 last sign-in (Claude Code, Opus 5.5, same session)
 
 - T-705 committed as `0a942da`.
 - KI-099 fixed, not committed: `createSession` now records the last sign-in, so sign-up with a code and joining by link show on the admin Accounts page. tsc 0, vitest 191/191, lint 0 errors; not checked in the browser.

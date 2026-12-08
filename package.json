@@ -1,8 +1,8 @@
 {
-  "name": "jismo-learning-platform",
+  "name": "olympico",
   "version": "0.1.0",
   "private": true,
-  "description": "JISMO Learning Platform - Mathematics and Science learning using JISMO past-paper questions",
+  "description": "Olympico: Mathematics and Science practice for primary school, using JISMO past-paper questions",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

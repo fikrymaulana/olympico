@@ -7,7 +7,7 @@ import { EXAM_STATUS_LABEL, EXAM_STATUS_STYLE } from '@/components/admin/status'
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { listExamPapers } from '@/lib/admin/exams';
 
-export const metadata: Metadata = { title: 'Mock exams · JISMO admin' };
+export const metadata: Metadata = { title: 'Mock exams · Olympico admin' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminExamsPage() {

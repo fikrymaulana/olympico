@@ -6,7 +6,7 @@ import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { getStudentHome } from '@/lib/family/service';
 import { signOutAction } from '../(auth)/actions';
 
-export const metadata: Metadata = { title: 'Your practice · JISMO' };
+export const metadata: Metadata = { title: 'Your practice · Olympico' };
 export const dynamic = 'force-dynamic';
 
 export default async function StudentHomePage() {
@@ -19,7 +19,7 @@ export default async function StudentHomePage() {
     <div className="mx-auto flex min-h-screen max-w-4xl flex-col px-4 sm:px-8">
       <header className="flex items-center justify-between py-6">
         <Link href="/" className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-tight">
-          JISMO
+          Olympico
         </Link>
         <form action={signOutAction}>
           <SignOutButton />

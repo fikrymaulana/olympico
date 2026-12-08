@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-screen max-w-xl flex-col px-4 sm:px-6">
       <header className="py-6">
-        <Link href="/" className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-tight">JISMO</Link>
+        <Link href="/" className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-tight">Olympico</Link>
       </header>
       <main className="flex-1 pb-12 pt-2 sm:pt-8">
         <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">We can&apos;t find that page</h1>

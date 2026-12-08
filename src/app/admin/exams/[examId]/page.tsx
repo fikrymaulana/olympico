@@ -7,7 +7,7 @@ import { EXAM_STATUS_LABEL, EXAM_STATUS_STYLE } from '@/components/admin/status'
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { allowedExamActions, getExamForEdit, MAX_EXAM_QUESTIONS, type ExamDetail } from '@/lib/admin/exams';
 
-export const metadata: Metadata = { title: 'Edit mock exam · JISMO admin' };
+export const metadata: Metadata = { title: 'Edit mock exam · Olympico admin' };
 export const dynamic = 'force-dynamic';
 
 const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

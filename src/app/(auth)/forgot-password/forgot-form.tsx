@@ -10,7 +10,7 @@ export function ForgotPasswordForm() {
     return (
       <div role="status" className="flex flex-col gap-3 text-lg leading-relaxed">
         <p>
-          If <strong>{state.values?.email}</strong> belongs to a JISMO parent or student account, a link is on its way. It works once, for 60 minutes.
+          If <strong>{state.values?.email}</strong> belongs to a Olympico parent or student account, a link is on its way. It works once, for 60 minutes.
         </p>
         <p className="text-base">No email after a few minutes? Check the spam folder, or ask again a little later.</p>
       </div>

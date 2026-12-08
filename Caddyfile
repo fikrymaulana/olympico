@@ -1,4 +1,4 @@
-# JISMO Learning Platform - Caddy (HTTPS in front of the app)
+# Olympico - Caddy (HTTPS in front of the app)
 #
 # Rewritten for production in T-704 (2026-11-22). DOMAIN and ACME_EMAIL come
 # from .env through docker-compose.yml. Caddy gets and renews the certificate

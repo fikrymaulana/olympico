@@ -5,7 +5,7 @@
  *
  * The cookie holds the session token and the "Keep me signed in" choice,
  * sealed with SESSION_SECRET. It lives COOKIE_TTL_DAYS; middleware re-seals it
- * at most once per REFRESH_AFTER_HOURS while the person keeps using JISMO, so
+ * at most once per REFRESH_AFTER_HOURS while the person keeps using Olympico, so
  * an active user is not signed out just because the cookie was set long ago.
  * Whether the session is still valid is decided by the database, never here.
  */

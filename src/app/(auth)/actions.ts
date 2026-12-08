@@ -51,7 +51,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
     } else if (result.code === 'EMAIL_IN_USE') {
       return {
         status: 'error',
-        message: 'We could not register this email address because it already has a JISMO account. Sign in instead, or use "Forgot your password?" on the sign-in page.',
+        message: 'We could not register this email address because it already has a Olympico account. Sign in instead, or use "Forgot your password?" on the sign-in page.',
         fields: { email: 'Unable to register with this email address.' },
         values,
       };
@@ -81,11 +81,11 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
       return { status: 'error', message: 'That email and password do not match an account.', values };
     } else if (result.code === 'EMAIL_NOT_VERIFIED') {
       if (!isEmailEnabled()) {
-        return { status: 'error', message: 'This account is not confirmed yet. Please ask the person who invited you to JISMO for a password reset link: using it confirms the account.', values };
+        return { status: 'error', message: 'This account is not confirmed yet. Please ask the person who invited you to Olympico for a password reset link: using it confirms the account.', values };
       }
       return { status: 'error', message: 'Please confirm your email address first. We can send you a new link.', values: { ...values, unverified: 'true' } };
     } else if (result.code === 'ACCOUNT_DISABLED') {
-      return { status: 'error', message: 'This account is turned off. Please contact JISMO support.', values };
+      return { status: 'error', message: 'This account is turned off. Please contact Olympico support.', values };
     } else if (result.code === 'RATE_LIMITED') {
       return { status: 'error', message: `Too many sign-in attempts. Please try again in ${minutes(result.retryAfterSeconds)}.`, values };
     }

@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 sm:px-8">
       <header className="flex items-baseline justify-between py-6">
-        <p className="font-display text-2xl font-semibold tracking-tight">JISMO</p>
+        <p className="font-display text-2xl font-semibold tracking-tight">Olympico</p>
         <p className="text-sm text-ink-soft">Pilot</p>
       </header>
 

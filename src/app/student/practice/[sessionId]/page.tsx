@@ -5,7 +5,7 @@ import { QuestionRunner } from '@/components/practice/question-runner';
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { getPracticeView } from '@/lib/practice/service';
 
-export const metadata: Metadata = { title: 'Practice · JISMO' };
+export const metadata: Metadata = { title: 'Practice · Olympico' };
 export const dynamic = 'force-dynamic';
 
 export default async function PracticeSessionPage({ params }: { params: { sessionId: string } }) {
@@ -20,7 +20,7 @@ export default async function PracticeSessionPage({ params }: { params: { sessio
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 sm:px-8">
       <header className="flex items-center justify-between py-6">
-        <Link href="/student" className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-tight">JISMO</Link>
+        <Link href="/student" className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-tight">Olympico</Link>
         <Link href="/student" className="inline-flex min-h-[44px] items-center text-base font-medium underline decoration-2 underline-offset-4">Stop for now</Link>
       </header>
       <main className="flex-1 pb-12">

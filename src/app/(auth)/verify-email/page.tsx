@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { VerifyForm } from './verify-form';
 
-export const metadata: Metadata = { title: 'Confirm your email · JISMO', referrer: 'no-referrer' };
+export const metadata: Metadata = { title: 'Confirm your email · Olympico', referrer: 'no-referrer' };
 
 export default function VerifyEmailPage({ searchParams }: { searchParams: { token?: string } }) {
   const token = typeof searchParams.token === 'string' ? searchParams.token : '';

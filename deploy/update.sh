@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install a new version of JISMO on the server (T-704).
+# Install a new version of Olympico on the server (T-704).
 #
 # Run from the project folder after getting the new code (for example git pull):
 #   sh deploy/update.sh

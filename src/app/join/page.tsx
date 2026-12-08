@@ -5,7 +5,7 @@ import { getAuthContext } from '@/lib/auth/session';
 import { previewInvitation } from '@/lib/family/service';
 import { JoinForm } from './join-form';
 
-export const metadata: Metadata = { title: 'Join JISMO', referrer: 'no-referrer' };
+export const metadata: Metadata = { title: 'Join Olympico', referrer: 'no-referrer' };
 export const dynamic = 'force-dynamic';
 
 export default async function JoinPage({ searchParams }: { searchParams: { token?: string } }) {
@@ -22,7 +22,7 @@ export default async function JoinPage({ searchParams }: { searchParams: { token
 
   if (!invitation) {
     return (
-      <AuthShell title="This invitation can't be used" label="Joining JISMO">
+      <AuthShell title="This invitation can't be used" label="Joining Olympico">
         <div className="flex flex-col gap-3 text-lg">
           <p>
             {failed
@@ -43,10 +43,10 @@ export default async function JoinPage({ searchParams }: { searchParams: { token
   return (
     <AuthShell
       title={`Welcome, ${invitation.childFirstName}!`}
-      label="Joining JISMO"
+      label="Joining Olympico"
       intro={
         <p>
-          {invitation.parentFirstName} set up JISMO for you
+          {invitation.parentFirstName} set up Olympico for you
           {invitation.grade ? ` in Primary ${invitation.grade.slice(1)}` : ''}. Choose a password and you&apos;re in.
         </p>
       }

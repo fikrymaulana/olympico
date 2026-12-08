@@ -6,7 +6,7 @@ import { RecordGrantForm, RevokeGrantForm } from '@/components/admin/rights-form
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { getPaper, type GrantRow } from '@/lib/admin/rights';
 
-export const metadata: Metadata = { title: 'Paper rights · JISMO admin' };
+export const metadata: Metadata = { title: 'Paper rights · Olympico admin' };
 export const dynamic = 'force-dynamic';
 
 const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

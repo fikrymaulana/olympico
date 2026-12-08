@@ -91,7 +91,7 @@ Core palette = Pool Blue + Plum + Sunshine; accent = Tangerine. Feedback colours
 - Nothing loops; nothing moves while a child is reading a question.
 
 ### Assets that need owner approval (R-23)
-- **Logo:** text wordmark "JISMO" in Fredoka until a real logo is supplied. `[LOGO]`
+- **Logo:** text wordmark "JISMO" in Fredoka until a real logo is supplied. `[LOGO]` (Note 2026-12-08: the wordmark now reads "Olympico", ADR 0017.)
 - **Mascot:** not proposed by default. A mascot could add a lot of charm for younger pupils; only if the owner asks for one.
 - **Avatars:** initial-based circles in subject colours, no generated faces.
 

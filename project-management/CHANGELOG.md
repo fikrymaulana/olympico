@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-12-08: app renamed to Olympico; README in English (Claude Code, Opus 5.5)
+
+On `develop`. Not committed.
+
+- App name "JISMO" changed to "Olympico" in 39 files under `src/app`, `src/components`, `src/lib/auth`, `src/lib/family`, `src/lib/admin` (wordmark, page titles, page text, emails, messages, comments). JISMO kept where it means the competition or its papers. `src/app/layout.tsx`: site description made neutral.
+- `package.json`, `package-lock.json`: package name `olympico`. Comments in `Caddyfile`, `Dockerfile`, `docker-compose.yml`, `deploy/backup.sh`, `deploy/update.sh`, `deploy/production.env.example`. Database and user names (`jismo`) unchanged.
+- `README.md`: back to English, same content, with the new name. `.env.example`: comments in English, header renamed.
+- New ADR 0017 (accepted); DECISIONS README (also fixed the row order of 0015 and 0016); dated notes in `AGENTS.md` and `DESIGN.md`; `anti-slop/gate-017-2026-12-08.md`.
+- Verification: tsc 0; vitest 191/191 (25 files); lint 0 errors (11 warnings, none new). Browser: public pages at 375px. Signed-in pages not loaded: the dev database did not answer (connection timeout).
+
 ## 2026-12-08: README rewritten for non-technical readers (Claude Code, Opus 5.5)
 
 On `develop`. Not committed.

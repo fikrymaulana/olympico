@@ -1,4 +1,4 @@
-# JISMO Learning Platform - production on one server (T-704, 2026-11-22)
+# Olympico - production on one server (T-704, 2026-11-22)
 #
 # Services:
 #   postgres  the database; not reachable from outside the server

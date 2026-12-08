@@ -10,7 +10,7 @@ import { isEmailEnabled } from '@/lib/email/mailer';
 import { signOutAction } from '../(auth)/actions';
 import { cancelInvitationAction } from './actions';
 
-export const metadata: Metadata = { title: 'Your account · JISMO' };
+export const metadata: Metadata = { title: 'Your account · Olympico' };
 export const dynamic = 'force-dynamic';
 
 const gradeName = (code: string | null) => (code ? `Primary ${code.slice(1)}` : 'Grade not set');

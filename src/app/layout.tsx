@@ -20,8 +20,8 @@ const lexend = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'JISMO: Maths and Science practice',
-  description: 'Practice for JISMO Mathematics (Primary 1 to 6) and Science (Primary 2 to 6).',
+  title: 'Olympico: Maths and Science practice',
+  description: 'Mathematics (Primary 1 to 6) and Science (Primary 2 to 6) practice for primary school children.',
 };
 
 export default function RootLayout({

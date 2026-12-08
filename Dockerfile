@@ -1,4 +1,4 @@
-# JISMO Learning Platform - production image
+# Olympico - production image
 #
 # Rewritten for T-704 (2026-11-22); fixes KI-016 (the old deps stage installed
 # production packages only, so the build had no TypeScript or Tailwind, and it

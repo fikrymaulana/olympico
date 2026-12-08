@@ -5,7 +5,7 @@ import { checkResetToken } from '@/lib/auth/password-reset';
 import { getAuthContext, getRequestMeta } from '@/lib/auth/session';
 import { ResetPasswordForm } from './reset-form';
 
-export const metadata: Metadata = { title: 'Choose a new password · JISMO', referrer: 'no-referrer' };
+export const metadata: Metadata = { title: 'Choose a new password · Olympico', referrer: 'no-referrer' };
 export const dynamic = 'force-dynamic';
 
 function AskAgain({ message }: { message: string }) {

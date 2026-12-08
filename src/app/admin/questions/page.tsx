@@ -6,7 +6,7 @@ import { STATUS_LABEL, STATUS_STYLE } from '@/components/admin/status';
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { listPaperOptions, listQuestions, type QuestionFilters } from '@/lib/admin/questions';
 
-export const metadata: Metadata = { title: 'Question bank · JISMO admin' };
+export const metadata: Metadata = { title: 'Question bank · Olympico admin' };
 export const dynamic = 'force-dynamic';
 
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? '';

@@ -59,7 +59,7 @@ export function SignInForm({ signedOut, passwordReset = false }: { signedOut: bo
             />
             Keep me signed in for 30 days
           </label>
-          <p id={`${rememberId}-hint`} className="pl-9 text-sm text-ink-soft">Only on a device you do not share. Otherwise you are signed out after 7 days without using JISMO.</p>
+          <p id={`${rememberId}-hint`} className="pl-9 text-sm text-ink-soft">Only on a device you do not share. Otherwise you are signed out after 7 days without using Olympico.</p>
         </div>
         <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
       </form>

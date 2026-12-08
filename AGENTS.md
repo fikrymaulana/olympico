@@ -10,6 +10,8 @@ Last reviewed: 2026-11-21 (project-state table updated after T-601).
 
 JISMO is a self-hosted Mathematics and Science learning platform for Primary 1 to 6, built from JISMO past papers. It has two codebases:
 
+(Note 2026-12-08: the app is now called **Olympico** (ADR 0017). "JISMO" in this repository means the competition and its papers; older text that uses it for the app is kept as history.)
+
 | Codebase | Path | Role | State |
 |---|---|---|---|
 | **olympico** (this folder) | `/Users/fikry/Devbox/olympico` | New learning web app (Next.js, PostgreSQL) | Git repository; active branch `develop`. Builds and tests pass. Parent and child accounts, practice, learning state, parent progress and mock exams work on sample content. See `CURRENT_STATUS.md` for verified detail. (Updated 2026-11-21; at recovery it did not build and had no git.) |

@@ -52,7 +52,7 @@ export const inviteSchema = z.object({
   lastName: nameSchema('last name'),
   email: emailSchema,
   gradeCode: z.enum(['P1', 'P2', 'P3', 'P4', 'P5', 'P6'], { errorMap: () => ({ message: "Choose your child's grade." }) }),
-  consent: z.literal('on', { errorMap: () => ({ message: 'Please give consent so your child can use JISMO.' }) }),
+  consent: z.literal('on', { errorMap: () => ({ message: 'Please give consent so your child can use Olympico.' }) }),
 });
 
 export const acceptSchema = z.object({ password: passwordSchema });
@@ -173,11 +173,11 @@ export async function inviteChild(ctx: AuthContext, parent: SessionUser, rawInpu
 
   await ctx.mailer.send({
     to: input.email,
-    subject: `${parent.firstName} invited you to JISMO`,
+    subject: `${parent.firstName} invited you to Olympico`,
     text: [
       `Hi ${input.firstName},`,
       '',
-      `${parent.firstName} ${parent.lastName} set up a JISMO account for you to practise ${subjectsForGrade(input.gradeCode)}.`,
+      `${parent.firstName} ${parent.lastName} set up a Olympico account for you to practise ${subjectsForGrade(input.gradeCode)}.`,
       'Open this link to choose your password and start:',
       joinLink,
       '',

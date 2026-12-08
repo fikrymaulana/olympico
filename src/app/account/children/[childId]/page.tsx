@@ -5,7 +5,7 @@ import { AuthShell } from '@/components/auth/auth-shell';
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { getChildProgress } from '@/lib/family/progress';
 
-export const metadata: Metadata = { title: 'Child progress · JISMO' };
+export const metadata: Metadata = { title: 'Child progress · Olympico' };
 export const dynamic = 'force-dynamic';
 
 const dateTime = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -24,7 +24,7 @@ export default async function ChildProgressPage({ params }: { params: { childId:
   return (
     <AuthShell
       title={`${child.firstName}'s progress`}
-      intro={<p>Primary {child.grade.slice(1)}. Everything here comes from {child.firstName}&apos;s own practice in JISMO.</p>}
+      intro={<p>Primary {child.grade.slice(1)}. Everything here comes from {child.firstName}&apos;s own practice in Olympico.</p>}
       footer={<Link href="/account" className="inline-flex min-h-[44px] items-center font-medium underline decoration-2 underline-offset-2">Back to your account</Link>}
     >
       {!hasPractice ? (
@@ -94,7 +94,7 @@ export default async function ChildProgressPage({ params }: { params: { childId:
                   questions were, and how often they were answered without a hint. It needs at least 5 answers before it shows.
                 </p>
                 <p>
-                  It is a rough, early guide, not a test result. It only covers the questions JISMO has, a few answers can swing it,
+                  It is a rough, early guide, not a test result. It only covers the questions Olympico has, a few answers can swing it,
                   and it ignores speed so slower readers are not marked down. The method is provisional and has not been validated.
                 </p>
               </div>

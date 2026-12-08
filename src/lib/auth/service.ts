@@ -300,11 +300,11 @@ function verificationEmail(ctx: AuthContext, to: string, firstName: string, toke
   const link = `${ctx.appUrl}/verify-email?token=${encodeURIComponent(token)}`;
   return {
     to,
-    subject: 'Confirm your email for JISMO',
+    subject: 'Confirm your email for Olympico',
     text: [
       `Hi ${firstName},`,
       '',
-      'Open this link to confirm your email address and finish setting up your JISMO parent account:',
+      'Open this link to confirm your email address and finish setting up your Olympico parent account:',
       link,
       '',
       `The link works for ${VERIFICATION_TTL_HOURS} hours. If you did not create an account, you can ignore this email.`,

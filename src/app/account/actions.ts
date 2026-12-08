@@ -36,7 +36,7 @@ export async function inviteAction(_prev: FormState, formData: FormData): Promis
       case 'VALIDATION_FAILED':
         return { status: 'error', message: 'Please check the highlighted fields.', fields: result.fields, values };
       case 'EMAIL_IN_USE':
-        return { status: 'error', message: 'That email address already has a JISMO account. Use a different address for your child.', fields: { email: 'Already used by another account.' }, values };
+        return { status: 'error', message: 'That email address already has a Olympico account. Use a different address for your child.', fields: { email: 'Already used by another account.' }, values };
       case 'ALREADY_INVITED':
         return { status: 'error', message: 'You already sent an invitation to that address. It is listed under "Waiting to join".', values };
       case 'TOO_MANY_PENDING':

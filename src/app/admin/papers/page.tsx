@@ -6,7 +6,7 @@ import { CreatePaperForm } from '@/components/admin/rights-forms';
 import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { listPapers } from '@/lib/admin/rights';
 
-export const metadata: Metadata = { title: 'Papers and rights · JISMO admin' };
+export const metadata: Metadata = { title: 'Papers and rights · Olympico admin' };
 export const dynamic = 'force-dynamic';
 
 export default async function PapersPage() {

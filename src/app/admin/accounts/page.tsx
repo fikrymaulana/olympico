@@ -5,7 +5,7 @@ import { FindAccountForm } from '@/components/admin/pilot-forms';
 import { getCurrentUser } from '@/lib/auth/session';
 import { isEmailEnabled } from '@/lib/email/mailer';
 
-export const metadata: Metadata = { title: 'Accounts · JISMO admin' };
+export const metadata: Metadata = { title: 'Accounts · Olympico admin' };
 export const dynamic = 'force-dynamic';
 
 export default async function AccountsPage() {
@@ -20,7 +20,7 @@ export default async function AccountsPage() {
         Look up one parent or student by the email address they sign in with, to help them get back in.
         {isEmailEnabled()
           ? ' They can also reset their password themselves from the sign-in page.'
-          : ' JISMO does not send email during the pilot, so a password reset link from here is the only way to reset a forgotten password.'}
+          : ' Olympico does not send email during the pilot, so a password reset link from here is the only way to reset a forgotten password.'}
         {' '}Every link you make is recorded with your account.
       </p>
       <section aria-labelledby="find-heading" className="piece mt-8 p-5 sm:p-7">

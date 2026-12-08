@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { AuthShell } from '@/components/auth/auth-shell';
 
-export const metadata: Metadata = { title: 'Draft privacy notice · JISMO' };
+export const metadata: Metadata = { title: 'Draft privacy notice · Olympico' };
 
 // Factual summary of what the code collects today and what is planned
 // (docs/SECURITY_AND_PRIVACY.md). Not legal text: pending Indonesian legal review (ADR 0009).
@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       intro={
         <p className="rounded-field border-2 border-dashed border-ink px-4 py-3 text-base">
           <strong className="font-medium">Draft.</strong> This notice has not been reviewed by a lawyer yet. It describes
-          what this preview of JISMO actually stores.
+          what this preview of Olympico actually stores.
         </p>
       }
     >
@@ -30,13 +30,13 @@ export default function PrivacyPage() {
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Only what learning needs: name, the email you invite them with, their grade, and their practice and exam activity.</li>
             <li>No date of birth, photos or location.</li>
-            <li>A child can use JISMO only after a parent gives consent, and a parent can withdraw it at any time.</li>
+            <li>A child can use Olympico only after a parent gives consent, and a parent can withdraw it at any time.</li>
           </ul>
         </section>
         <section aria-labelledby="storage">
           <h2 id="storage" className="text-xl">Where it is kept</h2>
           <p className="mt-2">
-            On JISMO&apos;s own PostgreSQL database. We do not sell personal data or use it for advertising. The hosting
+            On Olympico&apos;s own PostgreSQL database. We do not sell personal data or use it for advertising. The hosting
             location and how long data is kept will be set after legal review.
           </p>
         </section>

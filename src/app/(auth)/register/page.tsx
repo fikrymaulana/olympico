@@ -5,7 +5,7 @@ import { signupNeedsInvite } from '@/lib/auth/config';
 import { isEmailEnabled } from '@/lib/email/mailer';
 import { RegisterForm } from './register-form';
 
-export const metadata: Metadata = { title: 'Create a parent account · JISMO' };
+export const metadata: Metadata = { title: 'Create a parent account · Olympico' };
 export const dynamic = 'force-dynamic';
 
 export default function RegisterPage({ searchParams }: { searchParams: { code?: string } }) {
@@ -17,7 +17,7 @@ export default function RegisterPage({ searchParams }: { searchParams: { code?: 
       title="Create a parent account"
       intro={
         <p>
-          {inviteRequired ? 'JISMO is open to invited families during the pilot. ' : ''}
+          {inviteRequired ? 'Olympico is open to invited families during the pilot. ' : ''}
           Parents sign up first. After that you can add each child, and they choose their own password.
         </p>
       }

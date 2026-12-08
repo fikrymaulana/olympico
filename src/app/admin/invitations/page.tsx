@@ -7,7 +7,7 @@ import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { listSignupInvitations, type InviteStatus } from '@/lib/auth/signup-invitations';
 import { cancelInviteAction } from '../pilot-actions';
 
-export const metadata: Metadata = { title: 'Sign-up codes · JISMO admin' };
+export const metadata: Metadata = { title: 'Sign-up codes · Olympico admin' };
 export const dynamic = 'force-dynamic';
 
 const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

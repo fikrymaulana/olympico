@@ -345,3 +345,10 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 
 - `users.last_login_at` is now set when a session starts (`createSession` in `src/lib/auth/service.ts`) instead of in the password check, so sign-up with a code, joining by link and signing in after a reset all count.
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 191/191 (25 files); `npm run lint` 0 errors (11 warnings, none new). Not checked in the browser. Not clicked in the browser: cancelling a code, expired codes (tests only).
+
+## 3ae. App renamed to Olympico (2026-12-08, on `develop`, NOT committed)
+
+- Owner request: the app is called Olympico (ADR 0017). "JISMO" now means only the competition and its papers. Database, user and importer names unchanged.
+- `README.md` is in English again (it was Indonesian in `55d1180`); `.env.example` comments in English.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 191/191 (25 files); `npm run lint` 0 errors (11 warnings, none new). Browser (gate 017 PASS): home, sign in, register, forgot password, privacy, 404 at 375px.
+- **Not checked:** signed-in pages (admin, student, parent, join). The development database at 192.168.3.9 did not answer on 2026-12-08 (`CONNECT_TIMEOUT`).

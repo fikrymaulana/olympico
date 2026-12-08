@@ -5,7 +5,7 @@ import { getAuthContext, getCurrentUser } from '@/lib/auth/session';
 import { getOwnProgress, type ChildProgress } from '@/lib/family/progress';
 import { MASTERY_CONFIG } from '@/lib/learning/config';
 
-export const metadata: Metadata = { title: 'Your progress · JISMO' };
+export const metadata: Metadata = { title: 'Your progress · Olympico' };
 export const dynamic = 'force-dynamic';
 
 // Same levels as the parent view (ADR 0008), in words a 6 to 12 year old reads easily.
@@ -58,7 +58,7 @@ export default async function StudentProgressPage() {
 
   const header = (
     <header className="flex items-center justify-between py-6">
-      <Link href="/student" className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-tight">JISMO</Link>
+      <Link href="/student" className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-tight">Olympico</Link>
       <Link href="/student" className="inline-flex min-h-[44px] items-center text-base font-medium underline decoration-2 underline-offset-4">Back to my subjects</Link>
     </header>
   );
