@@ -152,9 +152,10 @@ describe('parent auth service', () => {
       await registerParent(ctx, { firstName: 'U', lastName: 'V', email: 'unverified@example.com', password: PASSWORD }, freshIp());
     });
 
-    it('signs in a verified parent and records the time', async () => {
+    it('signs in a verified parent and records the time when the session starts', async () => {
       const result = await authenticate(ctx, { email: 'SignIn@Example.com', password: PASSWORD }, freshIp());
       expect(result.ok).toBe(true);
+      await createSession(ctx, result.ok ? result.userId : '', freshIp());
       const user = await testDb.db.query.users.findFirst({ where: eq(users.email, 'signin@example.com') });
       expect(user?.lastLoginAt).toBeInstanceOf(Date);
     });

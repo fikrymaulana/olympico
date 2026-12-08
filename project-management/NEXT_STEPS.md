@@ -2,9 +2,9 @@
 
 Updated 2026-11-22 (after T-705).
 
-**T-705 is done on `develop` but not committed; it waits for the owner's approval.** After that the pilot needs no more code: the owner works through `docs/PILOT_LAUNCH.md` on their server (Docker is still unverified, KI-098, so the first `docker compose up` there is the real test). The owner's team finishes and publishes the imported questions and records rights grants.
+**T-705 is committed on `develop` (`0a942da`).** After that the pilot needs no more code: the owner works through `docs/PILOT_LAUNCH.md` on their server (Docker is still unverified, KI-098, so the first `docker compose up` there is the real test). The owner's team finishes and publishes the imported questions and records rights grants.
 
-Smaller follow-ups, owner's choice: KI-099 (last sign-in after sign-up or joining), then the deferred T-303 consent withdrawal and admin second factor (KI-084).
+KI-099 fixed 2026-11-23 (not committed). Smaller follow-ups, owner's choice: the deferred T-303 consent withdrawal and admin second factor (KI-084).
 
 ## Waiting on the owner
 

@@ -4,7 +4,14 @@ Rewrite this file at the end of every agent session. Keep the history section; p
 
 ---
 
-## Latest: 2026-11-22, T-705 pilot without email (Claude Code, Opus 5.5, same session)
+## Latest: 2026-11-23, KI-099 last sign-in (Claude Code, Opus 5.5, same session)
+
+- T-705 committed as `0a942da`.
+- KI-099 fixed, not committed: `createSession` now records the last sign-in, so sign-up with a code and joining by link show on the admin Accounts page. tsc 0, vitest 191/191, lint 0 errors; not checked in the browser.
+
+---
+
+## Earlier: 2026-11-22, T-705 pilot without email (Claude Code, Opus 5.5, same session)
 
 - T-704 committed as `8bc14bb`. T-705 is written on `develop` and **not committed** (waiting for owner approval).
 - Owner answers: pilot without email; one sign-up code per family (ADR 0016, accepted).

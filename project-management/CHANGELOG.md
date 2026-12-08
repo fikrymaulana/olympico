@@ -2,6 +2,24 @@
 
 Newest first. Each entry: date, agent, files touched, verification.
 
+## 2026-12-08: README rewritten for non-technical readers (Claude Code, Opus 5.5)
+
+On `develop`. Not committed.
+
+- `README.md`: rewritten in plain Indonesian at the owner's request: what JISMO is and who it helps, features that exist, a todo list, and step-by-step local setup (Node, PostgreSQL via Postgres.app or Docker, `.env`, migrate, seed, first admin, trying it as a family with `MAIL_TRANSPORT=off`). Technical links moved to "Untuk pengembang". The old README described the plan, not the app (KI-022).
+- `.env.example`: rewritten with plain Indonesian comments. Only `DATABASE_URL` (Docker example pre-filled) and `SESSION_SECRET` need filling; `MAIL_TRANSPORT=off` and `SIGNUP_MODE=invite` by default; SMTP lines commented out. Removed: MinIO settings (ADR 0015, the app no longer reads them), `NEXT_PUBLIC_APP_URL` (has a default), `NODE_ENV` (Next.js sets it). `POSTGRES_*` and `CSRF_SECRET` kept, commented, for `docker-compose.dev.yml` only (the app does not read `CSRF_SECRET`).
+- `project-management/KNOWN_ISSUES.md`: KI-022 resolved, KI-050 obsolete.
+- Verification: in a clean copy, `npm install` passed and the dev server served `/`, `/signin`, `/privacy` (200). Not run: `db:migrate`, `db:seed`, `admin:create` from the README, because there is no PostgreSQL on this Mac (they were run before against the dev database).
+
+## 2026-11-23: KI-099 last sign-in (Claude Code, Opus 5.5)
+
+On `develop`. Not committed.
+
+- `src/lib/auth/service.ts`: `createSession` records `last_login_at`; `authenticate` no longer does.
+- Tests: `src/lib/auth/service.test.ts` (sign-in test starts the session), `src/lib/auth/pilot.test.ts` (joining then starting a session shows a last sign-in).
+- Docs: KNOWN_ISSUES (KI-099 resolved), CURRENT_STATUS 3ad, NEXT_STEPS, HANDOVER.
+- Verification: tsc 0; vitest 191/191; lint 0 errors. Browser not run.
+
 ## 2026-11-22: T-705 pilot without email, sign-up codes (Claude Code, Opus 5.5)
 
 On `develop`. Not committed (awaiting owner approval).

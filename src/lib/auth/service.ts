@@ -217,7 +217,6 @@ export async function authenticate(ctx: AuthContext, rawInput: unknown, meta: Re
   if (!user.isActive) return { ok: false, code: 'ACCOUNT_DISABLED' };
   if (!user.emailVerified) return { ok: false, code: 'EMAIL_NOT_VERIFIED' };
 
-  await ctx.db.update(users).set({ lastLoginAt: now(ctx) }).where(eq(users.id, user.id));
   return { ok: true, userId: user.id, role: user.role };
 }
 
@@ -227,7 +226,8 @@ export async function createSession(
   ctx: AuthContext, userId: string, meta: RequestMeta, options: { remember?: boolean } = {},
 ): Promise<{ token: string; expiresAt: Date }> {
   const token = generateToken();
-  const expiresAt = addHours(now(ctx), sessionWindowHours(Boolean(options.remember)));
+  const startedAt = now(ctx);
+  const expiresAt = addHours(startedAt, sessionWindowHours(Boolean(options.remember)));
   await ctx.db.insert(sessions).values({
     userId,
     tokenHash: hashToken(token),
@@ -235,6 +235,8 @@ export async function createSession(
     ipAddress: meta.ip,
     userAgent: meta.userAgent?.slice(0, 300),
   });
+  // Every way in (sign-in form, sign-up with a code, joining, after a reset) starts a session here (KI-099).
+  await ctx.db.update(users).set({ lastLoginAt: startedAt }).where(eq(users.id, userId));
   return { token, expiresAt };
 }
 

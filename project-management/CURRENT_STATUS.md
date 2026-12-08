@@ -338,4 +338,10 @@ Environment: Node v24.15.0, npm 11.12.1 (project declares `node >=20`).
 - Checks: `npx tsc --noEmit` 0; `npx vitest run` 191/191 (25 files; 13 new in `src/lib/auth/pilot.test.ts`); `npm run lint` 0 errors (11 warnings, none new).
 - Dev DB: backed up (`backups/jismo_training_20261122_1420_pre_0006.dump`), migration 0006 applied with owner approval. Test rows made by the browser check: one code ("Test family (browser check)"), parent `tari.pilot@example.test`, child `bima.pilot@example.test`.
 - Browser check with email off (gate 016 PASS): make a code, sign up with it, add a child and join by the link, forgot-password guidance, admin reset link used to set a new password, a wrong code refused, 375px on the new pages.
-- `npm run build` passed after T-705 (22 pages). **Not run:** Docker (KI-098). Not clicked in the browser: cancelling a code, expired codes (tests only).
+- `npm run build` passed after T-705 (22 pages). **Not run:** Docker (KI-098).
+- Committed as `0a942da` (owner-approved).
+
+## 3ad. KI-099 last sign-in (2026-11-23, on `develop`, NOT committed)
+
+- `users.last_login_at` is now set when a session starts (`createSession` in `src/lib/auth/service.ts`) instead of in the password check, so sign-up with a code, joining by link and signing in after a reset all count.
+- Checks: `npx tsc --noEmit` 0; `npx vitest run` 191/191 (25 files); `npm run lint` 0 errors (11 warnings, none new). Not checked in the browser. Not clicked in the browser: cancelling a code, expired codes (tests only).

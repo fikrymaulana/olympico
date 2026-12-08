@@ -12,7 +12,7 @@ import { createAdmin } from '@/lib/admin/questions';
 import { createAdminResetLink, findAccountByEmail } from '@/lib/admin/accounts';
 import { acceptInvitation, inviteChild } from '@/lib/family/service';
 import { signupNeedsInvite } from './config';
-import { authenticate, registerParent, resendVerification, type AuthContext, type SessionUser } from './service';
+import { authenticate, createSession, registerParent, resendVerification, type AuthContext, type SessionUser } from './service';
 import { requestPasswordReset, resetPassword } from './password-reset';
 import {
   cancelSignupInvitation, createSignupInvitation, generateInviteCode, listSignupInvitations, normalizeInviteCode,
@@ -148,7 +148,15 @@ describe('pilot without email', () => {
     const result = await inviteChild(ctx, parent, { firstName: 'Rafi', lastName: 'Pilot', email: 'rafi@example.test', gradeCode: 'P2', consent: 'on' }, meta());
     expect(result).toMatchObject({ ok: true, joinLink: expect.stringContaining('https://learn.example.test/join?token=') });
     const token = decodeURIComponent(new URL(result.ok ? result.joinLink! : '').searchParams.get('token')!);
-    expect(await acceptInvitation(ctx, token, { password: 'Rainbow2024' }, meta())).toMatchObject({ ok: true });
+    const joined = await acceptInvitation(ctx, token, { password: 'Rainbow2024' }, meta());
+    expect(joined).toMatchObject({ ok: true });
+
+    // Joining signs the child in without the sign-in form; the admin still sees when (KI-099).
+    const childId = joined.ok ? joined.userId : '';
+    const before = await testDb.db.query.users.findFirst({ where: eq(users.id, childId) });
+    expect(before?.lastLoginAt).toBeNull();
+    await createSession(ctx, childId, meta());
+    expect((await findAccountByEmail(testDb.db, admin, 'rafi@example.test'))?.lastLoginAt).toBeInstanceOf(Date);
   });
 
   it('admins look up one account and make a one-time reset link for parents and students only', async () => {
